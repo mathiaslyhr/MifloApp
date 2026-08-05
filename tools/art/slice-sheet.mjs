@@ -25,9 +25,11 @@ const PREVIEW = resolve(HERE, 'preview');
 // `use`: null = every item ships under its own name into `out`; otherwise all
 // items land in `extras` and only the mapped ones are copied into `out`.
 const SHEETS = {
-  // spillere.png — 21 teammate portraits (July 2026).
+  // "original batch 1 new.png" — 21 teammate portraits, regenerated 2026-08-05
+  // in the uniform batch style (replaces spillere.png; old coords in git
+  // history). Busts nearly touch, so columns come from the label centers.
   players: {
-    refW: 1536, refH: 1024, halfW: 122, size: 256, anchor: 'south',
+    refW: 1536, refH: 1024, halfW: 120, size: 256, anchor: 'south',
     out: resolve(ASSETS, 'players'),
     extras: null,
     use: null,
@@ -36,26 +38,26 @@ const SHEETS = {
     key: 'edge',
     tol: 34,
     rows: [
-      {y0: 10, y1: 243, cols: [220, 505, 775, 1043, 1324], names: ['messi', 'cristiano', 'neymar', 'debruyne', 'lewandowski']},
-      {y0: 285, y1: 497, cols: [170, 423, 665, 913, 1148, 1370], names: ['cancelo', 'lukaku', 'kovacic', 'sterling', 'dimaria', 'felix']},
-      {y0: 532, y1: 735, cols: [192, 487, 774, 1039, 1307], names: ['gundogan', 'aubameyang', 'courtois', 'alexis', 'thiagosilva']},
-      {y0: 788, y1: 952, cols: [220, 492, 763, 1026, 1304], names: ['fabregas', 'pogba', 'hakimi', 'rudiger', 'walker']},
+      {y0: 13, y1: 247, cols: [119, 359, 603, 851, 1118, 1371], names: ['messi', 'cristiano', 'neymar', 'debruyne', 'lewandowski', 'cancelo']},
+      {y0: 286, y1: 509, cols: [116, 360, 605, 854, 1107, 1364], names: ['lukaku', 'kovacic', 'sterling', 'dimaria', 'felix', 'gundogan']},
+      {y0: 544, y1: 769, cols: [120, 362, 607, 853, 1103, 1361], names: ['aubameyang', 'courtois', 'alexis', 'thiagosilva', 'fabregas', 'pogba']},
+      {y0: 805, y1: 992, cols: [342, 607, 862], names: ['hakimi', 'rudiger', 'walker']},
     ],
   },
-  // classics sheet (00ad07e0…, 1536×1024) — the 16 classic hub players, 4×4.
-  // Portraits sit very close together: narrow halfW + edge-sliver dropping.
+  // "original batch 2 new.png" — the 16 classic hub players, regenerated
+  // 2026-08-05 in the uniform batch style (replaces the 00ad07e0… sheet; old
+  // 4×4 coords in git history). Rows are 5/5/6; row 3 sits tighter.
   classics: {
-    refW: 1536, refH: 1024, halfW: 135, size: 256, anchor: 'south',
+    refW: 1536, refH: 1024, halfW: 140, size: 256, anchor: 'south',
     out: resolve(ASSETS, 'players'),
     extras: null,
     use: null,
     key: 'edge',
     tol: 34,
     rows: [
-      {y0: 15, y1: 255, cols: [235, 578, 916, 1265], names: ['zlatan', 'ramos', 'suarez', 'modric']},
-      {y0: 298, y1: 514, cols: [235, 578, 916, 1265], names: ['benzema', 'busquets', 'xavi', 'iniesta']},
-      {y0: 566, y1: 764, cols: [235, 578, 916, 1265], names: ['lampard', 'gerrard', 'kroos', 'muller']},
-      {y0: 814, y1: 990, cols: [235, 578, 916, 1265], names: ['buffon', 'totti', 'pirlo', 'maldini']},
+      {y0: 18, y1: 291, cols: [160, 456, 747, 1030, 1334], names: ['zlatan', 'ramos', 'suarez', 'modric', 'benzema']},
+      {y0: 332, y1: 606, cols: [158, 451, 742, 1029, 1333], names: ['busquets', 'xavi', 'iniesta', 'lampard', 'gerrard']},
+      {y0: 651, y1: 939, cols: [140, 419, 682, 937, 1180, 1406], colHalfW: [112, 112, 112, 112, 112, 112], names: ['kroos', 'muller', 'buffon', 'totti', 'pirlo', 'maldini']},
     ],
   },
   // icons sheet (b61bd962…, 1774×887) — 2×6 trophies + generic chip icons.
@@ -374,11 +376,13 @@ function autoBottom(bottom, left, cw) {
   return y;
 }
 
-function keyBackground(data, w, h, {tol, holeTol, dropBottom}) {
-  // Sample bg from the 4 corners (average).
+function keyBackground(data, w, h, {tol, holeTol, dropBottom, bg: bgIn}) {
+  // Sample bg from the crop's 4 corners (average) unless the caller passes
+  // the sheet-level background: in tight grids a neighbour's shoulder can sit
+  // in a crop corner, poisoning the sample so nothing gets keyed at all.
   const px = i => [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
   const corners = [0, w - 1, (h - 1) * w, h * w - 1].map(px);
-  const bg = [0, 1, 2].map(c => corners.reduce((s, p) => s + p[c], 0) / 4);
+  const bg = bgIn ?? [0, 1, 2].map(c => corners.reduce((s, p) => s + p[c], 0) / 4);
   const isBg = i => {
     const dr = data[i * 4] - bg[0], dg = data[i * 4 + 1] - bg[1], db = data[i * 4 + 2] - bg[2];
     return Math.sqrt(dr * dr + dg * dg + db * db) < tol;
@@ -523,6 +527,7 @@ for (const row of cfg.rows) {
       }
       keyBackground(data, info.width, info.height, {
         ...cfg,
+        bg: sheetBg,
         tol: cfg.tolOverride?.[name] ?? cfg.tol,
       });
       const dest = resolve(baseOut, `${name}.png`);
