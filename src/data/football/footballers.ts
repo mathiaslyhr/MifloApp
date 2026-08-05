@@ -17047,7 +17047,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [16, 26],
     clubs: [
       {clubId: 'udinese', from: 2020, to: 2022},
-      {clubId: 'atletico-madrid', from: 2022},
+      {clubId: 'atletico-madrid', from: 2022, to: 2026},
+      {clubId: 'roma', from: 2026},
     ],
     honours: [
       {type: 'world-cup', count: 1, years: [2022]},
