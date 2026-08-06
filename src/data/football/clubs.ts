@@ -242,6 +242,7 @@ export const CLUBS: readonly Club[] = [
   {id: 'atlanta-united', name: 'Atlanta United', country: 'USA', league: 'mls'},
   {id: 'almeria', name: 'Almería', country: 'Spain', league: 'la-liga'},
   {id: 'monza', name: 'Monza', country: 'Italy', league: 'serie-a'},
+  {id: 'talleres', name: 'Talleres', country: 'Argentina', league: 'liga-argentina'},
 ];
 
 const clubsById = derivedFromData(

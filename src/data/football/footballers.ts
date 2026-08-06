@@ -16399,6 +16399,21 @@ export const FOOTBALLERS: readonly Footballer[] = [
     ],
   },
   {
+    id: 'Medina, Facundo',
+    name: 'Facundo Medina',
+    nationality: ['Argentina'],
+    positions: ['DF'],
+    born: '1999-05-28',
+    clubs: [
+      {clubId: 'talleres', from: 2018, to: 2020},
+      {clubId: 'lens', from: 2020, to: 2025},
+      {clubId: 'marseille', from: 2025, to: 2026},
+      {clubId: 'leverkusen', from: 2026},
+    ],
+    honours: [],
+    tags: ['current-stars'],
+  },
+  {
     id: 'Meireles, Raúl',
     name: 'Raúl Meireles',
     nationality: ['Portugal'],

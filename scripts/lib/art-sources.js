@@ -134,7 +134,7 @@ const CLUB_SLUG = {
   strasbourg: 'rc-strasbourg-alsace', rangers: 'rangers',
   // Transfers 2026-08-06
   'velez-sarsfield': 'velez-sarsfield', 'atlanta-united': 'atlanta-united',
-  almeria: 'ud-almeria', monza: 'ac-monza',
+  almeria: 'ud-almeria', monza: 'ac-monza', talleres: 'talleres',
 };
 
 const slugify = s =>
