@@ -236,6 +236,12 @@ export const CLUBS: readonly Club[] = [
   {id: 'nordsjaelland', name: 'FC Nordsjælland', country: 'Denmark', league: 'danish-superliga'},
   {id: 'young-boys', name: 'Young Boys', country: 'Switzerland', league: 'swiss-super-league'},
   {id: 'coritiba', name: 'Coritiba', country: 'Brazil', league: 'brasileirao'},
+
+  // --- Transfers 2026-08-06 (crests ship OTA; slugs probed against the logo bucket) ---
+  {id: 'velez-sarsfield', name: 'Vélez Sarsfield', country: 'Argentina', league: 'liga-argentina'},
+  {id: 'atlanta-united', name: 'Atlanta United', country: 'USA', league: 'mls'},
+  {id: 'almeria', name: 'Almería', country: 'Spain', league: 'la-liga'},
+  {id: 'monza', name: 'Monza', country: 'Italy', league: 'serie-a'},
 ];
 
 const clubsById = derivedFromData(

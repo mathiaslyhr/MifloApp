@@ -132,6 +132,9 @@ const CLUB_SLUG = {
   basaksehir: 'basaksehir', excelsior: 'excelsior',
   // Transfers 2026-08
   strasbourg: 'rc-strasbourg-alsace', rangers: 'rangers',
+  // Transfers 2026-08-06
+  'velez-sarsfield': 'velez-sarsfield', 'atlanta-united': 'atlanta-united',
+  almeria: 'ud-almeria', monza: 'ac-monza',
 };
 
 const slugify = s =>
