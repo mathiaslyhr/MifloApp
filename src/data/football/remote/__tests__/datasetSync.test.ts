@@ -10,6 +10,7 @@ import {hashDateKey} from '../../../../games/scout/dailySeed';
 import {dailyListIdFor} from '../../../../games/tenball/dailyList';
 import {getListById} from '../../../../games/tenball/lists';
 import {getById} from '../../index';
+import {FLAG_IMAGES} from '../../../../games/hattrick/assets/flags.generated';
 import {LOGO_IMAGES} from '../../../../games/hattrick/assets/logos.generated';
 import {bundledSnapshot, hydrate, type ContentPack} from '../../store';
 import {
@@ -54,16 +55,30 @@ function testPack(): ContentPack {
     },
   };
   // bundledSnapshot() omits remoteArt by design, but a real over-the-wire pack
-  // carries a remoteArt path for every crest this binary doesn't bundle (publish
-  // uploads them). Mirror that so an OTA-only club (e.g. SC Bastia) validates.
+  // carries a remoteArt path for every crest AND flag this binary doesn't bundle
+  // (publish uploads them). Mirror that so OTA-only art validates — both an
+  // OTA-only club (e.g. SC Bastia) and an OTA-only nation (e.g. Israel).
   const remoteLogos: Record<string, string> = {};
   for (const club of pack.clubs!) {
     if (!LOGO_IMAGES[club.id]) {
       remoteLogos[club.id] = `art/logos/${club.id}-test.png`;
     }
   }
+  const remoteFlags: Record<string, string> = {};
+  const countries = new Set([
+    ...pack.clubs!.map(c => c.country),
+    ...pack.footballers!.flatMap(f => f.nationality),
+  ]);
+  for (const country of countries) {
+    if (!FLAG_IMAGES[country]) {
+      remoteFlags[country] = `art/flags/${country}-test.png`;
+    }
+  }
   if (Object.keys(remoteLogos).length > 0) {
     pack.remoteArt = {...pack.remoteArt, logos: remoteLogos};
+  }
+  if (Object.keys(remoteFlags).length > 0) {
+    pack.remoteArt = {...pack.remoteArt, flags: remoteFlags};
   }
   return pack;
 }

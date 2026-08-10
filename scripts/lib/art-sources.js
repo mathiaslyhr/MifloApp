@@ -135,6 +135,8 @@ const CLUB_SLUG = {
   // Transfers 2026-08-06
   'velez-sarsfield': 'velez-sarsfield', 'atlanta-united': 'atlanta-united',
   almeria: 'ud-almeria', monza: 'ac-monza', talleres: 'talleres',
+  // Transfers 2026-08-11
+  zaragoza: 'real-zaragoza', 'sheffield-wednesday': 'sheffield-wednesday',
 };
 
 const slugify = s =>

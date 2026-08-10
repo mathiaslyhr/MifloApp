@@ -411,7 +411,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'rennes', from: 2020, to: 2022},
       {clubId: 'west-ham', from: 2022, to: 2025},
       {clubId: 'real-sociedad', from: 2024, to: 2025, loan: true},
-      {clubId: 'marseille', from: 2025},
+      {clubId: 'marseille', from: 2025, to: 2026},
+      {clubId: 'real-sociedad', from: 2026},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -1459,6 +1460,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [4, 6],
     clubs: [
       {clubId: 'barcelona', from: 2020},
+      {clubId: 'liverpool', from: 2026, loan: true},
     ],
     honours: [
       {type: 'domestic-cup', count: 2, years: [2021, 2025], clubId: 'barcelona'},
@@ -1648,6 +1650,20 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {type: 'europa-league', count: 1, years: [2015]},
     ],
     tags: ['legends'],
+  },
+  {
+    id: 'Athekame, Zachary',
+    name: 'Zachary Athekame',
+    nationality: ['Switzerland'],
+    positions: ['DF'],
+    born: '2004-12-13',
+    clubs: [
+      {clubId: 'young-boys', from: 2024, to: 2025},
+      {clubId: 'ac-milan', from: 2025, to: 2026},
+      {clubId: 'lyon', from: 2026},
+    ],
+    honours: [],
+    tags: ['current-stars'],
   },
   {
     id: 'Aubameyang, Pierre-Emerick',
@@ -5015,6 +5031,21 @@ export const FOOTBALLERS: readonly Footballer[] = [
     ],
   },
   {
+    id: 'Charles, Shea',
+    name: 'Shea Charles',
+    nationality: ['Northern Ireland'],
+    positions: ['MF'],
+    born: '2003-11-05',
+    clubs: [
+      {clubId: 'man-city', from: 2023, to: 2023},
+      {clubId: 'southampton', from: 2023, to: 2026},
+      {clubId: 'sheffield-wednesday', from: 2024, to: 2025, loan: true},
+      {clubId: 'fulham', from: 2026},
+    ],
+    honours: [],
+    tags: ['current-stars'],
+  },
+  {
     id: 'Charlton, Bobby',
     name: 'Bobby Charlton',
     nationality: ['England'],
@@ -5028,6 +5059,20 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {type: 'league-title', count: 3},
     ],
     tags: ['legends'],
+  },
+  {
+    id: 'Chavarría, Pep',
+    name: 'Pep Chavarría',
+    nationality: ['Spain'],
+    positions: ['DF'],
+    born: '1998-04-10',
+    clubs: [
+      {clubId: 'zaragoza', from: 2020, to: 2022},
+      {clubId: 'rayo-vallecano', from: 2022, to: 2026},
+      {clubId: 'chelsea', from: 2026},
+    ],
+    honours: [],
+    tags: ['current-stars'],
   },
   {
     id: 'Cherki, Rayan',
@@ -7061,6 +7106,23 @@ export const FOOTBALLERS: readonly Footballer[] = [
     honours: [
       {type: 'domestic-cup', count: 3, years: [2022, 2023, 2026], clubId: 'inter'},
       {type: 'league-title', count: 2, years: [2024, 2026]},
+    ],
+    tags: ['current-stars'],
+  },
+  {
+    id: 'Diomandé, Ousmane',
+    name: 'Ousmane Diomandé',
+    nationality: ['Ivory Coast'],
+    positions: ['DF'],
+    born: '2003-12-04',
+    clubs: [
+      {clubId: 'midtjylland', from: 2022, to: 2023},
+      {clubId: 'sporting', from: 2023, to: 2026},
+      {clubId: 'nottingham-forest', from: 2026},
+    ],
+    honours: [
+      {type: 'domestic-cup', count: 1, years: [2025], clubId: 'sporting'},
+      {type: 'league-title', count: 2, years: [2024, 2025]},
     ],
     tags: ['current-stars'],
   },
@@ -12217,7 +12279,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'nottingham-forest', from: 2019, to: 2023},
       {clubId: 'tottenham', from: 2023, to: 2026},
-      {clubId: 'crystal-palace', from: 2026},
+      {clubId: 'crystal-palace', from: 2026, to: 2026},
+      {clubId: 'everton', from: 2026},
     ],
     honours: [
       {type: 'europa-league', count: 1, years: [2025]},
@@ -12270,6 +12333,20 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'agf', from: 2026},
     ],
     honours: [],
+  },
+  {
+    id: 'Jørgensen, Filip',
+    name: 'Filip Jørgensen',
+    nationality: ['Denmark'],
+    positions: ['GK'],
+    born: '2002-04-16',
+    clubs: [
+      {clubId: 'villarreal', from: 2023, to: 2024},
+      {clubId: 'chelsea', from: 2024, to: 2026},
+      {clubId: 'strasbourg', from: 2026},
+    ],
+    honours: [],
+    tags: ['current-stars'],
   },
   {
     id: 'Jørgensen, Martin',
@@ -16341,7 +16418,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [7, 11],
     clubs: [
       {clubId: 'burnley', from: 2018, to: 2022},
-      {clubId: 'everton', from: 2022},
+      {clubId: 'everton', from: 2022, to: 2026},
+      {clubId: 'crystal-palace', from: 2026},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -21225,6 +21303,25 @@ export const FOOTBALLERS: readonly Footballer[] = [
     tags: ['legends'],
   },
   {
+    id: 'Roberto, Sergi',
+    name: 'Sergi Roberto',
+    nationality: ['Spain'],
+    positions: ['MF', 'DF'],
+    born: '1992-02-07',
+    shirtNumbers: [20],
+    clubs: [
+      {clubId: 'barcelona', from: 2010, to: 2024},
+      {clubId: 'como', from: 2024, to: 2026},
+      {clubId: 'la-galaxy', from: 2026},
+    ],
+    honours: [
+      {type: 'domestic-cup', count: 6, years: [2012, 2015, 2016, 2017, 2018, 2021], clubId: 'barcelona'},
+      {type: 'champions-league', count: 2, years: [2011, 2015]},
+      {type: 'league-title', count: 7, years: [2011, 2013, 2015, 2016, 2018, 2019, 2023]},
+    ],
+    tags: ['current-stars'],
+  },
+  {
     id: 'Robertson, Andrew',
     name: 'Andrew Robertson',
     nationality: ['Scotland'],
@@ -21731,6 +21828,22 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {type: 'champions-league', count: 1, years: [2022]},
       {type: 'europa-league', count: 1, years: [2019]},
       {type: 'league-title', count: 1, years: [2024]},
+    ],
+    tags: ['current-stars'],
+  },
+  {
+    id: 'Ruggeri, Matteo',
+    name: 'Matteo Ruggeri',
+    nationality: ['Italy'],
+    positions: ['DF'],
+    born: '2002-07-11',
+    clubs: [
+      {clubId: 'atalanta', from: 2020, to: 2025},
+      {clubId: 'atletico-madrid', from: 2025, to: 2026},
+      {clubId: 'aston-villa', from: 2026},
+    ],
+    honours: [
+      {type: 'europa-league', count: 1, years: [2024]},
     ],
     tags: ['current-stars'],
   },
@@ -23818,6 +23931,27 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {type: 'league-title', count: 2, years: [2023, 2024]},
   {type: 'domestic-cup', count: 1, years: [2026], clubId: 'real-sociedad'},
       ],
+    tags: ['current-stars'],
+  },
+  {
+    id: 'Solomon, Manor',
+    name: 'Manor Solomon',
+    nationality: ['Israel'],
+    positions: ['FW'],
+    born: '1999-07-24',
+    clubs: [
+      {clubId: 'shakhtar', from: 2019, to: 2023},
+      {clubId: 'fulham', from: 2022, to: 2023, loan: true},
+      {clubId: 'tottenham', from: 2023, to: 2026},
+      {clubId: 'leeds', from: 2024, to: 2025, loan: true},
+      {clubId: 'villarreal', from: 2025, to: 2026, loan: true},
+      {clubId: 'fiorentina', from: 2026, to: 2026, loan: true},
+      {clubId: 'west-ham', from: 2026},
+    ],
+    honours: [
+      {type: 'domestic-cup', count: 1, years: [2019], clubId: 'shakhtar'},
+      {type: 'league-title', count: 3, years: [2019, 2020, 2022]},
+    ],
     tags: ['current-stars'],
   },
   {

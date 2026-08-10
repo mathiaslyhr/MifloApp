@@ -230,4 +230,9 @@ export const TENBALL_SCHEDULE: Record<string, string> = {
   '2027-01-31': 'dk-most-caps',
   '2027-02-01': 'last-10-serie-a-champions',
   '2027-02-02': 'liverpool-appearances',
+  '2027-02-03': 'serie-a-titles-clubs',
+  '2027-02-04': 'ucl-top-scorers',
+  '2027-02-05': 'intl-goals-men',
+  '2027-02-06': 'wc-most-matches',
+  '2027-02-07': 'last-10-african-poty',
 };

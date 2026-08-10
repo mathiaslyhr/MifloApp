@@ -230,4 +230,9 @@ export const TEAMSHEET_SCHEDULE: Record<string, string> = {
   '2027-01-31': 'juventus-2015-ucl-final',
   '2027-02-01': 'ac-milan-1995-ucl-final',
   '2027-02-02': 'italy-2000-euro-final',
+  '2027-02-03': 'manchester-united-2017-europa-final',
+  '2027-02-04': 'argentina-2021-copa-final',
+  '2027-02-05': 'real-madrid-2022-ucl-final',
+  '2027-02-06': 'arsenal-2019-europa-final',
+  '2027-02-07': 'spain-2026-world-cup-final',
 };

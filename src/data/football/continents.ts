@@ -109,6 +109,7 @@ const COUNTRY_CONTINENT: Record<string, Continent> = {
   Zimbabwe: 'Africa',
   // Asia
   Iran: 'Asia',
+  Israel: 'Asia',
   Japan: 'Asia',
   Jordan: 'Asia',
   Qatar: 'Asia',

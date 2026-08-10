@@ -243,6 +243,8 @@ export const CLUBS: readonly Club[] = [
   {id: 'almeria', name: 'Almería', country: 'Spain', league: 'la-liga'},
   {id: 'monza', name: 'Monza', country: 'Italy', league: 'serie-a'},
   {id: 'talleres', name: 'Talleres', country: 'Argentina', league: 'liga-argentina'},
+  {id: 'zaragoza', name: 'Real Zaragoza', country: 'Spain', league: 'la-liga'},
+  {id: 'sheffield-wednesday', name: 'Sheffield Wednesday', country: 'England', league: 'championship'},
 ];
 
 const clubsById = derivedFromData(
