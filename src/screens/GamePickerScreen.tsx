@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {ChevronLeft} from 'lucide-react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import {
 } from '../core/ui';
 import {screenPadding, spacing, useColors} from '../theme';
 import type {RootStackParamList} from '../core/navigation';
+import {subscribePlayers} from '../core/rooms/roomService';
 import {GAMES, GameType} from './gamesCatalog';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GamePicker'>;
@@ -30,6 +31,15 @@ export function GamePickerScreen({route, navigation}: Props) {
   const insets = useSafeAreaInsets();
   const colors = useColors();
   const [busy, setBusy] = useState(false);
+  // Live roster size, so a game whose floor the party hasn't reached shows as
+  // locked BEFORE it's tapped. Seeded from the lobby's count so nothing flashes
+  // locked during the handshake, then kept live — a player joining while this
+  // page is open must unlock the tile without a re-push.
+  const [playerCount, setPlayerCount] = useState(route.params.playerCount);
+  useEffect(
+    () => subscribePlayers(roomId, players => setPlayerCount(players.length)),
+    [roomId],
+  );
 
   // Build the round via the Lobby's startGame, then REPLACE this page with the
   // game screen — so the host goes picker → game with no lobby flash in between,
@@ -77,21 +87,38 @@ export function GamePickerScreen({route, navigation}: Props) {
           </Text>
         </View>
         {/* Only multiplayer games — a party can't launch a solo game. Mirrors the
-            Games hub: audience chip up front, unbuilt games dimmed at the bottom. */}
+            Games hub: audience chip up front, unbuilt games dimmed at the bottom.
+            A game the party is too small for (Red Card wants 3) is dimmed the same
+            way and says so, instead of taking the tap and bouncing back here. */}
         <View style={styles.group}>
-          {GAMES.filter(game => !game.single).map(game => (
-            <GameTile
-              key={game.gameType}
-              title={t(`games.${game.i18nKey}.title`)}
-              tagline={t(`games.${game.i18nKey}.tagline`)}
-              Icon={game.Icon}
-              disabled={!game.available || busy}
-              meta={game.available ? t(`games.audience.${game.category}`) : undefined}
-              badge={game.available ? undefined : t('games.comingSoon')}
-              badgeVariant="text"
-              onPress={() => handleSelect(game.gameType)}
-            />
-          ))}
+          {GAMES.filter(game => !game.single).map(game => {
+            const short =
+              game.available &&
+              game.minPlayers !== undefined &&
+              playerCount < game.minPlayers;
+            const locked = !game.available || short;
+            return (
+              <GameTile
+                key={game.gameType}
+                title={t(`games.${game.i18nKey}.title`)}
+                tagline={t(`games.${game.i18nKey}.tagline`)}
+                Icon={game.Icon}
+                disabled={locked || busy}
+                // GameTile drops `meta` whenever a badge is set, so a locked tile
+                // trades its audience chip for the reason it's locked.
+                meta={locked ? undefined : t(`games.audience.${game.category}`)}
+                badge={
+                  !game.available
+                    ? t('games.comingSoon')
+                    : short
+                      ? t('games.needPlayers', {count: game.minPlayers})
+                      : undefined
+                }
+                badgeVariant="text"
+                onPress={() => handleSelect(game.gameType)}
+              />
+            );
+          })}
         </View>
       </ScrollView>
 

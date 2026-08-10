@@ -354,6 +354,7 @@
   "games": {
     "title": "Games",
     "comingSoon": "Coming soon",
+    "needPlayers": "Needs {{count}} players",
     "audience": {
       "solo": "Solo",
       "duel": "1v1",

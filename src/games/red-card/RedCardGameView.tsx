@@ -88,6 +88,11 @@ type Props = {
   /** Online only: this device already voted, so it waits on the rest. */
   hasVoted: boolean;
   onPlayAgain: () => void;
+  /**
+   * Grey out Play again — the room shrank below the player floor mid-match.
+   * Still tappable, so the press can explain itself (see Button).
+   */
+  playAgainDisabled?: boolean;
   onExit: () => void;
   /** The reveal's secondary action, and the back circle's label. */
   exitLabel: string;
@@ -114,6 +119,7 @@ export function RedCardGameView({
   onGuess,
   hasVoted,
   onPlayAgain,
+  playAgainDisabled = false,
   onExit,
   exitLabel,
   onBack,
@@ -189,6 +195,7 @@ export function RedCardGameView({
           onGuess={onGuess}
           showResultActions={showResultActions}
           onPlayAgain={onPlayAgain}
+          playAgainDisabled={playAgainDisabled}
           onExit={onExit}
           exitLabel={exitLabel}
         />
@@ -522,6 +529,7 @@ function RevealPhase({
   onGuess,
   showResultActions,
   onPlayAgain,
+  playAgainDisabled,
   onExit,
   exitLabel,
 }: {
@@ -532,6 +540,7 @@ function RevealPhase({
   onGuess: (footballerId: string) => Promise<void>;
   showResultActions: boolean;
   onPlayAgain: () => void;
+  playAgainDisabled: boolean;
   onExit: () => void;
   exitLabel: string;
 }) {
@@ -649,6 +658,9 @@ function RevealPhase({
               <Button
                 label={t('redCard.playAgain')}
                 variant="primary"
+                disabled={playAgainDisabled}
+                // Greyed but tappable: onPlayAgain bails out with the reason.
+                onDisabledPress={onPlayAgain}
                 onPress={onPlayAgain}
               />
               <Button label={exitLabel} variant="secondary" onPress={onExit} />

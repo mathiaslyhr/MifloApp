@@ -24,6 +24,9 @@ export type RootStackParamList = {
   // the game route to jump into (or undefined if the start was blocked/failed).
   GamePicker: {
     roomId: string;
+    /** Roster size at push time — seeds the min-player gate so tiles don't
+     * flash locked before the picker's own roster subscription lands. */
+    playerCount: number;
     onPick: (
       gameType: string,
     ) => Promise<'Hattrick' | 'RedCard' | 'Offside' | 'CultHero' | undefined>;

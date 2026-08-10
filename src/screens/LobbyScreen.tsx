@@ -651,7 +651,11 @@ export function LobbyScreen({route, navigation}: Props) {
               toast.neutral(t('lobby.needPlayersPick', {count: 2}));
             }}
             onPress={() =>
-              navigation.navigate('GamePicker', {roomId, onPick: startGame})
+              navigation.navigate('GamePicker', {
+                roomId,
+                playerCount: players.length,
+                onPick: startGame,
+              })
             }
           />
         ) : room?.status === 'in_progress' ? (

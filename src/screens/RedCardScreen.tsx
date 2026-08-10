@@ -13,6 +13,7 @@ import {
   restartRedCardGame,
   returnToLobby,
   submitRedCardAnswer,
+  subscribePlayers,
   subscribeRoom,
   type ImposterRoleResult,
 } from '../core/rooms/roomService';
@@ -32,7 +33,7 @@ import {
   takeSessionQuestions,
 } from '../games/red-card/questions';
 import type {PassGateSpec} from '../games/shared/localPlay';
-import type {ImposterState} from '../games/red-card/types';
+import {MIN_PLAYERS, type ImposterState} from '../games/red-card/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'RedCard'>;
 
@@ -55,6 +56,8 @@ export function RedCardScreen({route, navigation}: Props) {
   // stays behind a gate until this device says it's ready. Lives here, next to
   // the other per-hand flags, so a fresh hand always re-arms it.
   const [voteStarted, setVoteStarted] = useState(false);
+  // Players still in the room right now (see the subscription below).
+  const [liveCount, setLiveCount] = useState(0);
   const leftRef = useRef(false);
   const prevPhaseRef = useRef<string | undefined>(undefined);
 
@@ -84,7 +87,16 @@ export function RedCardScreen({route, navigation}: Props) {
       },
       createConnectionNotifier(),
     );
-    return unsub;
+    // The LIVE roster, which the hand's own `state.players` isn't: that's the
+    // snapshot from when the hand was dealt, so a player who walked out is still
+    // in it. Play again has to gate on who's actually still here.
+    const unsubPlayers = subscribePlayers(roomId, players =>
+      setLiveCount(players.length),
+    );
+    return () => {
+      unsub();
+      unsubPlayers();
+    };
   }, [roomId, navigation]);
 
   // Fetch ONLY my own role from the server (never in the broadcast state). The
@@ -223,6 +235,14 @@ export function RedCardScreen({route, navigation}: Props) {
     if (!state) {
       return;
     }
+    // A hand that shrank below the floor (someone left mid-match) can't be
+    // rematched: 1 imposter + 1 detective makes voting a forced mutual pick.
+    // The button is greyed for this, and its disabled tap lands here to say why.
+    if (liveCount < MIN_PLAYERS) {
+      haptics.warning();
+      toast.neutral(t('lobby.needPlayers', {count: MIN_PLAYERS}));
+      return;
+    }
     try {
       // Make sure the current hand is in the party's ask history even if the
       // app restarted mid-session, then deal questions it hasn't heard yet.
@@ -264,6 +284,7 @@ export function RedCardScreen({route, navigation}: Props) {
       onGuess={footballerId => redCardGuess(roomId, footballerId)}
       hasVoted={hasVoted}
       onPlayAgain={playAgain}
+      playAgainDisabled={liveCount < MIN_PLAYERS}
       onExit={() => returnToLobby(roomId).catch(notifyNetworkError)}
       exitLabel={t('redCard.backToLobby')}
       onBack={handleBack}
