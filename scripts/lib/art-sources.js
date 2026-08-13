@@ -48,6 +48,8 @@ const CLUB_SLUG = {
   'young-boys': 'bsc-young-boys', coritiba: 'coritiba',
   // slugify() turns "D.C. United" into "d-c-united", which 404s.
   'dc-united': 'dc-united',
+  // The accent in "CF Montréal" does not survive slugify() intact.
+  'cf-montreal': 'cf-montreal',
   'man-city': 'manchester-city', 'man-utd': 'manchester-united',
   arsenal: 'arsenal', chelsea: 'chelsea', liverpool: 'liverpool-fc',
   tottenham: 'tottenham-hotspur', 'aston-villa': 'aston-villa',

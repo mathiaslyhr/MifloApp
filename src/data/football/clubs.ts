@@ -245,6 +245,9 @@ export const CLUBS: readonly Club[] = [
   {id: 'talleres', name: 'Talleres', country: 'Argentina', league: 'liga-argentina'},
   {id: 'zaragoza', name: 'Real Zaragoza', country: 'Spain', league: 'la-liga'},
   {id: 'sheffield-wednesday', name: 'Sheffield Wednesday', country: 'England', league: 'championship'},
+
+  // --- Transfers 2026-08-13 (crests ship OTA; slugs probed against the logo bucket) ---
+  {id: 'cf-montreal', name: 'CF Montréal', country: 'Canada', league: 'mls'},
 ];
 
 const clubsById = derivedFromData(

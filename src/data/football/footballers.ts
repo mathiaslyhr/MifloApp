@@ -918,6 +918,18 @@ export const FOOTBALLERS: readonly Footballer[] = [
     tags: ['current-stars'],
   },
   {
+    id: 'Alleyne, Max',
+    name: 'Max Alleyne',
+    nationality: ['England'],
+    positions: ['DF'],
+    born: '2005-07-21',
+    clubs: [
+      {clubId: 'man-city', from: 2023},
+      {clubId: 'watford', from: 2025, to: 2026, loan: true},
+    ],
+    honours: [],
+  },
+  {
     id: 'Alli, Dele',
     name: 'Dele Alli',
     nationality: ['England'],
@@ -13769,6 +13781,20 @@ export const FOOTBALLERS: readonly Footballer[] = [
     tags: ['current-stars'],
   },
   {
+    id: 'Kristensen, Thomas',
+    name: 'Thomas Kristensen',
+    fullName: 'Thomas Thiesson Kristensen',
+    nationality: ['Denmark'],
+    positions: ['DF'],
+    born: '2002-01-17',
+    clubs: [
+      {clubId: 'agf', from: 2021, to: 2023},
+      {clubId: 'udinese', from: 2023},
+    ],
+    honours: [],
+    tags: ['current-stars'],
+  },
+  {
     id: 'Kristiansen, Victor',
     name: 'Victor Kristiansen',
     nationality: ['Denmark'],
@@ -19701,6 +19727,19 @@ export const FOOTBALLERS: readonly Footballer[] = [
     tags: ['legends'],
   },
   {
+    id: 'Pellegrino, Mateo',
+    name: 'Mateo Pellegrino',
+    nationality: ['Argentina'],
+    positions: ['FW'],
+    born: '2001-10-22',
+    clubs: [
+      {clubId: 'velez-sarsfield', from: 2021, to: 2025},
+      {clubId: 'parma', from: 2025},
+    ],
+    honours: [],
+    tags: ['current-stars'],
+  },
+  {
     id: 'Peña, Iñaki',
     name: 'Iñaki Peña',
     nationality: ['Spain'],
@@ -22414,6 +22453,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'marseille', from: 2023, to: 2024},
       {clubId: 'udinese', from: 2024, to: 2025},
       {clubId: 'sevilla', from: 2025, to: 2026},
+      {clubId: 'cf-montreal', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2012], clubId: 'barcelona'},
