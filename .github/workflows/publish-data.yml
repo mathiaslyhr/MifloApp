@@ -1,0 +1,66 @@
+# Publish the OTA game-data pack from GitHub, so data edits made on a phone
+# (GitHub's mobile web editor) reach installed apps with no Mac and no local
+# checkout. Mirrors what `npm run data:publish` does on a laptop, plus the
+# housekeeping a human would otherwise do by hand: sorting footballers.ts and
+# regenerating the frozen schedules, committed back to main so the repo keeps
+# recording exactly what went live (publish refuses a dirty tree otherwise).
+name: Publish game data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/data/football/**'
+      - 'src/games/red-card/questions.ts'
+      - 'src/games/tenball/lists.ts'
+      - 'src/core/i18n/en.json'
+      - 'src/core/i18n/da.json'
+      - 'scripts/staging/portraits.json'
+      - 'scripts/lib/art-sources.js'
+  workflow_dispatch:
+
+# Never let two publishes race for the manifest.
+concurrency:
+  group: publish-data
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # `npm ci` fails EUSAGE here: the lockfile is generated on macOS and
+      # lacks the Linux optional binaries (sharp).
+      - run: npm install
+
+      - name: Sort footballers + regenerate schedules
+        run: |
+          node scripts/sort-footballers.mjs
+          npm run --silent scout:schedule
+          npm run --silent journeyman:schedule
+          npm run --silent tenball:schedule
+          npm run --silent teamsheet:schedule
+
+      - name: Commit housekeeping changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m 'chore(data): sort footballers + regenerate schedules'
+            git push
+          else
+            echo 'Nothing to commit.'
+          fi
+
+      - name: Publish
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npm run data:publish
