@@ -786,4 +786,6 @@ export const JOURNEYMAN_SCHEDULE: Record<string, string> = {
   '2028-08-08': 'Škriniar, Milan',
   '2028-08-09': 'Lindelöf, Victor',
   '2028-08-10': 'Szczęsny, Wojciech',
+  '2028-08-11': 'Fred',
+  '2028-08-12': 'Osimhen, Victor',
 };

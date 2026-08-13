@@ -966,4 +966,6 @@ export const DAILY_SECRETS: Record<string, string> = {
   '2028-08-08': 'Kristensen, Rasmus',
   '2028-08-09': 'Gouiri, Amine',
   '2028-08-10': 'Page, Louis',
+  '2028-08-11': 'Szoboszlai, Dominik',
+  '2028-08-12': 'Kvaratskhelia, Khvicha',
 };
