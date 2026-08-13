@@ -13,6 +13,12 @@ npm run data:publish  # validates + uploads; live for users in ~1 minute
 
 Never finish a player/club/manager/question change without running (or, if the session cannot run it, explicitly reminding the user to run) `npm run data:publish`.
 
+**On a phone, or anywhere without a Mac:** don't run publish at all. Commit the
+data change **to `main`** and `.github/workflows/publish-data.yml` publishes it
+(sorts footballers, regenerates schedules, commits that back, then publishes).
+Committing to a `claude/…` branch publishes NOTHING and fails silently — the
+trigger only watches `main`, so push to `main` or open a PR and merge it.
+
 ## Code fixes need an app build (not OTA)
 
 Only the football **dataset** (players/clubs/managers/questions) ships over the
