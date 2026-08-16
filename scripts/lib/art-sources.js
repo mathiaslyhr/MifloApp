@@ -74,6 +74,11 @@ const CLUB_SLUG = {
   sporting: 'sporting-cp', benfica: 'sl-benfica', porto: 'fc-porto', ajax: 'ajax',
   santos: 'santos-fc', fluminense: 'fluminense', flamengo: 'flamengo',
   palmeiras: 'palmeiras',
+  // The accent in "Atlético Mineiro" does not survive slugify() intact.
+  'atletico-mineiro': 'atletico-mineiro',
+  heerenveen: 'sc-heerenveen', volendam: 'fc-volendam', zurich: 'fc-zurich',
+  'maccabi-haifa': 'maccabi-haifa',
+  'independiente-del-valle': 'independiente-del-valle',
   'boca-juniors': 'boca-juniors', 'river-plate': 'river-plate',
   'rosario-central': 'rosario-central', monterrey: 'monterrey',
   galatasaray: 'galatasaray', besiktas: 'besiktas', celtic: 'celtic',

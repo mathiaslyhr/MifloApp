@@ -38,7 +38,8 @@ const KNOWN_LEAGUES = new Set([
   'championship', 'belgian-pro-league', 'qatar-stars-league',
   'egyptian-premier-league', 'south-african-league', 'swiss-super-league',
   'austrian-bundesliga', 'croatian-hnl', 'danish-superliga', 'ukrainian-league',
-  'hungarian-league', 'greek-super-league',
+  'hungarian-league', 'greek-super-league', 'israeli-premier-league',
+  'ecuadorian-serie-a',
 ]);
 
 /** Deterministic RNG (mulberry32) so freshness/sampling is reproducible. */

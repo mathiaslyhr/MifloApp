@@ -237,4 +237,7 @@ export const TEAMSHEET_SCHEDULE: Record<string, string> = {
   '2027-02-07': 'spain-2026-world-cup-final',
   '2027-02-08': 'france-2016-euro-final',
   '2027-02-09': 'chelsea-2012-ucl-final',
+  '2027-02-10': 'borussia-dortmund-2013-ucl-final',
+  '2027-02-11': 'england-2021-euro-final',
+  '2027-02-12': 'france-2022-world-cup-final',
 };
