@@ -14,7 +14,7 @@ import React, {useEffect, useRef} from 'react';
 import {Animated, Easing, StyleSheet, View} from 'react-native';
 import {useTranslation} from 'react-i18next';
 import {Text, useReduceMotion} from '../../core/ui';
-import {usePlayerCount} from '../../data/football';
+import {usePlayerCount} from '../../data/football/usePlayerCount';
 import {spacing, useThemedStyles, type Palette} from '../../theme';
 
 const DOT = 7;

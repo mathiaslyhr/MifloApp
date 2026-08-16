@@ -3,7 +3,18 @@
  * "g" surfaces Gavi/Griezmann (not "Adingra"), "o" matches "ó" (João Félix),
  * and known nicknames ("r9" → Ronaldo Nazário) are searchable.
  */
-import type {Footballer} from '../../data/football';
+/**
+ * Everything the ranking actually reads. Stated structurally rather than as
+ * `Footballer` so the same ranking can run over a trimmed index — the website
+ * ships a name-only player index to the browser and must rank it identically,
+ * and a second copy of this ladder is a second copy that can disagree.
+ */
+export type SearchableFootballer = {
+  id: string;
+  name: string;
+  fullName?: string;
+  nicknames?: readonly string[];
+};
 
 /** Strip accents and lowercase, so "João"/"Müller" match plain ASCII input.
  * Curly apostrophes fold to straight ones — iOS smart punctuation types ’
@@ -50,7 +61,7 @@ export function foldSearch(s: string): string {
  *  5 exact name / nickname · 4 full-name prefix · 3 name-token or nickname prefix
  *  2 full-name-token prefix · 1 substring anywhere.
  */
-export function scoreFootballer(f: Footballer, q: string): number {
+export function scoreFootballer(f: SearchableFootballer, q: string): number {
   if (!q) {
     return 0;
   }
@@ -82,18 +93,18 @@ export function scoreFootballer(f: Footballer, q: string): number {
  * Ranked, deduped search over `pool`, excluding `usedIds`. Ties broken
  * alphabetically by display name. Returns at most `limit` entries.
  */
-export function searchPlayers(
-  pool: readonly Footballer[],
+export function searchPlayers<T extends SearchableFootballer>(
+  pool: readonly T[],
   rawQuery: string,
   usedIds: readonly string[] = [],
   limit = 40,
-): Footballer[] {
+): T[] {
   const q = foldSearch(rawQuery);
   if (!q) {
     return [];
   }
   const used = new Set(usedIds);
-  const scored: {f: Footballer; score: number}[] = [];
+  const scored: {f: T; score: number}[] = [];
   for (const f of pool) {
     if (used.has(f.id)) {
       continue;
