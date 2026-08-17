@@ -240,4 +240,5 @@ export const TENBALL_SCHEDULE: Record<string, string> = {
   '2027-02-10': 'last-10-cl-final-cities',
   '2027-02-11': 'pl-top-scorers',
   '2027-02-12': 'wc-goals-tournament',
+  '2027-02-13': 'last-10-wc-golden-ball',
 };

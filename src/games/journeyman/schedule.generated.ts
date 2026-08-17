@@ -791,4 +791,5 @@ export const JOURNEYMAN_SCHEDULE: Record<string, string> = {
   '2028-08-13': 'Huijsen, Dean',
   '2028-08-14': 'Ortega, Stefan',
   '2028-08-15': 'Rodríguez, Álvaro',
+  '2028-08-16': 'Montiel, Gonzalo',
 };
