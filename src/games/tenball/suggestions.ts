@@ -50,6 +50,18 @@ const POOLS: Record<Exclude<TenballKind, 'player'>, () => NameEntry[]> = {
   other: derivedFromData(() => dedupeByLabel(listEntriesOfKind('other'))),
 };
 
+/**
+ * The whole pool for a kind, unranked. Exported because the website ships the
+ * pool to the browser once and filters it there: these pools deliberately
+ * union every list of a kind, so handing one over leaks nothing about which
+ * list is today's, and it saves a round trip per keystroke.
+ */
+export function suggestionPool(
+  kind: Exclude<TenballKind, 'player'>,
+): NameEntry[] {
+  return (POOLS[kind] ?? POOLS.other)();
+}
+
 /** Ranked suggestions for a non-player list kind. A pack can name a kind this
  *  binary predates, so fall back to `other` (list-sourced names only) instead
  *  of throwing on an undefined pool — a weaker type-ahead beats a crash. */
@@ -58,6 +70,5 @@ export function searchSuggestions(
   query: string,
   limit = 5,
 ): NameEntry[] {
-  const pool = POOLS[kind] ?? POOLS.other;
-  return searchNames(pool(), query, limit);
+  return searchNames(suggestionPool(kind), query, limit);
 }
