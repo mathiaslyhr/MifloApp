@@ -241,4 +241,9 @@ export const TENBALL_SCHEDULE: Record<string, string> = {
   '2027-02-11': 'pl-top-scorers',
   '2027-02-12': 'wc-goals-tournament',
   '2027-02-13': 'last-10-wc-golden-ball',
+  '2027-02-14': 'pl-goals-season',
+  '2027-02-15': 'wc-most-matches',
+  '2027-02-16': 'last-10-english-champions',
+  '2027-02-17': 'pl-most-appearances',
+  '2027-02-18': 'last-10-fa-cup-winners',
 };
