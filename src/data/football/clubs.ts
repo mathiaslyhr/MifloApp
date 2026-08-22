@@ -254,6 +254,10 @@ export const CLUBS: readonly Club[] = [
   {id: 'zurich', name: 'FC Zürich', country: 'Switzerland', league: 'swiss-super-league'},
   {id: 'maccabi-haifa', name: 'Maccabi Haifa', country: 'Israel', league: 'israeli-premier-league'},
   {id: 'independiente-del-valle', name: 'Independiente del Valle', country: 'Ecuador', league: 'ecuadorian-serie-a'},
+
+  // --- Transfers 2026-08-22 (crests ship OTA; slugs probed against the logo bucket) ---
+  {id: 'antwerp', name: 'Royal Antwerp', country: 'Belgium', league: 'belgian-pro-league'},
+  {id: 'paok', name: 'PAOK', country: 'Greece', league: 'greek-super-league'},
 ];
 
 const clubsById = derivedFromData(

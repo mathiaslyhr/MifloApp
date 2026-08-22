@@ -144,6 +144,8 @@ const CLUB_SLUG = {
   almeria: 'ud-almeria', monza: 'ac-monza', talleres: 'talleres',
   // Transfers 2026-08-11
   zaragoza: 'real-zaragoza', 'sheffield-wednesday': 'sheffield-wednesday',
+  // Transfers 2026-08-22
+  antwerp: 'royal-antwerp', paok: 'paok',
 };
 
 const slugify = s =>
