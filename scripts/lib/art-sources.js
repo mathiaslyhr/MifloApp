@@ -38,7 +38,7 @@ const COUNTRY_ISO = {
   Sweden: 'se', Switzerland: 'ch', Togo: 'tg', 'Trinidad and Tobago': 'tt',
   Tunisia: 'tn', Turkey: 'tr', Ukraine: 'ua', 'United Arab Emirates': 'ae',
   Uruguay: 'uy', USA: 'us', Uzbekistan: 'uz', Venezuela: 've', Wales: 'gb-wls',
-  Uganda: 'ug', Zambia: 'zm', Zimbabwe: 'zw',
+  Uganda: 'ug', Zambia: 'zm', Zimbabwe: 'zw', 'Sierra Leone': 'sl',
 };
 
 // clubId → footylogos slug (verified via probe; extend per dataset batch).
@@ -146,6 +146,10 @@ const CLUB_SLUG = {
   zaragoza: 'real-zaragoza', 'sheffield-wednesday': 'sheffield-wednesday',
   // Transfers 2026-08-22
   antwerp: 'royal-antwerp', paok: 'paok',
+  // Transfers 2026-08-30
+  venezia: 'venezia-fc', sassuolo: 'sassuolo', leganes: 'cd-leganes',
+  servette: 'servette-fc', granada: 'granada', angers: 'angers-sco',
+  valladolid: 'real-valladolid',
 };
 
 const slugify = s =>

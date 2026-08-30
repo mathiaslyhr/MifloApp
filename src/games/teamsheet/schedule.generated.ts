@@ -246,4 +246,12 @@ export const TEAMSHEET_SCHEDULE: Record<string, string> = {
   '2027-02-16': 'manchester-united-2009-ucl-final',
   '2027-02-17': 'denmark-1992-euro-final',
   '2027-02-18': 'manchester-city-2021-ucl-final',
+  '2027-02-19': 'brazil-1998-world-cup-final',
+  '2027-02-20': 'bayern-munich-1999-ucl-final',
+  '2027-02-21': 'liverpool-2005-ucl-final',
+  '2027-02-22': 'manchester-united-2008-ucl-final',
+  '2027-02-23': 'bayern-munich-2010-ucl-final',
+  '2027-02-24': 'manchester-city-2023-ucl-final',
+  '2027-02-25': 'spain-2008-euro-final',
+  '2027-02-26': 'manchester-city-2016-league-classic',
 };

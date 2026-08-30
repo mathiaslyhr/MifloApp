@@ -258,6 +258,15 @@ export const CLUBS: readonly Club[] = [
   // --- Transfers 2026-08-22 (crests ship OTA; slugs probed against the logo bucket) ---
   {id: 'antwerp', name: 'Royal Antwerp', country: 'Belgium', league: 'belgian-pro-league'},
   {id: 'paok', name: 'PAOK', country: 'Greece', league: 'greek-super-league'},
+
+  // --- Transfers 2026-08-30 (crests ship OTA; slugs probed against the logo bucket) ---
+  {id: 'venezia', name: 'Venezia', country: 'Italy', league: 'serie-a'},
+  {id: 'sassuolo', name: 'Sassuolo', country: 'Italy', league: 'serie-a'},
+  {id: 'leganes', name: 'Leganés', country: 'Spain', league: 'la-liga'},
+  {id: 'servette', name: 'Servette', country: 'Switzerland', league: 'swiss-super-league'},
+  {id: 'granada', name: 'Granada', country: 'Spain', league: 'la-liga'},
+  {id: 'angers', name: 'Angers', country: 'France', league: 'ligue-1'},
+  {id: 'valladolid', name: 'Real Valladolid', country: 'Spain', league: 'la-liga'},
 ];
 
 const clubsById = derivedFromData(

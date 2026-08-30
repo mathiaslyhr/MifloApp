@@ -101,6 +101,7 @@ const COUNTRY_CONTINENT: Record<string, Continent> = {
   Mozambique: 'Africa',
   Nigeria: 'Africa',
   Senegal: 'Africa',
+  'Sierra Leone': 'Africa',
   'South Africa': 'Africa',
   Togo: 'Africa',
   Tunisia: 'Africa',

@@ -246,4 +246,12 @@ export const TENBALL_SCHEDULE: Record<string, string> = {
   '2027-02-16': 'last-10-english-champions',
   '2027-02-17': 'pl-most-appearances',
   '2027-02-18': 'last-10-fa-cup-winners',
+  '2027-02-19': 'intl-goals-men',
+  '2027-02-20': 'man-united-appearances',
+  '2027-02-21': 'cl-titles-clubs',
+  '2027-02-22': 'record-transfers',
+  '2027-02-23': 'last-10-cl-winners',
+  '2027-02-24': 'fa-cups-clubs',
+  '2027-02-25': 'last-10-cl-managers',
+  '2027-02-26': 'pl-most-assists',
 };
