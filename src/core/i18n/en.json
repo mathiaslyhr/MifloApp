@@ -381,6 +381,7 @@
       "howToPlay": {
         "rules": [
           "Everyone but the faker is given the same footballer.",
+          "The faker gets no player, just one clue about them.",
           "Each round the app asks one question and everyone types a secret answer. The answers are revealed one by one. After the last round you vote on who to send off.",
           "Sent off as the faker? Name the footballer to steal the win back.",
           "No internet? Tap the game and pick One phone."
@@ -737,9 +738,61 @@
     "role": {
       "detectiveIntro": "Everyone got this player",
       "imposterTitle": "You're faking it",
-      "imposterBody": "You weren't given a player. Blend in, bluff your answers, and avoid the red card.",
+      "imposterBody": "You weren't given a player. All you get is one clue, so bluff your answers and avoid the red card.",
       "gotIt": "Got it",
-      "loading": "Dealing roles…"
+      "loading": "Dealing roles…",
+      "imposterBodyBlind": "You weren't given a player. Blend in, bluff your answers, and avoid the red card."
+    },
+    "hint": {
+      "title": "YOUR CLUE",
+      "nat": "From {{country}}",
+      "region": {
+        "Europe": "From Europe",
+        "South America": "From South America",
+        "North America": "From North America",
+        "Africa": "From Africa",
+        "Asia": "From Asia",
+        "Oceania": "From Oceania"
+      },
+      "pos": {
+        "GK": "A goalkeeper",
+        "DF": "A defender",
+        "MF": "A midfielder",
+        "FW": "A forward"
+      },
+      "age": {
+        "u25": "Under 25",
+        "25to29": "Between 25 and 29",
+        "30s": "In their 30s",
+        "40plus": "Over 40"
+      },
+      "era": {
+        "active": "Still playing",
+        "decade": "Played mostly in the {{decade}}s"
+      },
+      "honour": {
+        "champions-league": "Has won the Champions League",
+        "europa-league": "Has won the Europa League",
+        "world-cup": "Has won the World Cup",
+        "european-championship": "Has won the Euros",
+        "league-title": "Has won a league title",
+        "domestic-cup": "Has won a domestic cup",
+        "ballon-dor": "Has won the world's best player award",
+        "golden-boot": "Has won a Golden Boot",
+        "copa-america": "Has won the Copa América",
+        "player-of-the-season": "Has been Player of the Season"
+      },
+      "league": {
+        "premier-league": "Has played in the Premier League",
+        "la-liga": "Has played in La Liga",
+        "serie-a": "Has played in Serie A",
+        "bundesliga": "Has played in the Bundesliga",
+        "ligue-1": "Has played in Ligue 1",
+        "primeira-liga": "Has played in the Primeira Liga",
+        "eredivisie": "Has played in the Eredivisie",
+        "saudi-pro-league": "Has played in the Saudi Pro League",
+        "mls": "Has played in MLS"
+      }
     },
     "round": "Round {{round}} of {{total}}",
     "roundsPicker": {

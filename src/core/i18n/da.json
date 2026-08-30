@@ -381,6 +381,7 @@
       "howToPlay": {
         "rules": [
           "Alle undtagen snyderen får den samme fodboldspiller.",
+          "Snyderen får ingen spiller, kun ét spor om ham.",
           "Hver runde stiller appen ét spørgsmål, og alle skriver et hemmeligt svar. Svarene afsløres ét ad gangen. Efter sidste runde stemmer I om, hvem der skal sendes af banen.",
           "Sendt af banen som snyderen? Nævn fodboldspilleren for at stjæle sejren tilbage.",
           "Ingen internet? Tryk på spillet og vælg Én telefon."
@@ -737,9 +738,61 @@
     "role": {
       "detectiveIntro": "Alle fik denne spiller",
       "imposterTitle": "Du bluffer",
-      "imposterBody": "Du fik ingen spiller. Smelt ind, bluf dine svar, og undgå det røde kort.",
+      "imposterBody": "Du fik ingen spiller. Du får kun ét spor, så bluf dine svar og undgå det røde kort.",
       "gotIt": "Forstået",
-      "loading": "Uddeler roller…"
+      "loading": "Uddeler roller…",
+      "imposterBodyBlind": "Du fik ingen spiller. Smelt ind, bluf dine svar, og undgå det røde kort."
+    },
+    "hint": {
+      "title": "DIT SPOR",
+      "nat": "Fra {{country}}",
+      "region": {
+        "Europe": "Fra Europa",
+        "South America": "Fra Sydamerika",
+        "North America": "Fra Nordamerika",
+        "Africa": "Fra Afrika",
+        "Asia": "Fra Asien",
+        "Oceania": "Fra Oceanien"
+      },
+      "pos": {
+        "GK": "En målmand",
+        "DF": "En forsvarsspiller",
+        "MF": "En midtbanespiller",
+        "FW": "En angriber"
+      },
+      "age": {
+        "u25": "Under 25",
+        "25to29": "Mellem 25 og 29",
+        "30s": "I 30'erne",
+        "40plus": "Over 40"
+      },
+      "era": {
+        "active": "Spiller stadig",
+        "decade": "Spillede mest i {{decade}}'erne"
+      },
+      "honour": {
+        "champions-league": "Har vundet Champions League",
+        "europa-league": "Har vundet Europa League",
+        "world-cup": "Har vundet VM",
+        "european-championship": "Har vundet EM",
+        "league-title": "Har vundet et mesterskab",
+        "domestic-cup": "Har vundet en pokalturnering",
+        "ballon-dor": "Har vundet prisen som verdens bedste spiller",
+        "golden-boot": "Har vundet en topscorertitel",
+        "copa-america": "Har vundet Copa América",
+        "player-of-the-season": "Er kåret til sæsonens spiller"
+      },
+      "league": {
+        "premier-league": "Har spillet i Premier League",
+        "la-liga": "Har spillet i La Liga",
+        "serie-a": "Har spillet i Serie A",
+        "bundesliga": "Har spillet i Bundesligaen",
+        "ligue-1": "Har spillet i Ligue 1",
+        "primeira-liga": "Har spillet i Primeira Liga",
+        "eredivisie": "Har spillet i Eredivisie",
+        "saudi-pro-league": "Har spillet i Saudi Pro League",
+        "mls": "Har spillet i MLS"
+      }
     },
     "round": "Runde {{round}} af {{total}}",
     "roundsPicker": {
