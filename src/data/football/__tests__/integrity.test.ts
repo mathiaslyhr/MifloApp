@@ -39,7 +39,9 @@ const KNOWN_LEAGUES = new Set([
   'egyptian-premier-league', 'south-african-league', 'swiss-super-league',
   'austrian-bundesliga', 'croatian-hnl', 'danish-superliga', 'ukrainian-league',
   'hungarian-league', 'greek-super-league', 'israeli-premier-league',
-  'ecuadorian-serie-a',
+  'ecuadorian-serie-a', 'russian-league', 'chinese-super-league', 'uae-pro-league', 'chilean-primera',
+  'serbian-superliga', 'spanish-segunda', 'colombian-liga', 'cypriot-league',
+  'polish-ekstraklasa', 'j1-league', 'serie-b', 'czech-liga', 'ligue-2',
 ]);
 
 /** Deterministic RNG (mulberry32) so freshness/sampling is reproducible. */

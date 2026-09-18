@@ -135,8 +135,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'roma', from: 2021, to: 2024},
       {clubId: 'ac-milan', from: 2024, to: 2025, loan: true},
       {clubId: 'besiktas', from: 2025, to: 2026},
-      {clubId: 'aston-villa', from: 2026, to: 2026},
-      {clubId: 'ipswich', from: 2026},
+      {clubId: 'aston-villa', from: 2026},
     ],
     honours: [
       {type: 'europa-league', count: 1, years: [2026]},
@@ -250,7 +249,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'west-brom', from: 2018, to: 2019, loan: true},
       {clubId: 'blackburn', from: 2019, to: 2020, loan: true},
       {clubId: 'fulham', from: 2020, to: 2024},
-      {clubId: 'chelsea', from: 2024},
+      {clubId: 'chelsea', from: 2024, to: 2026},
+      {clubId: 'tottenham', from: 2026},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -315,6 +315,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'brighton', from: 2022, to: 2025},
       {clubId: 'sunderland', from: 2025},
       {clubId: 'monaco', from: 2026, to: 2026, loan: true},
+      {clubId: 'ajax', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -412,8 +413,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'rennes', from: 2020, to: 2022},
       {clubId: 'west-ham', from: 2022, to: 2025},
       {clubId: 'real-sociedad', from: 2024, to: 2025, loan: true},
-      {clubId: 'marseille', from: 2025, to: 2026},
-      {clubId: 'real-sociedad', from: 2026},
+      {clubId: 'marseille', from: 2025},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -446,8 +446,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     born: '2008-02-23',
     clubs: [
       {clubId: 'genoa', from: 2024, to: 2025},
-      {clubId: 'atalanta', from: 2025, to: 2026},
-      {clubId: 'chelsea', from: 2026},
+      {clubId: 'atalanta', from: 2025},
+      {clubId: 'crystal-palace', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -580,7 +580,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [11],
     born: '2002-02-25',
     clubs: [
-      {clubId: 'monaco', from: 2021},
+      {clubId: 'monaco', from: 2021, to: 2026},
+      {clubId: 'psg', from: 2026},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -967,6 +968,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'man-city', from: 2023},
       {clubId: 'watford', from: 2025, to: 2026, loan: true},
+      {clubId: 'burnley', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
   },
@@ -1016,6 +1018,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [24, 10],
     clubs: [
       {clubId: 'newcastle', from: 2019, to: 2025},
+      {clubId: 'atlanta-united', from: 2025},
     ],
     honours: [],
   },
@@ -1030,6 +1033,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'fiorentina', from: 2013, to: 2016},
       {clubId: 'chelsea', from: 2016, to: 2022},
       {clubId: 'barcelona', from: 2022, to: 2024},
+      {clubId: 'celta-vigo', from: 2024},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2018], clubId: 'chelsea'},
@@ -1434,10 +1438,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'nottingham-forest', from: 2014, to: 2015},
       {clubId: 'west-ham', from: 2015, to: 2025},
+      {clubId: 'watford', from: 2026},
     ],
-    // Free agent since leaving West Ham (2025) — no current-stars tag, so the
-    // Scout daily pool no longer counts him as active (user report 2026-08-01:
-    // he was the daily, shown as a West Ham player).
     honours: [],
   },
   {
@@ -1500,6 +1502,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'internacional', from: 2014, to: 2015},
       {clubId: 'leverkusen', from: 2015, to: 2023},
       {clubId: 'internacional', from: 2023, to: 2025},
+      {clubId: 'u-de-chile', from: 2024},
     ],
     honours: [
       {type: 'copa-america', count: 2, years: [2015, 2016]},
@@ -1576,6 +1579,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'west-ham', from: 2017, to: 2019},
       {clubId: 'bologna', from: 2021, to: 2023},
       {clubId: 'inter', from: 2023, to: 2025},
+      {clubId: 'red-star', from: 2025},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2010], clubId: 'inter'},
@@ -1819,6 +1823,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'leverkusen', from: 2022, to: 2024},
       {clubId: 'roma', from: 2023, to: 2024, loan: true},
+      {clubId: 'al-ahli', from: 2024},
     ],
     honours: [],
   },
@@ -2033,8 +2038,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     born: '2005-05-07',
     clubs: [
       {clubId: 'angers', from: 2023, to: 2024},
-      {clubId: 'eintracht-frankfurt', from: 2024, to: 2026},
-      {clubId: 'hull', from: 2026},
+      {clubId: 'eintracht-frankfurt', from: 2024},
+      {clubId: 'leeds', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
   },
@@ -2047,7 +2052,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [31, 7],
     clubs: [
       {clubId: 'leverkusen', from: 2017, to: 2021},
-      {clubId: 'aston-villa', from: 2021},
+      {clubId: 'aston-villa', from: 2021, to: 2026},
+      {clubId: 'olympiacos', from: 2026},
     ],
     honours: [
       {type: 'europa-league', count: 1, years: [2026]},
@@ -2066,6 +2072,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'marseille', from: 2022, to: 2023, loan: true},
       {clubId: 'besiktas', from: 2023, to: 2023},
       {clubId: 'villarreal', from: 2023, to: 2025},
+      {clubId: 'columbus', from: 2026},
     ],
     honours: [
       {type: 'europa-league', count: 1, years: [2017]},
@@ -2094,6 +2101,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'villarreal', from: 2015, to: 2018},
       {clubId: 'marseille', from: 2022, to: 2023},
       {clubId: 'real-betis', from: 2024, to: 2026},
+      {clubId: 'san-diego', from: 2026},
     ],
     honours: [],
   },
@@ -2141,7 +2149,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'ajax', from: 2018, to: 2019},
       {clubId: 'psg', from: 2019, to: 2021},
       {clubId: 'leverkusen', from: 2021, to: 2023},
-      {clubId: 'atalanta', from: 2023},
+      {clubId: 'atalanta', from: 2023, to: 2026},
       {clubId: 'lille', from: 2024, to: 2025, loan: true},
     ],
     honours: [
@@ -2323,6 +2331,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'inter', from: 2016, to: 2017},
       {clubId: 'sevilla', from: 2017, to: 2020},
       {clubId: 'al-shabab', from: 2020, to: 2024},
+      {clubId: 'defensa', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2016], clubId: 'sevilla'},
@@ -2680,7 +2689,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'besiktas', from: 2021, to: 2022, loan: true},
       {clubId: 'fenerbahce', from: 2022, to: 2024},
       {clubId: 'galatasaray', from: 2024, to: 2025},
-      {clubId: 'eintracht-frankfurt', from: 2025},
+      {clubId: 'eintracht-frankfurt', from: 2025, to: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2025], clubId: 'galatasaray'},
@@ -2867,6 +2876,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'roma', from: 2022, to: 2024},
       {clubId: 'como', from: 2024, to: 2025},
       {clubId: 'benfica', from: 2025, to: 2025, loan: true},
+      {clubId: 'modena', from: 2026},
     ],
     honours: [
       {type: 'european-championship', count: 1, years: [2021]},
@@ -3051,7 +3061,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'lyon', from: 2005, to: 2009},
       {clubId: 'real-madrid', from: 2009, to: 2023},
       {clubId: 'al-ittihad', from: 2023, to: 2026},
-      {clubId: 'al-hilal', from: 2026},
+      {clubId: 'al-hilal', from: 2026, to: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2008], clubId: 'lyon'},
@@ -3179,6 +3189,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'psg', from: 2018, to: 2024},
       {clubId: 'benfica', from: 2023, to: 2024, loan: true},
       {clubId: 'villarreal', from: 2024, to: 2025},
+      {clubId: 'eibar', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2016], clubId: 'bayern'},
@@ -3620,7 +3631,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'sampdoria', from: 1990, to: 1993},
       {clubId: 'bologna', from: 1993, to: 1994},
       {clubId: 'torino', from: 1994, to: 1994},
-      {clubId: 'crystal-palace', from: 1997},
+      {clubId: 'crystal-palace', from: 1997, to: 1997},
       {clubId: 'genoa', from: 1997, to: 1999},
     ],
     honours: [
@@ -3976,6 +3987,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'dinamo-zagreb', from: 2012, to: 2015},
       {clubId: 'inter', from: 2015, to: 2023},
       {clubId: 'al-nassr', from: 2023, to: 2026},
+      {clubId: 'al-sadd', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2015], clubId: 'dinamo-zagreb'},
@@ -4583,6 +4595,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'real-sociedad', from: 2014, to: 2018},
       {clubId: 'real-betis', from: 2018, to: 2023},
       {clubId: 'monterrey', from: 2023, to: 2026},
+      {clubId: 'racing-santander', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2022]},
@@ -4782,6 +4795,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'al-hilal', from: 2018, to: 2019, loan: true},
       {clubId: 'al-hilal', from: 2019, to: 2023},
       {clubId: 'al-qadsiah', from: 2023, to: 2024},
+      {clubId: 'corinthians', from: 2024},
     ],
     honours: [],
   },
@@ -5022,6 +5036,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'real-madrid', from: 2017, to: 2019},
       {clubId: 'arsenal', from: 2019, to: 2021},
       {clubId: 'real-madrid', from: 2021, to: 2026},
+      {clubId: 'real-betis', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2020], clubId: 'arsenal'},
@@ -5302,6 +5317,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'leicester', from: 2015, to: 2020},
       {clubId: 'chelsea', from: 2020, to: 2025},
       {clubId: 'crystal-palace', from: 2025, to: 2025, loan: true},
+      {clubId: 'strasbourg', from: 2025, to: 2026},
+      {clubId: 'crystal-palace', from: 2026},
     ],
     honours: [
       {type: 'champions-league', count: 1, years: [2021]},
@@ -5369,6 +5386,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'stoke', from: 2017, to: 2018},
       {clubId: 'psg', from: 2018, to: 2020},
       {clubId: 'bayern', from: 2020, to: 2024},
+      {clubId: 'ny-red-bulls', from: 2025},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2020], clubId: 'psg'},
@@ -5737,6 +5755,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'valencia', from: 2018, to: 2020},
       {clubId: 'villarreal', from: 2020, to: 2024},
       {clubId: 'nantes', from: 2025, to: 2026},
+      {clubId: 'laval', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 2, years: [2015, 2017], clubId: 'arsenal'},
@@ -6072,6 +6091,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'juventus', from: 2015, to: 2023},
       {clubId: 'inter', from: 2023, to: 2024},
       {clubId: 'atalanta', from: 2024, to: 2025},
+      {clubId: 'millonarios', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 4, years: [2016, 2017, 2018, 2021], clubId: 'juventus'},
@@ -6275,6 +6295,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'augsburg', from: 2017, to: 2021},
       {clubId: 'lens', from: 2021, to: 2025},
       {clubId: 'tottenham', from: 2025},
+      {clubId: 'sunderland', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -6352,6 +6373,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'chelsea', from: 2016, to: 2019},
       {clubId: 'arsenal', from: 2019, to: 2021},
       {clubId: 'flamengo', from: 2021, to: 2024},
+      {clubId: 'pafos', from: 2025},
     ],
     honours: [
       {type: 'domestic-cup', count: 2, years: [2012, 2018], clubId: 'chelsea'},
@@ -6374,6 +6396,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'lille', from: 2020, to: 2025},
       {clubId: 'juventus', from: 2025},
+      {clubId: 'atletico-madrid', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -7356,7 +7379,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'roma', from: 2015, to: 2016, loan: true},
       {clubId: 'barcelona', from: 2016, to: 2018},
       {clubId: 'everton', from: 2018, to: 2022},
-      {clubId: 'aston-villa', from: 2022},
+      {clubId: 'aston-villa', from: 2022, to: 2026},
+      {clubId: 'psg', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2018], clubId: 'barcelona'},
@@ -7619,7 +7643,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [9, 11],
     clubs: [
       {clubId: 'girona', from: 2023, to: 2024},
-      {clubId: 'roma', from: 2024, to: 2026},
+      {clubId: 'roma', from: 2024},
       {clubId: 'bologna', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
@@ -7667,6 +7691,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'brighton', from: 2018, to: 2019},
       {clubId: 'midtjylland', from: 2021, to: 2022},
       {clubId: 'anderlecht', from: 2023, to: 2025},
+      {clubId: 'san-diego', from: 2025},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2022], clubId: 'midtjylland'},
@@ -7720,7 +7745,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'newcastle', from: 2018, to: 2025},
       {clubId: 'man-utd', from: 2022, to: 2023, loan: true},
-      {clubId: 'burnley', from: 2025},
+      {clubId: 'burnley', from: 2025, to: 2026},
+      {clubId: 'tottenham', from: 2026},
     ],
     honours: [],
   },
@@ -7885,7 +7911,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'inter', from: 2021, to: 2023},
       {clubId: 'fenerbahce', from: 2023, to: 2025},
       {clubId: 'fiorentina', from: 2025, to: 2026},
-      {clubId: 'schalke', from: 2026, to: 2026},
+      {clubId: 'schalke', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 2, years: [2022, 2023], clubId: 'inter'},
@@ -7920,6 +7946,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'man-city', from: 2025},
       {clubId: 'leverkusen', from: 2025, to: 2026, loan: true},
       {clubId: 'girona', from: 2026, to: 2026, loan: true},
+      {clubId: 'benfica', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -8152,7 +8179,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'schalke', from: 2016, to: 2019},
       {clubId: 'monchengladbach', from: 2019, to: 2022},
       {clubId: 'monaco', from: 2022, to: 2025},
-      {clubId: 'rennes', from: 2025},
+      {clubId: 'rennes', from: 2025, to: 2026},
+      {clubId: 'atlanta-united', from: 2026},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -8269,7 +8297,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'inter', from: 2020, to: 2021},
       {clubId: 'brentford', from: 2021, to: 2022},
       {clubId: 'man-utd', from: 2022, to: 2025},
-      {clubId: 'wolfsburg', from: 2025, to: 2026},
+      {clubId: 'wolfsburg', from: 2025},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2024], clubId: 'man-utd'},
@@ -8356,7 +8384,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'villarreal', from: 2020, to: 2022},
       {clubId: 'brighton', from: 2022, to: 2025},
-      {clubId: 'ac-milan', from: 2025, to: 2026},
+      {clubId: 'ac-milan', from: 2025},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -8413,7 +8441,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     born: '1996-12-21',
     shirtNumbers: [7, 6],
     clubs: [
-      {clubId: 'porto', from: 2022},
+      {clubId: 'porto', from: 2022, to: 2026},
+      {clubId: 'swansea', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2023], clubId: 'porto'},
@@ -8431,7 +8460,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'gremio', from: 2014, to: 2020},
       {clubId: 'benfica', from: 2020, to: 2022},
-      {clubId: 'flamengo', from: 2022},
+      {clubId: 'flamengo', from: 2022, to: 2026},
+      {clubId: 'santos', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2016], clubId: 'gremio'},
@@ -8737,6 +8767,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     born: '1994-09-08',
     shirtNumbers: [8],
     clubs: [
+      {clubId: 'udinese', from: 2013, to: 2016},
+      {clubId: 'sampdoria', from: 2016, to: 2017, loan: true},
       {clubId: 'sporting', from: 2017, to: 2020},
       {clubId: 'man-utd', from: 2020},
     ],
@@ -8788,7 +8820,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'river-plate', from: 2019, to: 2022},
       {clubId: 'benfica', from: 2022, to: 2023},
-      {clubId: 'chelsea', from: 2023},
+      {clubId: 'chelsea', from: 2023, to: 2026},
+      {clubId: 'man-city', from: 2026},
     ],
     honours: [
       {type: 'world-cup', count: 1, years: [2022]},
@@ -9067,6 +9100,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'monaco', from: 2020, to: 2024},
       {clubId: 'ac-milan', from: 2024},
+      {clubId: 'sevilla', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -9147,6 +9181,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'monaco', from: 2019, to: 2020},
       {clubId: 'burnley', from: 2023},
+      {clubId: 'houston-dynamo', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -9259,7 +9294,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'atalanta', from: 2016, to: 2022},
       {clubId: 'nottingham-forest', from: 2022, to: 2023},
-      {clubId: 'bologna', from: 2023},
+      {clubId: 'bologna', from: 2023, to: 2026},
+      {clubId: 'olympiacos', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2025], clubId: 'bologna'},
@@ -9357,6 +9393,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'werder-bremen', from: 2019, to: 2023},
       {clubId: 'dortmund', from: 2023, to: 2024},
       {clubId: 'west-ham', from: 2024},
+      {clubId: 'werder-bremen', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -9475,7 +9512,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'palmeiras', from: 2015, to: 2017},
       {clubId: 'man-city', from: 2017, to: 2022},
-      {clubId: 'arsenal', from: 2022},
+      {clubId: 'arsenal', from: 2022, to: 2026},
+      {clubId: 'barcelona', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2019], clubId: 'man-city'},
@@ -9496,6 +9534,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'valencia', from: 2017, to: 2023},
       {clubId: 'atletico-madrid', from: 2023, to: 2024},
       {clubId: 'besiktas', from: 2024, to: 2025},
+      {clubId: 'corinthians', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2019]},
@@ -9573,6 +9612,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [1],
     clubs: [
       {clubId: 'orlando-city', from: 2020, to: 2025},
+      {clubId: 'deportivo-cali', from: 2026},
     ],
     honours: [],
   },
@@ -10022,6 +10062,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [2, 13],
     clubs: [
       {clubId: 'atletico-madrid', from: 2013},
+      {clubId: 'deportivo', from: 2026, to: 2027, loan: true},
     ],
     honours: [
       {type: 'league-title', count: 2, years: [2014, 2021]},
@@ -10247,6 +10288,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'barcelona', from: 2016, to: 2018},
       {clubId: 'everton', from: 2018, to: 2024},
       {clubId: 'lille', from: 2023, to: 2024, loan: true},
+      {clubId: 'columbus', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2014], clubId: 'benfica'},
@@ -10525,6 +10567,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'aston-villa', from: 2014, to: 2021},
       {clubId: 'man-city', from: 2021},
       {clubId: 'everton', from: 2025, to: 2026, loan: true},
+      {clubId: 'everton', from: 2026, to: 2027, loan: true},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2023], clubId: 'man-city'},
@@ -10729,6 +10772,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'az-alkmaar', from: 2018, to: 2022},
       {clubId: 'genoa', from: 2022, to: 2024},
       {clubId: 'fiorentina', from: 2024},
+      {clubId: 'lazio', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -10848,7 +10892,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [9, 38],
     clubs: [
       {clubId: 'barcelona', from: 2023, to: 2024},
-      {clubId: 'chelsea', from: 2024},
+      {clubId: 'chelsea', from: 2024, to: 2026},
+      {clubId: 'rb-leipzig', from: 2026},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -11117,6 +11162,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'west-ham', from: 2019, to: 2021},
       {clubId: 'ajax', from: 2021, to: 2022},
       {clubId: 'dortmund', from: 2022, to: 2025},
+      {clubId: 'sanfrecce', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2018], clubId: 'eintracht-frankfurt'},
@@ -11284,7 +11330,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     born: '1997-11-21',
     shirtNumbers: [8, 41],
     clubs: [
-      {clubId: 'celtic', from: 2022},
+      {clubId: 'celtic', from: 2022, to: 2026},
+      {clubId: 'burnley', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 3, years: [2023, 2024, 2025], clubId: 'celtic'},
@@ -11487,6 +11534,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'liverpool', from: 2011, to: 2023},
       {clubId: 'ajax', from: 2024, to: 2025},
       {clubId: 'brentford', from: 2025, to: 2026},
+      {clubId: 'chelsea', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2022], clubId: 'liverpool'},
@@ -11607,6 +11655,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'man-utd', from: 2014, to: 2019},
       {clubId: 'psg', from: 2019, to: 2022},
       {clubId: 'athletic-bilbao', from: 2022, to: 2024},
+      {clubId: 'zaragoza', from: 2026},
     ],
     honours: [
       {type: 'league-title', count: 2, years: [2020, 2022]},
@@ -11626,6 +11675,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'porto', from: 2013, to: 2019},
       {clubId: 'atletico-madrid', from: 2019, to: 2022},
       {clubId: 'toluca', from: 2024, to: 2026},
+      {clubId: 'houston-dynamo', from: 2026},
     ],
     honours: [
       {type: 'league-title', count: 2, years: [2018, 2021]},
@@ -11955,6 +12005,10 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [7, 29],
     clubs: [
       {clubId: 'porto', from: 2008, to: 2012},
+      {clubId: 'zenit', from: 2012, to: 2016},
+      {clubId: 'shanghai-port', from: 2016, to: 2020},
+      {clubId: 'atletico-mineiro', from: 2021, to: 2026},
+      {clubId: 'fluminense', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 3, years: [2009, 2010, 2011], clubId: 'porto'},
@@ -12211,6 +12265,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'lille', from: 2018, to: 2022},
       {clubId: 'fiorentina', from: 2022, to: 2025},
       {clubId: 'como', from: 2025, to: 2026, loan: true},
+      {clubId: 'psg', from: 2025},
     ],
     honours: [
       {type: 'league-title', count: 1, years: [2021], clubId: 'lille'},
@@ -12246,7 +12301,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'lazio', from: 2016, to: 2024},
       {clubId: 'besiktas', from: 2024, to: 2025},
       {clubId: 'bologna', from: 2025, to: 2026},
-      {clubId: 'paris-fc', from: 2026},
+      {clubId: 'paris-fc', from: 2026, to: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 2, years: [2019, 2024], clubId: 'lazio'},
@@ -12443,7 +12498,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [16, 4],
     clubs: [
       {clubId: 'monchengladbach', from: 2022, to: 2025},
-      {clubId: 'ajax', from: 2025},
+      {clubId: 'ajax', from: 2025, to: 2026},
+      {clubId: 'monchengladbach', from: 2026},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -12517,8 +12573,9 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [15, 9],
     clubs: [
       {clubId: 'villarreal', from: 2020, to: 2023},
-      {clubId: 'chelsea', from: 2023},
+      {clubId: 'chelsea', from: 2023, to: 2026},
       {clubId: 'bayern', from: 2025, to: 2026, loan: true},
+      {clubId: 'aston-villa', from: 2026},
     ],
     honours: [
       {type: 'league-title', count: 1, years: [2026]},
@@ -12537,6 +12594,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'az-alkmaar', from: 2015, to: 2018},
       {clubId: 'brighton', from: 2018, to: 2021},
       {clubId: 'feyenoord', from: 2021, to: 2024},
+      {clubId: 'excelsior', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2024], clubId: 'feyenoord'},
@@ -12682,6 +12740,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'west-ham', from: 2018, to: 2018, loan: true},
       {clubId: 'sporting', from: 2020, to: 2021, loan: true},
       {clubId: 'benfica', from: 2021, to: 2024},
+      {clubId: 'aek-athens', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2015], clubId: 'sporting'},
@@ -13201,6 +13260,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'man-utd', from: 2023, to: 2024},
       {clubId: 'villarreal', from: 2024},
+      {clubId: 'como', from: 2026, to: 2027, loan: true},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2024], clubId: 'man-utd'},
@@ -13465,6 +13525,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'psg', from: 2018, to: 2022},
       {clubId: 'west-ham', from: 2022, to: 2024},
       {clubId: 'monaco', from: 2024},
+      {clubId: 'ajax', from: 2026, to: 2027, loan: true},
     ],
     honours: [
       {type: 'domestic-cup', count: 2, years: [2020, 2021], clubId: 'psg'},
@@ -13749,6 +13810,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'werder-bremen', from: 2018, to: 2020},
       {clubId: 'ajax', from: 2020, to: 2023},
       {clubId: 'inter', from: 2023, to: 2024},
+      {clubId: 'ajax', from: 2024},
     ],
     honours: [],
   },
@@ -14031,9 +14093,10 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'nantes', from: 2018, to: 2022},
       {clubId: 'eintracht-frankfurt', from: 2022, to: 2023},
-      {clubId: 'psg', from: 2023},
+      {clubId: 'psg', from: 2023, to: 2026},
       {clubId: 'juventus', from: 2025, to: 2025, loan: true},
       {clubId: 'tottenham', from: 2025, to: 2026, loan: true},
+      {clubId: 'juventus', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2022], clubId: 'nantes'},
@@ -14089,6 +14152,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'marseille', from: 2024, to: 2025},
       {clubId: 'rennes', from: 2024, to: 2025, loan: true},
+      {clubId: 'sassuolo', from: 2026},
     ],
     honours: [],
   },
@@ -14323,6 +14387,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'agf', from: 2021, to: 2023},
       {clubId: 'udinese', from: 2023},
+      {clubId: 'atalanta', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -14463,6 +14528,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [37, 29],
     clubs: [
       {clubId: 'newcastle', from: 2022, to: 2025},
+      {clubId: 'jablonec', from: 2026, loan: true},
     ],
     honours: [],
   },
@@ -14514,6 +14580,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'lyon', from: 2010, to: 2017},
       {clubId: 'arsenal', from: 2017, to: 2022},
       {clubId: 'lyon', from: 2022, to: 2025},
+      {clubId: 'neom', from: 2025},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2012], clubId: 'lyon'},
@@ -14707,6 +14774,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'river-plate', from: 2011, to: 2015},
       {clubId: 'west-ham', from: 2015, to: 2022},
       {clubId: 'river-plate', from: 2022, to: 2025},
+      {clubId: 'velez-sarsfield', from: 2025},
     ],
     honours: [],
   },
@@ -14791,6 +14859,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'nottingham-forest', from: 2022, to: 2023},
       {clubId: 'vancouver', from: 2024, to: 2024},
+      {clubId: 'toronto', from: 2024},
     ],
     honours: [],
   },
@@ -14989,6 +15058,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'monaco', from: 2015, to: 2018},
       {clubId: 'atletico-madrid', from: 2018},
       {clubId: 'girona', from: 2025, to: 2026, loan: true},
+      {clubId: 'elche', from: 2026, to: 2027, loan: true},
     ],
     honours: [
       {type: 'world-cup', count: 1, years: [2018]},
@@ -15187,7 +15257,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'napoli', from: 2023},
       {clubId: 'everton', from: 2024, to: 2025, loan: true},
       {clubId: 'wolfsburg', from: 2025, to: 2026, loan: true},
-      {clubId: 'schalke', from: 2026, loan: true},
+      {clubId: 'salzburg', from: 2026, to: 2027, loan: true},
     ],
     honours: [
       {type: 'europa-league', count: 1, years: [2022]},
@@ -15285,8 +15355,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     born: '2000-05-08',
     clubs: [
       {clubId: 'pumas', from: 2020, to: 2021},
-      {clubId: 'cruz-azul', from: 2022, to: 2026},
-      {clubId: 'monaco', from: 2026},
+      {clubId: 'cruz-azul', from: 2022},
     ],
     honours: [],
   },
@@ -15551,6 +15620,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'nottingham-forest', from: 2022, to: 2023, loan: true},
       {clubId: 'marseille', from: 2023, to: 2024},
       {clubId: 'al-hilal', from: 2024, to: 2025},
+      {clubId: 'atletico-mineiro', from: 2026},
     ],
     honours: [
       {type: 'league-title', count: 2, years: [2021, 2024]},
@@ -15701,6 +15771,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'psv', from: 2017, to: 2019},
       {clubId: 'napoli', from: 2019, to: 2023},
       {clubId: 'psv', from: 2023, to: 2025},
+      {clubId: 'la-galaxy', from: 2026, loan: true},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2020], clubId: 'napoli'},
@@ -15744,6 +15815,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'liverpool', from: 2013, to: 2016},
       {clubId: 'lazio', from: 2016, to: 2024},
       {clubId: 'al-duhail', from: 2024, to: 2026},
+      {clubId: 'al-wakrah', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2019]},
@@ -16017,7 +16089,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'west-brom', from: 2021, to: 2021, loan: true},
       {clubId: 'roma', from: 2022, to: 2022, loan: true},
       {clubId: 'southampton', from: 2022, to: 2023, loan: true},
-      {clubId: 'lyon', from: 2023},
+      {clubId: 'lyon', from: 2023, to: 2026},
+      {clubId: 'everton', from: 2026},
     ],
     honours: [],
   },
@@ -16490,7 +16563,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     born: '2001-06-18',
     shirtNumbers: [11],
     clubs: [
-      {clubId: 'arsenal', from: 2019},
+      {clubId: 'arsenal', from: 2019, to: 2026},
+      {clubId: 'al-hilal', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2020], clubId: 'arsenal'},
@@ -16583,6 +16657,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'sporting', from: 2016, to: 2018},
       {clubId: 'atletico-madrid', from: 2018, to: 2019},
       {clubId: 'monaco', from: 2019, to: 2024},
+      {clubId: 'olympiacos', from: 2024},
     ],
     honours: [],
   },
@@ -16727,6 +16802,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'roma', from: 2022, to: 2023},
       {clubId: 'rennes', from: 2023, to: 2024},
       {clubId: 'lyon', from: 2024, to: 2025},
+      {clubId: 'sassuolo', from: 2025},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2010], clubId: 'chelsea'},
@@ -17079,6 +17155,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'inter', from: 2014, to: 2017},
       {clubId: 'besiktas', from: 2017, to: 2019},
       {clubId: 'bologna', from: 2019, to: 2024},
+      {clubId: 'u-catolica', from: 2025},
     ],
     honours: [
       {type: 'copa-america', count: 2, years: [2015, 2016]},
@@ -17164,6 +17241,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'celta-vigo', from: 2017, to: 2022},
       {clubId: 'real-sociedad', from: 2022, to: 2026},
+      {clubId: 'columbus', from: 2026},
     ],
     honours: [],
   },
@@ -17744,6 +17822,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'newcastle', from: 2015, to: 2018},
       {clubId: 'fulham', from: 2018, to: 2023},
       {clubId: 'al-hilal', from: 2023, to: 2025},
+      {clubId: 'al-rayyan', from: 2025},
     ],
     honours: [
       {type: 'league-title', count: 2, years: [2014, 2024]},
@@ -17820,7 +17899,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [9, 99],
     clubs: [
       {clubId: 'galatasaray', from: 2021, to: 2022},
-      {clubId: 'nantes', from: 2022},
+      {clubId: 'nantes', from: 2022, to: 2026},
+      {clubId: 'konyaspor', from: 2026},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -17878,6 +17958,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'leicester', from: 2024, to: 2026},
       {clubId: 'man-city', from: 2026},
+      {clubId: 'swansea', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -18410,7 +18491,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [6, 80],
     clubs: [
       {clubId: 'valencia', from: 2019, to: 2023},
-      {clubId: 'ac-milan', from: 2023, to: 2025},
+      {clubId: 'ac-milan', from: 2023},
       {clubId: 'atalanta', from: 2025, to: 2026, loan: true},
     ],
     honours: [],
@@ -18719,7 +18800,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [10, 20],
     clubs: [
       {clubId: 'marseille', from: 2023, to: 2024},
-      {clubId: 'everton', from: 2024},
+      {clubId: 'everton', from: 2024, to: 2026},
+      {clubId: 'man-city', from: 2026},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -19176,6 +19258,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [53, 22],
     clubs: [
       {clubId: 'arsenal', from: 2022},
+      {clubId: 'dortmund', from: 2026, to: 2027, loan: true},
     ],
     honours: [
       {type: 'league-title', count: 1, years: [2026]},
@@ -19282,6 +19365,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'ac-milan', from: 2017, to: 2017, loan: true},
       {clubId: 'sevilla', from: 2019, to: 2024},
       {clubId: 'ajax', from: 2022, to: 2023, loan: true},
+      {clubId: 'monterrey', from: 2024},
     ],
     honours: [],
   },
@@ -19527,6 +19611,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'midtjylland', from: 2020, to: 2022},
       {clubId: 'club-brugge', from: 2022, to: 2026},
+      {clubId: 'eintracht-frankfurt', from: 2026},
     ],
     honours: [
       {type: 'league-title', count: 1, years: [2024], clubId: 'club-brugge'},
@@ -19543,8 +19628,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'twente', from: 2020, to: 2022},
       {clubId: 'parma', from: 2022, to: 2023},
-      {clubId: 'fenerbahce', from: 2023, to: 2026},
-      {clubId: 'roma', from: 2026},
+      {clubId: 'fenerbahce', from: 2023},
     ],
     honours: [],
   },
@@ -19588,8 +19672,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     born: '2004-04-21',
     clubs: [
       {clubId: 'independiente-del-valle', from: 2022, to: 2022},
-      {clubId: 'club-brugge', from: 2023, to: 2026},
-      {clubId: 'crystal-palace', from: 2026},
+      {clubId: 'club-brugge', from: 2023},
     ],
     honours: [
       {type: 'league-title', count: 1, years: [2024]},
@@ -19736,7 +19819,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [8, 18],
     clubs: [
       {clubId: 'marseille', from: 2023, to: 2025},
-      {clubId: 'girona', from: 2025},
+      {clubId: 'girona', from: 2025, to: 2026},
+      {clubId: 'panathinaikos', from: 2026},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -19792,6 +19876,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'arsenal', from: 2011, to: 2017},
       {clubId: 'liverpool', from: 2017, to: 2023},
       {clubId: 'besiktas', from: 2023, to: 2025},
+      {clubId: 'celtic', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 3, years: [2014, 2015, 2017], clubId: 'arsenal'},
@@ -19983,6 +20068,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [7, 11],
     clubs: [
       {clubId: 'celtic', from: 2023, to: 2025},
+      {clubId: 'lech-poznan', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 2, years: [2024, 2025], clubId: 'celtic'},
@@ -20218,6 +20304,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'atletico-madrid', from: 2015, to: 2020},
       {clubId: 'arsenal', from: 2020, to: 2025},
       {clubId: 'villarreal', from: 2025, to: 2026},
+      {clubId: 'al-shabab', from: 2026},
     ],
     honours: [],
   },
@@ -20469,7 +20556,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     born: '2001-10-22',
     clubs: [
       {clubId: 'velez-sarsfield', from: 2021, to: 2025},
-      {clubId: 'parma', from: 2025},
+      {clubId: 'parma', from: 2025, to: 2026},
+      {clubId: 'fiorentina', from: 2026},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -21094,7 +21182,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'juventus', from: 2012, to: 2016},
       {clubId: 'man-utd', from: 2016, to: 2022},
       {clubId: 'juventus', from: 2022, to: 2024},
-      {clubId: 'monaco', from: 2025},
+      {clubId: 'monaco', from: 2025, to: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 3, years: [2015, 2016, 2024], clubId: 'juventus'},
@@ -21955,6 +22043,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'ajax', from: 2013, to: 2017},
       {clubId: 'crystal-palace', from: 2017, to: 2024},
+      {clubId: 'sheffield-united', from: 2025},
     ],
     honours: [],
   },
@@ -22266,6 +22355,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'man-utd', from: 2014, to: 2021},
       {clubId: 'boca-juniors', from: 2021, to: 2025},
+      {clubId: 'racing-club', from: 2025},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2016], clubId: 'man-utd'},
@@ -22283,7 +22373,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'roma', from: 2011, to: 2015},
       {clubId: 'ac-milan', from: 2015, to: 2022},
-      {clubId: 'lazio', from: 2022},
+      {clubId: 'lazio', from: 2022, to: 2026},
+      {clubId: 'al-sadd', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2024], clubId: 'lazio'},
@@ -22361,6 +22452,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'girona', from: 2021, to: 2023},
       {clubId: 'barcelona', from: 2023, to: 2025},
       {clubId: 'girona', from: 2024, to: 2025, loan: true},
+      {clubId: 'avispa-fukuoka', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2012], clubId: 'chelsea'},
@@ -22807,6 +22899,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'brighton', from: 2017, to: 2021},
       {clubId: 'real-sociedad', from: 2021, to: 2022},
       {clubId: 'roma', from: 2024, to: 2025},
+      {clubId: 'levante', from: 2025},
     ],
     honours: [],
   },
@@ -22939,6 +23032,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'al-ahli', from: 2023, to: 2024},
       {clubId: 'fenerbahce', from: 2024, to: 2025, loan: true},
       {clubId: 'lens', from: 2026, to: 2026},
+      {clubId: 'charlotte', from: 2026},
     ],
     honours: [],
   },
@@ -23165,6 +23259,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'roma', from: 2016, to: 2017},
       {clubId: 'real-betis', from: 2017, to: 2019},
       {clubId: 'torino', from: 2021, to: 2025},
+      {clubId: 'internacional', from: 2026},
     ],
     honours: [],
   },
@@ -23193,7 +23288,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'benfica', from: 2015, to: 2016},
       {clubId: 'bayern', from: 2016, to: 2019},
       {clubId: 'lille', from: 2019, to: 2022},
-      {clubId: 'psg', from: 2022},
+      {clubId: 'psg', from: 2022, to: 2026},
       {clubId: 'roma', from: 2023, to: 2024, loan: true},
       {clubId: 'benfica', from: 2024, to: 2025, loan: true},
       {clubId: 'panathinaikos', from: 2025, to: 2026, loan: true},
@@ -23295,6 +23390,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'club-america', from: 2018, to: 2022},
       {clubId: 'ajax', from: 2022, to: 2024},
+      {clubId: 'atlas', from: 2026},
     ],
     honours: [],
   },
@@ -23320,6 +23416,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'brighton', from: 2018, to: 2023},
       {clubId: 'chelsea', from: 2023},
+      {clubId: 'como', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
   },
@@ -23457,6 +23554,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'werder-bremen', from: 2017, to: 2021},
       {clubId: 'norwich', from: 2021, to: 2026},
+      {clubId: 'toronto', from: 2026},
     ],
     honours: [],
   },
@@ -23471,6 +23569,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'metz', from: 2011, to: 2015},
       {clubId: 'marseille', from: 2015, to: 2020},
       {clubId: 'bayern', from: 2020, to: 2024},
+      {clubId: 'metz', from: 2026},
     ],
     honours: [],
   },
@@ -23518,6 +23617,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'metz', from: 2020, to: 2022},
       {clubId: 'tottenham', from: 2022},
+      {clubId: 'juventus', from: 2026, to: 2027, loan: true},
     ],
     honours: [
       {type: 'europa-league', count: 1, years: [2025]},
@@ -24404,6 +24504,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [7, 17],
     clubs: [
       {clubId: 'nantes', from: 2020, to: 2025},
+      {clubId: 'psg', from: 2025},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2022], clubId: 'nantes'},
@@ -24560,7 +24661,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [42, 15],
     clubs: [
       {clubId: 'montpellier', from: 2015, to: 2019},
-      {clubId: 'eintracht-frankfurt', from: 2023},
+      {clubId: 'eintracht-frankfurt', from: 2023, to: 2026},
+      {clubId: 'koln', from: 2026},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -24697,6 +24799,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'southampton', from: 2015, to: 2020},
       {clubId: 'inter', from: 2019, to: 2019, loan: true},
       {clubId: 'arsenal', from: 2020, to: 2024},
+      {clubId: 'sao-paulo', from: 2025},
     ],
     honours: [
       {type: 'european-championship', count: 1, years: [2016]},
@@ -24992,7 +25095,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'freiburg', from: 2016, to: 2018},
       {clubId: 'leicester', from: 2018, to: 2023},
-      {clubId: 'fenerbahce', from: 2024},
+      {clubId: 'fenerbahce', from: 2024, to: 2026},
     ],
     // 2016 was a 2. Bundesliga (second-tier) title — not a league-title here.
     honours: [
@@ -25581,6 +25684,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'southampton', from: 2014, to: 2018},
       {clubId: 'ajax', from: 2018, to: 2023},
       {clubId: 'fenerbahce', from: 2023, to: 2025},
+      {clubId: 'nec', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 2, years: [2019, 2021], clubId: 'ajax'},
@@ -25671,6 +25775,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'twente', from: 2013, to: 2016},
       {clubId: 'feyenoord', from: 2016, to: 2020},
       {clubId: 'celta-vigo', from: 2020, to: 2024},
+      {clubId: 'al-wasl', from: 2025},
     ],
     honours: [],
   },
@@ -25684,7 +25789,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'porto', from: 2020, to: 2024},
       {clubId: 'inter', from: 2024, to: 2025},
-      {clubId: 'olympiacos', from: 2025},
+      {clubId: 'olympiacos', from: 2025, to: 2026},
+      {clubId: 'al-wasl', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 2, years: [2022, 2023], clubId: 'porto'},
@@ -25802,6 +25908,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'monchengladbach', from: 2011, to: 2014},
       {clubId: 'barcelona', from: 2014},
       {clubId: 'girona', from: 2026, to: 2026, loan: true},
+      {clubId: 'ajax', from: 2026, to: 2027, loan: true},
     ],
     honours: [
       {type: 'domestic-cup', count: 6, years: [2015, 2016, 2017, 2018, 2021, 2025], clubId: 'barcelona'},
@@ -26103,6 +26210,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'benfica', from: 2020, to: 2021, loan: true},
       {clubId: 'nice', from: 2021, to: 2024},
       {clubId: 'west-ham', from: 2024},
+      {clubId: 'lens', from: 2026, to: 2027, loan: true},
     ],
     honours: [],
     tags: ['current-stars'],
@@ -26422,6 +26530,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'man-city', from: 2020, to: 2023},
       {clubId: 'burnley', from: 2023, to: 2025},
       {clubId: 'man-city', from: 2025, to: 2026},
+      {clubId: 'leeds', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 2, years: [2023, 2026], clubId: 'man-city'},
@@ -26462,6 +26571,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'villarreal', from: 2024, to: 2024},
       {clubId: 'ajax', from: 2024, to: 2025},
       {clubId: 'sunderland', from: 2025, to: 2026},
+      {clubId: 'wolves', from: 2026},
     ],
     honours: [],
   },
@@ -26526,6 +26636,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'aston-villa', from: 2019, to: 2022},
       {clubId: 'trabzonspor', from: 2022, to: 2024},
       {clubId: 'al-ahly', from: 2025, to: 2026},
+      {clubId: 'al-riyadh', from: 2026},
     ],
     honours: [],
   },
@@ -26658,7 +26769,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [15, 8],
     clubs: [
       {clubId: 'dynamo-kyiv', from: 2015, to: 2023},
-      {clubId: 'girona', from: 2023},
+      {clubId: 'girona', from: 2023, to: 2026},
+      {clubId: 'ajax', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 2, years: [2020, 2021], clubId: 'dynamo-kyiv'},
@@ -26698,6 +26810,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'nottingham-forest', from: 2023, to: 2024},
       {clubId: 'crystal-palace', from: 2024, to: 2025},
       {clubId: 'lyon', from: 2025},
+      {clubId: 'new-england', from: 2025, to: 2026, loan: true},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2025], clubId: 'crystal-palace'},
@@ -26762,7 +26875,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     born: '1998-08-28',
     shirtNumbers: [20, 9],
     clubs: [
-      {clubId: 'feyenoord', from: 2023},
+      {clubId: 'feyenoord', from: 2023, to: 2026},
+      {clubId: 'lille', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2024], clubId: 'feyenoord'},
@@ -26902,6 +27016,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'fenerbahce', from: 2020, to: 2023},
       {clubId: 'internacional', from: 2023, to: 2025},
       {clubId: 'pachuca', from: 2025, to: 2026},
+      {clubId: 'boca-juniors', from: 2026},
     ],
     honours: [],
   },
@@ -27032,6 +27147,27 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'bayern', from: 2006, to: 2014},
     ],
     honours: [],
+  },
+  {
+    id: 'Van de Beek, Donny',
+    name: 'Donny van de Beek',
+    nationality: ['Netherlands'],
+    positions: ['MF'],
+    born: '1997-04-18',
+    shirtNumbers: [6, 34],
+    clubs: [
+      {clubId: 'ajax', from: 2015, to: 2020},
+      {clubId: 'man-utd', from: 2020, to: 2024},
+      {clubId: 'everton', from: 2022, to: 2022, loan: true},
+      {clubId: 'eintracht-frankfurt', from: 2024, to: 2024, loan: true},
+      {clubId: 'girona', from: 2024},
+    ],
+    honours: [
+      {type: 'league-title', count: 1, years: [2019]},
+      {type: 'domestic-cup', count: 1, years: [2019], clubId: 'ajax'},
+      {type: 'domestic-cup', count: 1, years: [2023], clubId: 'man-utd'},
+    ],
+    tags: ['current-stars'],
   },
   {
     id: 'Van de Ven, Micky',
@@ -27227,6 +27363,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
     shirtNumbers: [9, 11],
     clubs: [
       {clubId: 'leicester', from: 2012, to: 2025},
+      {clubId: 'cremonese', from: 2025, to: 2026},
+      {clubId: 'burnley', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2021], clubId: 'leicester'},
@@ -27357,6 +27495,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'ajax', from: 2012, to: 2020},
       {clubId: 'brighton', from: 2020, to: 2026},
+      {clubId: 'west-ham', from: 2026},
     ],
     honours: [],
   },
@@ -27971,7 +28110,8 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'sunderland', from: 2010, to: 2011, loan: true},
       {clubId: 'arsenal', from: 2014, to: 2019},
       {clubId: 'watford', from: 2019, to: 2020},
-      {clubId: 'brighton', from: 2020},
+      {clubId: 'brighton', from: 2020, to: 2026},
+      {clubId: 'chelsea', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 2, years: [2015, 2017], clubId: 'arsenal'},
@@ -27993,6 +28133,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'rb-leipzig', from: 2022, to: 2024},
       {clubId: 'tottenham', from: 2024, to: 2025, loan: true},
       {clubId: 'rb-leipzig', from: 2025, to: 2026},
+      {clubId: 'sj-earthquakes', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2023], clubId: 'rb-leipzig'},
@@ -28226,6 +28367,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'dortmund', from: 2018, to: 2022},
       {clubId: 'atletico-madrid', from: 2022, to: 2024},
       {clubId: 'girona', from: 2025, to: 2026},
+      {clubId: 'nice', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2021], clubId: 'dortmund'},
@@ -28242,6 +28384,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'werder-bremen', from: 2020, to: 2024},
       {clubId: 'vfb-stuttgart', from: 2024, to: 2025},
       {clubId: 'newcastle', from: 2025},
+      {clubId: 'juventus', from: 2026, to: 2027, loan: true},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2025], clubId: 'vfb-stuttgart'},
@@ -28274,6 +28417,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
     clubs: [
       {clubId: 'lens', from: 2021, to: 2022},
       {clubId: 'rennes', from: 2022, to: 2025},
+      {clubId: 'spartak-moscow', from: 2025},
     ],
     honours: [],
   },
@@ -28930,6 +29074,7 @@ export const FOOTBALLERS: readonly Footballer[] = [
       {clubId: 'ajax', from: 2016, to: 2020},
       {clubId: 'chelsea', from: 2020, to: 2023},
       {clubId: 'galatasaray', from: 2023, to: 2025},
+      {clubId: 'botafogo', from: 2026},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2019], clubId: 'ajax'},
