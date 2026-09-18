@@ -348,3 +348,6 @@ $$;
 grant execute on function public.start_cult_hero_game(uuid, int, jsonb, text) to authenticated;
 grant execute on function public.restart_cult_hero_game(uuid, int, jsonb, text) to authenticated;
 grant execute on function public.submit_cult_hero_answer(uuid, text) to authenticated;
+
+-- New signatures: make PostgREST re-read the schema.
+notify pgrst, 'reload schema';

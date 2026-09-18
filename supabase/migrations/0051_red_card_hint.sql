@@ -25,6 +25,12 @@
 alter table public.red_card_secrets
   add column if not exists hint text;
 
+-- Adding p_hints makes a NEW overload; `create or replace` would leave the old
+-- 4-arg form in place, and a 4-arg named call from a live install would then
+-- match both (PGRST203 ambiguous). Drop the old signatures first.
+drop function if exists public.start_red_card_game(uuid, text[], int, text[]);
+drop function if exists public.restart_red_card_game(uuid, text[], int, text[]);
+
 -- ── Red Card: host starts a hand ──────────────────────────────────────────────
 
 create or replace function public.start_red_card_game(
@@ -293,6 +299,10 @@ begin
   where s.room_id = p_room_id;
 end;
 $$;
+
+grant execute on function public.start_red_card_game(uuid, text[], int, text[], text[]) to authenticated;
+grant execute on function public.restart_red_card_game(uuid, text[], int, text[], text[]) to authenticated;
+grant execute on function public.get_my_red_card_role(uuid) to authenticated;
 
 -- The signature changed, so PostgREST must re-read the schema before the new
 -- argument and column are callable.
