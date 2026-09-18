@@ -230,9 +230,14 @@ export async function restartBoardGame(
 // Roles are assigned + the vote is tallied SERVER-SIDE (secrets never touch the
 // broadcast state); see supabase/migrations/0015_footballer_imposter.sql.
 
-/** The caller's private role — imposter (no footballer) or a detective with one. */
+/**
+ * The caller's private role — imposter (no footballer, but one coarse clue) or
+ * a detective with the player. `hint` is an opaque `axis:value` token the device
+ * localizes itself (see games/red-card/hints.ts); null when nothing cleared the
+ * clue's coverage floor, or when the host's build predates clues entirely.
+ */
 export type ImposterRoleResult =
-  | {role: 'imposter'; footballerId: null}
+  | {role: 'imposter'; footballerId: null; hint: string | null}
   | {role: 'detective'; footballerId: string};
 
 /**
@@ -240,12 +245,17 @@ export type ImposterRoleResult =
  * footballer. `pool` is a batch of candidate footballer ids (the server picks
  * one, so the host never learns which); `rounds` is the host-picked question
  * count and `questionIds` the localizable questions to ask, one per round.
+ *
+ * `hints` is parallel to `pool` (see `buildFootballerDeal`): the server keeps
+ * only the clue at the index it picked, so shipping all of them tells the host
+ * nothing it did not already know.
  */
 export async function startRedCardGame(
   roomId: string,
   pool: string[],
   rounds: number,
   questionIds: string[],
+  hints: string[],
 ): Promise<void> {
   const client = await requireClient();
   const {error} = await client.rpc('start_red_card_game', {
@@ -253,6 +263,7 @@ export async function startRedCardGame(
     p_pool: pool,
     p_rounds: rounds,
     p_question_ids: questionIds,
+    p_hints: hints,
   });
   if (error) {
     throw error;
@@ -265,6 +276,7 @@ export async function restartRedCardGame(
   pool: string[],
   rounds: number,
   questionIds: string[],
+  hints: string[],
 ): Promise<void> {
   const client = await requireClient();
   const {error} = await client.rpc('restart_red_card_game', {
@@ -272,6 +284,7 @@ export async function restartRedCardGame(
     p_pool: pool,
     p_rounds: rounds,
     p_question_ids: questionIds,
+    p_hints: hints,
   });
   if (error) {
     throw error;
@@ -312,7 +325,13 @@ export async function getMyRedCardRole(
   if (!row) {
     return null;
   }
-  return {role: row.role, footballerId: row.footballer_id} as ImposterRoleResult;
+  // `hint` is absent on rooms started before 0051 and empty when no clue
+  // cleared the floor; both mean "no clue" to the caller.
+  return {
+    role: row.role,
+    footballerId: row.footballer_id,
+    hint: row.hint || null,
+  } as ImposterRoleResult;
 }
 
 /** Cast (or change) the caller's vote for the suspected imposter. */

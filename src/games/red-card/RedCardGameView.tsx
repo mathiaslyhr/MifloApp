@@ -38,6 +38,7 @@ import {playerSource} from '../shared/searchSources';
 import {FootballerCard} from './FootballerCard';
 import {
   AnswerRevealBlock,
+  HintCard,
   PlayerGrid,
   Scoreboard,
   VotesBlock,
@@ -275,8 +276,9 @@ function RolePhase({
               {t('redCard.role.imposterTitle')}
             </Text>
             <Text variant="body" color="secondary" align="center">
-              {t('redCard.role.imposterBody')}
+              {t(role.hint ? 'redCard.role.imposterBody' : 'redCard.role.imposterBodyBlind')}
             </Text>
+            <HintCard token={role.hint} />
           </>
         ) : (
           <>
@@ -371,6 +373,14 @@ function AnsweringPhase({
           <Text variant="secondary" color="secondary" align="center">
             {t('redCard.answer.hint')}
           </Text>
+          {/* The role card is dismissed after one look but the faker answers up
+              to ten rounds, so their clue stays here rather than being something
+              to memorise. Only ever in `answering`: online that is their own
+              device, locally it is behind the pass gate. Never in answerReveal,
+              when the local phone sits in the middle of the table. */}
+          {perspective.role?.role === 'imposter' ? (
+            <HintCard token={perspective.role.hint} />
+          ) : null}
           <TextField
             value={draft}
             onChangeText={setDraft}

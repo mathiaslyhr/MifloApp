@@ -29,6 +29,7 @@ import {
   eligibleFootballerIds,
   tally,
 } from './engine';
+import {buildCoverage, pickHint} from './hints';
 import {buildQuestionIds, rememberQuestions} from './questions';
 import {MAX_ROUNDS, MIN_POOL, MIN_ROUNDS, SCORE} from './types';
 import type {ImposterPlayer, ImposterRole, ImposterState} from './types';
@@ -44,6 +45,12 @@ export type LocalRedCardState = ImposterState & {
   /** The two secrets — safe here because the phone itself is shared. */
   imposterId: string;
   footballerId: string;
+  /**
+   * The faker's one clue about the secret player (see hints.ts), or null when
+   * nothing cleared the coverage floor. A secret too: it belongs here and NOT on
+   * `ImposterState`, same rule as the two above.
+   */
+  hint: string | null;
   /** Shuffled player order, used for role handoffs, answering, and voting. */
   order: string[];
   /** Index into `order` of whose eyes may be on the screen (handoff steps). */
@@ -122,6 +129,10 @@ function dealHand(
     : pool;
   // Prefer questions the session hasn't heard yet (see questions.ts).
   const questionIds = buildQuestionIds(rounds, rng, usedQuestionIds);
+  const footballerId = candidates[Math.floor(rng() * candidates.length)];
+  // Coverage is measured over the whole eligible pool, exactly as the online
+  // host measures it over the pool it ships.
+  const hint = pickHint(footballerId, buildCoverage(pool), rng);
   return {
     gameType: 'red-card',
     // The hand opens on the role round-trip, which lives inside `answering`.
@@ -136,7 +147,8 @@ function dealHand(
     votedCount: 0,
     scores,
     imposterId: players[Math.floor(rng() * players.length)].userId,
-    footballerId: candidates[Math.floor(rng() * candidates.length)],
+    footballerId,
+    hint,
     order: shuffle(players.map(p => p.userId), rng),
     handoffIndex: 0,
     contentShown: false,
@@ -167,7 +179,7 @@ export function localRole(
   userId: string,
 ): ImposterRole {
   return userId === state.imposterId
-    ? {role: 'imposter'}
+    ? {role: 'imposter', hint: state.hint}
     : {role: 'detective', footballerId: state.footballerId};
 }
 

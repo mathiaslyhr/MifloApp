@@ -57,7 +57,7 @@ import {
 import {ensureSession} from '../core/supabase/client';
 import {generateGrid, gridSignature} from '../games/hattrick/grid';
 import {createIndividualState} from '../games/hattrick/engine';
-import {buildFootballerPool} from '../games/red-card/engine';
+import {buildFootballerDeal} from '../games/red-card/engine';
 import {takeSessionQuestions} from '../games/red-card/questions';
 import {
   DEFAULT_ROUNDS as RED_CARD_DEFAULT_ROUNDS,
@@ -391,11 +391,13 @@ export function LobbyScreen({route, navigation}: Props) {
             toast.neutral(t('lobby.needPlayers', {count: IMPOSTER_MIN}));
             return undefined;
           }
+          const deal = buildFootballerDeal();
           await startRedCardGame(
             roomId,
-            buildFootballerPool(),
+            deal.pool,
             RED_CARD_DEFAULT_ROUNDS,
             takeSessionQuestions(roomId, RED_CARD_DEFAULT_ROUNDS),
+            deal.hints,
           );
           inGameRef.current = true;
           return 'RedCard';

@@ -113,9 +113,22 @@ describe('createLocalGame', () => {
 });
 
 describe('localRole', () => {
+  it('deals the faker a clue and the detectives none', () => {
+    const s = createLocalGame(NAMES, 2, seq([0.5, 0.1, 0.8]));
+    // Pass-and-play has no server, so the clue is derived on the spot from the
+    // same pool the online host would ship.
+    expect(s.hint).toEqual(expect.stringContaining(':'));
+    for (const p of s.players.filter(pl => pl.userId !== s.imposterId)) {
+      expect(localRole(s, p.userId)).not.toHaveProperty('hint');
+    }
+  });
+
   it('names the imposter as such and hands every detective the secret', () => {
     const s = createLocalGame(NAMES, 2, seq([0.5, 0.1, 0.8]));
-    expect(localRole(s, s.imposterId)).toEqual({role: 'imposter'});
+    expect(localRole(s, s.imposterId)).toEqual({
+      role: 'imposter',
+      hint: s.hint,
+    });
     for (const p of s.players.filter(p => p.userId !== s.imposterId)) {
       expect(localRole(s, p.userId)).toEqual({
         role: 'detective',

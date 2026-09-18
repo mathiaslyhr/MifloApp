@@ -1,7 +1,7 @@
 import {
   advanceAnswerReveal,
   applyRedemption,
-  buildFootballerPool,
+  buildFootballerDeal,
   cleanAnswer,
   eligibleFootballerIds,
   tally,
@@ -214,17 +214,26 @@ describe('applyRedemption', () => {
   });
 });
 
-describe('buildFootballerPool', () => {
+describe('buildFootballerDeal', () => {
   it('returns only illustrated players that exist in the dataset', () => {
     const eligible = eligibleFootballerIds();
-    const pool = buildFootballerPool(() => 0.42);
+    const {pool} = buildFootballerDeal(() => 0.42);
     expect(pool).toHaveLength(eligible.length);
     expect(new Set(pool)).toEqual(new Set(eligible));
     // Every candidate resolves to a real footballer (the reveal shows a portrait).
-    expect(pool.every(id => getById(id) !== undefined)).toBe(true);
+    expect(pool.every((id: string) => getById(id) !== undefined)).toBe(true);
   });
 
   it('offers enough candidates to satisfy the server floor', () => {
-    expect(buildFootballerPool().length).toBeGreaterThanOrEqual(MIN_POOL);
+    expect(buildFootballerDeal().pool.length).toBeGreaterThanOrEqual(MIN_POOL);
+  });
+
+  it('ships one clue slot per candidate, aligned by index', () => {
+    // The server stores hints[i] for whichever pool[i] it lands on, so a length
+    // mismatch would deal a clue about a DIFFERENT player.
+    const {pool, hints} = buildFootballerDeal();
+    expect(hints).toHaveLength(pool.length);
+    // '' is the wire form of "no clue cleared the floor"; never null/undefined.
+    expect(hints.every((h: string) => typeof h === 'string')).toBe(true);
   });
 });

@@ -26,7 +26,7 @@ import {ensureSession} from '../core/supabase/client';
 import {RedCardGameView} from '../games/red-card/RedCardGameView';
 import {
   advanceAnswerReveal,
-  buildFootballerPool,
+  buildFootballerDeal,
 } from '../games/red-card/engine';
 import {
   noteSessionQuestions,
@@ -247,11 +247,13 @@ export function RedCardScreen({route, navigation}: Props) {
       // Make sure the current hand is in the party's ask history even if the
       // app restarted mid-session, then deal questions it hasn't heard yet.
       noteSessionQuestions(roomId, state.questionIds);
+      const deal = buildFootballerDeal();
       await restartRedCardGame(
         roomId,
-        buildFootballerPool(),
+        deal.pool,
         state.rounds,
         takeSessionQuestions(roomId, state.rounds),
+        deal.hints,
       );
     } catch {
       toast.error(t('redCard.newGameError'));

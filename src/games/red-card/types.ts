@@ -57,9 +57,16 @@ export type ImposterState = {
   reveal?: ImposterReveal;
 };
 
-/** A device's private role, fetched from the server (never in `game_state`). */
+/**
+ * A device's private role, fetched from the server (never in `game_state`).
+ *
+ * The faker's `hint` is one true, deliberately coarse fact about the secret
+ * player (see hints.ts) — an opaque `axis:value` token so each device localizes
+ * it itself. Null when no clue cleared the coverage floor, or when the hand was
+ * started by a host on a build that predates clues.
+ */
 export type ImposterRole =
-  | {role: 'imposter'}
+  | {role: 'imposter'; hint: string | null}
   | {role: 'detective'; footballerId: string};
 
 /** The host picks how many question rounds a hand runs before the vote.

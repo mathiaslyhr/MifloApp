@@ -8,8 +8,10 @@ import {StyleSheet, View} from 'react-native';
 import {Crown} from 'lucide-react-native';
 import {useTranslation} from 'react-i18next';
 import {Card, Tag, Text} from '../../core/ui';
+import {hintLabel} from './hints';
 import {
   fonts,
+  radii,
   spacing,
   useColors,
   useThemedStyles,
@@ -17,6 +19,33 @@ import {
 } from '../../theme';
 
 export type NamedPlayer = {userId: string; name: string};
+
+/**
+ * The faker's one clue about the secret player. Renders NOTHING when there is
+ * no clue, or when the token comes from an axis this build does not know about
+ * (see `hintLabel`) — in both cases the faker falls back to the blind card they
+ * had before clues existed, rather than to a broken row.
+ *
+ * Never render this anywhere a detective can see it.
+ */
+export function HintCard({token}: {token: string | null}) {
+  const {t} = useTranslation();
+  const styles = useThemedStyles(makeStyles);
+  const label = hintLabel(token, t);
+  if (!label) {
+    return null;
+  }
+  return (
+    <View style={styles.hintCard}>
+      <Text variant="caption" color="muted" align="center" style={styles.hintLabel}>
+        {t('redCard.hint.title')}
+      </Text>
+      <Text variant="section" align="center" style={styles.hintValue}>
+        {label}
+      </Text>
+    </View>
+  );
+}
 
 /** Tappable roster of name tags; optionally hides one player (yourself). */
 export function PlayerGrid({
@@ -217,6 +246,18 @@ const makeStyles = (c: Palette) =>
   scoreValueCol: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
   delta: {color: c.textTertiary},
   deltaUp: {color: c.success},
+  hintCard: {
+    alignSelf: 'stretch',
+    gap: spacing.xs,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.card,
+    backgroundColor: c.surface2,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: c.divider,
+  },
+  hintLabel: {letterSpacing: 1},
+  hintValue: {color: c.ink},
   votesBlock: {gap: 2, marginTop: spacing.xs, paddingHorizontal: spacing.sm},
   votesLabel: {letterSpacing: 1, marginBottom: spacing.xs},
   voteLine: {paddingVertical: 1},

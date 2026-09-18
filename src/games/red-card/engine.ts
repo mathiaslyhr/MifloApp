@@ -10,6 +10,7 @@
  */
 import {getById, shuffle, type Rng} from '../../data/football';
 import {PLAYER_AVATARS} from '../hattrick/assets/playerAvatars';
+import {buildCoverage, pickHint} from './hints';
 import {ANSWER_MAX_LEN, SCORE} from './types';
 import type {ImposterReveal, ImposterState} from './types';
 
@@ -23,12 +24,26 @@ export function eligibleFootballerIds(): string[] {
 }
 
 /**
- * The candidate footballer ids the host ships to the server, which privately
- * picks the secret one (so the host never learns it). It's the full eligible
- * set, shuffled — the server rejects a pool smaller than `MIN_POOL`.
+ * The deal the host ships to the server, which privately picks the secret one
+ * (so the host never learns it). `pool` is the full eligible set, shuffled — the
+ * server rejects a pool smaller than `MIN_POOL`.
+ *
+ * `hints` is PARALLEL to `pool`: `hints[i]` is the faker's clue if the server
+ * lands on `pool[i]`. Pool and clues are built together by this one function
+ * precisely so the two arrays can never fall out of alignment; the server
+ * stores only the clue for the index it picked. Empty string = no clue cleared
+ * the coverage floor (see hints.ts), which the faker sees as today's blind card.
  */
-export function buildFootballerPool(rng: Rng = Math.random): string[] {
-  return shuffle(eligibleFootballerIds(), rng);
+export type FootballerDeal = {pool: string[]; hints: string[]};
+
+export function buildFootballerDeal(
+  rng: Rng = Math.random,
+  today: Date = new Date(),
+): FootballerDeal {
+  const pool = shuffle(eligibleFootballerIds(), rng);
+  const coverage = buildCoverage(pool, today);
+  const hints = pool.map(id => pickHint(id, coverage, rng, today) ?? '');
+  return {pool, hints};
 }
 
 /** A typed answer, trimmed; null if empty or over the cap (nothing to submit). */
