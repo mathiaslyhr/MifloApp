@@ -868,8 +868,9 @@ export async function setPhase(
 }
 
 // ── Cult Hero ────────────────────────────────────────────────────
-// Picks stay hidden and rarity is scored SERVER-SIDE against the global answer
-// stats; see supabase/migrations/0018_cult_hero.sql.
+// Picks stay hidden and answers are scored SERVER-SIDE against the global answer
+// stats; see supabase/migrations/0018_cult_hero.sql. Every room this build
+// hosts plays Pointless rules (0052); older hosts still start 'rarity' rooms.
 
 /**
  * Host starts a game: `prompts` is the host-built payload of prompt keys with
@@ -886,6 +887,7 @@ export async function startCultHeroGame(
     p_room_id: roomId,
     p_rounds: rounds,
     p_prompts: prompts,
+    p_scoring: 'pointless',
   });
   if (error) {
     throw error;
@@ -903,6 +905,7 @@ export async function restartCultHeroGame(
     p_room_id: roomId,
     p_rounds: rounds,
     p_prompts: prompts,
+    p_scoring: 'pointless',
   });
   if (error) {
     throw error;

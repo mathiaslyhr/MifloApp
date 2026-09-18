@@ -1005,7 +1005,8 @@
     "loading": "Warming up…",
     "help": {
       "title": "How to play",
-      "rule": "Every round asks one question and everyone secretly picks a real footballer at the same time. The rarer your pick, the more points it scores. A wrong answer scores nothing. Highest total after all rounds wins."
+      "rule": "Every round asks one question and everyone secretly picks a real footballer at the same time. The more obvious your answer is for that question, the more points it costs, so an unknown name scores close to 0. A wrong answer costs 200. Fewest points after all rounds wins.",
+      "ruleRarity": "Every round asks one question and everyone secretly picks a real footballer at the same time. The rarer your pick, the more points it scores. A wrong answer scores nothing. Highest total after all rounds wins."
     },
     "round": "Round {{round}} of {{total}}",
     "roundsPicker": {
@@ -1026,7 +1027,8 @@
       }
     },
     "answer": {
-      "hint": "The rarer your pick, the more points it scores. A wrong answer scores nothing.",
+      "hint": "Obvious answers cost points, unknown names cost close to 0. A wrong answer costs 200. Fewest points wins.",
+      "hintRarity": "The rarer your pick, the more points it scores. A wrong answer scores nothing.",
       "pick": "Pick a footballer",
       "picked": "Your answer",
       "change": "Change answer",
@@ -1044,6 +1046,9 @@
       "hostAdvances": "The host reveals the answers",
       "invalid": "Wrong answer",
       "points": "+{{score}}",
+      "pointsCost": "{{score}} points",
+      "pointlessTitle": "Pointless!",
+      "pointlessSub": "Nobody saw that one coming",
       "commonness": "More common than {{percent}}% of the possible answers",
       "mostCommon": "The most common answer"
     },

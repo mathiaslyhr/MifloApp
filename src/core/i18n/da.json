@@ -1005,7 +1005,8 @@
     "loading": "Varmer op…",
     "help": {
       "title": "Sådan spiller du",
-      "rule": "Hver runde stiller ét spørgsmål, og alle vælger i hemmelighed en rigtig fodboldspiller på samme tid. Jo sjældnere dit svar er, jo flere point giver det. Et forkert svar giver ingenting. Flest point efter alle runder vinder."
+      "rule": "Hver runde stiller ét spørgsmål, og alle vælger i hemmelighed en rigtig fodboldspiller på samme tid. Jo mere oplagt dit svar er til spørgsmålet, jo flere point koster det, så et ukendt navn giver tæt på 0. Et forkert svar koster 200. Færrest point efter alle runder vinder.",
+      "ruleRarity": "Hver runde stiller ét spørgsmål, og alle vælger i hemmelighed en rigtig fodboldspiller på samme tid. Jo sjældnere dit svar er, jo flere point giver det. Et forkert svar giver ingenting. Flest point efter alle runder vinder."
     },
     "round": "Runde {{round}} af {{total}}",
     "roundsPicker": {
@@ -1026,7 +1027,8 @@
       }
     },
     "answer": {
-      "hint": "Jo sjældnere dit svar er, jo flere point giver det. Et forkert svar giver ingenting.",
+      "hint": "Oplagte svar koster point, ukendte navne koster tæt på 0. Et forkert svar koster 200. Færrest point vinder.",
+      "hintRarity": "Jo sjældnere dit svar er, jo flere point giver det. Et forkert svar giver ingenting.",
       "pick": "Vælg en fodboldspiller",
       "picked": "Dit svar",
       "change": "Skift svar",
@@ -1044,6 +1046,9 @@
       "hostAdvances": "Værten afslører svarene",
       "invalid": "Forkert svar",
       "points": "+{{score}}",
+      "pointsCost": "{{score}} point",
+      "pointlessTitle": "Pointless!",
+      "pointlessSub": "Den så ingen komme",
       "commonness": "Mere almindeligt end {{percent}}% af de mulige svar",
       "mostCommon": "Det mest almindelige svar"
     },

@@ -8,7 +8,7 @@ import {
   submitLocalPick,
 } from '../localEngine';
 import {computeScores} from '../engine';
-import {MIN_ELIGIBLE} from '../types';
+import {MIN_ELIGIBLE, WRONG_ANSWER_POINTS} from '../types';
 import type {LocalCultHeroState} from '../localEngine';
 
 /** Deterministic rng: cycles a fixed sequence of [0,1) values. */
@@ -33,6 +33,10 @@ function playRound(
 }
 
 describe('createLocalCultHeroGame', () => {
+  it('plays Pointless rules', () => {
+    expect(createLocalCultHeroGame(NAMES, 3, seq([0.5])).scoring).toBe('pointless');
+  });
+
   it('is deterministic for a seeded rng', () => {
     const a = createLocalCultHeroGame(NAMES, 3, seq([0.1, 0.5, 0.9, 0.3]));
     const b = createLocalCultHeroGame(NAMES, 3, seq([0.1, 0.5, 0.9, 0.3]));
@@ -87,7 +91,7 @@ describe('submitLocalPick', () => {
     expect(s.contentShown).toBe(false);
   });
 
-  it('the last pick scores fame-prior-only and opens the reveal rarest-last', () => {
+  it('the last pick scores Pointless, fame-prior-only, and reveals the best answer last', () => {
     let s = createLocalCultHeroGame(NAMES, 3, seq([0.5]));
     const eligible = s.payloads[0].eligible;
     const heaviest = [...eligible].sort((a, b) => b.w - a.w)[0];
@@ -105,19 +109,21 @@ describe('submitLocalPick', () => {
       eligible,
       {},
       s.players.map(p => ({userId: p.userId, footballerId: picked[p.userId]})),
+      'pointless',
     );
     for (const r of s.results!) {
       const mirror = expected.find(e => e.userId === r.userId)!;
       expect(r).toEqual(mirror);
       expect(s.scores[r.userId]).toBe(mirror.score);
     }
-    // Most-picked (heaviest, lowest score) first, rarest last.
+    // Most obvious (heaviest, most points) first, the best answer last.
     const scores = s.results!.map(r => r.score);
-    expect(scores).toEqual([...scores].sort((a, b) => a - b));
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+    expect(scores[0]).toBe(100);
     expect(s.results![s.results!.length - 1].userId).toBe(s.players[1].userId);
   });
 
-  it('an ineligible pick is invalid and worth 0', () => {
+  it('an ineligible pick is invalid and costs the wrong-answer penalty', () => {
     let s = createLocalCultHeroGame(NAMES, 3, seq([0.5]));
     const eligible = s.payloads[0].eligible;
     const invalidId = 'Nobody, Real';
@@ -125,8 +131,8 @@ describe('submitLocalPick', () => {
       id === cur.players[0].userId ? invalidId : eligible[0].id,
     );
     const invalid = s.results!.find(r => r.userId === s.players[0].userId)!;
-    expect(invalid).toMatchObject({valid: false, score: 0});
-    expect(s.scores[s.players[0].userId]).toBe(0);
+    expect(invalid).toMatchObject({valid: false, score: WRONG_ANSWER_POINTS});
+    expect(s.scores[s.players[0].userId]).toBe(WRONG_ANSWER_POINTS);
   });
 });
 

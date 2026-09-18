@@ -1,4 +1,11 @@
-import {advanceRoundReveal, computeScores, nameOf, standings} from '../engine';
+import {
+  advanceRoundReveal,
+  computeScores,
+  lowerIsBetter,
+  nameOf,
+  standings,
+} from '../engine';
+import {WRONG_ANSWER_POINTS} from '../types';
 import type {CultHeroResult, CultHeroState} from '../types';
 
 /** The worked example from the design: a Real Madrid prompt on day one. */
@@ -98,6 +105,39 @@ describe('computeScores', () => {
   });
 });
 
+describe('computeScores (pointless)', () => {
+  const score = (id: string, picks: Record<string, number> = {}) =>
+    computeScores(ELIGIBLE, picks, [{userId: 'a', footballerId: id}], 'pointless')[0];
+
+  it('prices the most obvious answer at 100 and the rest against it', () => {
+    expect(score('ronaldo').score).toBe(100);
+    expect(score('zidane').score).toBe(66); // floor(100 · 10 / 15)
+    expect(score('sahin').score).toBe(6); // floor(100 · 1 / 15)
+  });
+
+  it('floors a true cult pick to 0', () => {
+    const eligible = [...ELIGIBLE, {id: 'unknown', w: 0.1}];
+    const [r] = computeScores(
+      eligible,
+      {},
+      [{userId: 'a', footballerId: 'unknown'}],
+      'pointless',
+    );
+    expect(r).toMatchObject({valid: true, score: 0});
+  });
+
+  it('charges the wrong-answer penalty for an ineligible pick', () => {
+    expect(score('messi')).toMatchObject({valid: false, score: WRONG_ANSWER_POINTS});
+    expect(WRONG_ANSWER_POINTS).toBe(200);
+  });
+
+  it('makes an over-picked clever answer expensive', () => {
+    // 20 global picks turn sahin (1 + 20) into the heaviest answer.
+    expect(score('sahin', {sahin: 20}).score).toBe(100);
+    expect(score('ronaldo', {sahin: 20}).score).toBe(71); // floor(100 · 15 / 21)
+  });
+});
+
 describe('advanceRoundReveal', () => {
   it('does nothing outside roundReveal', () => {
     const s = state();
@@ -146,6 +186,16 @@ describe('advanceRoundReveal', () => {
 });
 
 describe('standings & nameOf', () => {
+  it('under Pointless rules, lists the fewest points first', () => {
+    const s = state({scoring: 'pointless', scores: {a: 120, b: 40}});
+    expect(lowerIsBetter(s)).toBe(true);
+    expect(standings(s).map(r => r.userId)).toEqual(['b', 'a']);
+  });
+
+  it('treats a room without a scoring field as rarity (older hosts)', () => {
+    expect(lowerIsBetter(state())).toBe(false);
+  });
+
   it('sorts players by running score, best first', () => {
     const s = state({scores: {a: 89, b: 133}});
     expect(standings(s)).toEqual([

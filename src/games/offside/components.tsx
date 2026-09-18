@@ -137,10 +137,13 @@ export function CountdownBar({
 export function Scoreboard({
   rows,
   deltas,
+  lowerIsBetter = false,
 }: {
-  /** Players sorted by running score (desc). */
+  /** Players sorted leader first (by running score, desc unless lowerIsBetter). */
   rows: {userId: string; name: string; score: number}[];
   deltas: Record<string, number>;
+  /** Points are a cost (Cult Hero's Pointless rules): the delta reads neutral. */
+  lowerIsBetter?: boolean;
 }) {
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
@@ -166,7 +169,9 @@ export function Scoreboard({
             </View>
             <View style={styles.scoreValueCol}>
               {d !== 0 ? (
-                <Text variant="secondary" style={styles.deltaUp}>
+                <Text
+                  variant="secondary"
+                  style={lowerIsBetter ? styles.deltaCost : styles.deltaUp}>
                   +{d}
                 </Text>
               ) : null}
@@ -227,4 +232,5 @@ const makeStyles = (c: Palette) =>
   scoreNameCol: {flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flex: 1},
   scoreValueCol: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
   deltaUp: {color: c.success},
+  deltaCost: {color: c.textTertiary},
   });

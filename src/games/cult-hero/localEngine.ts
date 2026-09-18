@@ -85,6 +85,9 @@ function dealGame(
   }
   return {
     gameType: 'cult-hero',
+    // A phone always runs the current rules; only online rooms from older
+    // hosts still play 'rarity'.
+    scoring: 'pointless',
     phase: 'answering',
     round: 1,
     // Defensive cap, same spirit as Offside: a thin pool makes a shorter game.
@@ -121,8 +124,9 @@ export function showPick(state: LocalCultHeroState): LocalCultHeroState {
 /**
  * Records the current player's secret pick. Submitting IS the pass: the next
  * gate comes up, and the last pick scores the round — fame prior only, empty
- * global-picks map — and opens the reveal, results most-picked first with a
- * random tiebreak (mirrors the server's `order by score asc, random()`).
+ * global-picks map — and opens the reveal, most points first so it builds to
+ * the best answer, random tiebreak (mirrors the server's pointless
+ * `order by score desc, random()`).
  */
 export function submitLocalPick(
   state: LocalCultHeroState,
@@ -149,9 +153,10 @@ export function submitLocalPick(
     userId: p.userId,
     footballerId: picks[p.userId],
   }));
-  const results = shuffle(computeScores(eligible, {}, answers), rng).sort(
-    (a, b) => a.score - b.score,
-  );
+  const results = shuffle(
+    computeScores(eligible, {}, answers, 'pointless'),
+    rng,
+  ).sort((a, b) => b.score - a.score);
   const scores = {...state.scores};
   for (const r of results) {
     scores[r.userId] = (scores[r.userId] ?? 0) + r.score;

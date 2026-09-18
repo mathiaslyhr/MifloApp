@@ -10,25 +10,53 @@
  * display math.
  */
 import type {EligibleEntry} from './famePrior';
-import type {CultHeroResult, CultHeroState} from './types';
+import {
+  WRONG_ANSWER_POINTS,
+  type CultHeroResult,
+  type CultHeroScoring,
+  type CultHeroState,
+} from './types';
+
+/** Lowest total wins under Pointless rules. */
+export const lowerIsBetter = (state: CultHeroState): boolean =>
+  state.scoring === 'pointless';
 
 /**
- * Mirror of the authoritative scoring in the 0018 migration: weight = shipped
- * pseudo-count + global picks; a valid answer scores its obscurity percentile
- * (strictly-heavier count over n−1), an invalid one scores 0. Results come
- * back in answer order — the server owns the reveal ordering.
+ * Mirror of the authoritative scoring in the 0018/0052 migrations: weight =
+ * shipped pseudo-count + global picks.
+ * - 'pointless': a valid answer scores floor(100 · weight / heaviest weight),
+ *   so the question's most obvious answer is 100 and a cult pick can hit 0;
+ *   a wrong answer costs WRONG_ANSWER_POINTS.
+ * - 'rarity': obscurity percentile (strictly-heavier count over n−1); a wrong
+ *   answer scores 0.
+ * Results come back in answer order — the server owns the reveal ordering.
  */
 export function computeScores(
   eligible: readonly EligibleEntry[],
   picks: Record<string, number>,
   answers: readonly {userId: string; footballerId: string}[],
+  scoring: CultHeroScoring = 'rarity',
 ): CultHeroResult[] {
   const weights = new Map(eligible.map(e => [e.id, e.w + (picks[e.id] ?? 0)]));
   const n = eligible.length;
+  const heaviest = Math.max(0, ...weights.values());
   return answers.map(a => {
     const w = weights.get(a.footballerId);
     if (w === undefined) {
-      return {userId: a.userId, footballerId: a.footballerId, valid: false, score: 0};
+      return {
+        userId: a.userId,
+        footballerId: a.footballerId,
+        valid: false,
+        score: scoring === 'pointless' ? WRONG_ANSWER_POINTS : 0,
+      };
+    }
+    if (scoring === 'pointless') {
+      return {
+        userId: a.userId,
+        footballerId: a.footballerId,
+        valid: true,
+        score: heaviest > 0 ? Math.floor((100 * w) / heaviest) : 0,
+      };
     }
     let heavier = 0;
     for (const other of weights.values()) {
@@ -86,13 +114,14 @@ export function advanceRoundReveal(state: CultHeroState): CultHeroState {
   return {...state, phase: 'final', turnUserId: null};
 }
 
-/** Players sorted by running score (desc), for the standings. */
+/** Players sorted leader first: fewest points under Pointless, most otherwise. */
 export function standings(
   state: CultHeroState,
 ): {userId: string; name: string; score: number}[] {
+  const low = lowerIsBetter(state);
   return state.players
     .map(p => ({userId: p.userId, name: p.name, score: state.scores[p.userId] ?? 0}))
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => (low ? a.score - b.score : b.score - a.score));
 }
 
 /** Display name for a user id; empty string for a player no longer present. */

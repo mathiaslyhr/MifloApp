@@ -1,6 +1,13 @@
-import {famePrior, normalizePriors} from '../famePrior';
+import {computeScores} from '../engine';
+import {
+  buildPromptPayloads,
+  contextFame,
+  famePrior,
+  normalizePriors,
+} from '../famePrior';
+import {ICONS, STARS, starPower} from '../stars';
 import {PSEUDO_PER_PLAYER} from '../types';
-import type {Footballer} from '../../../data/football';
+import {getById, type Footballer} from '../../../data/football';
 
 /** A synthetic dataset row; famePrior is a pure function of the fields. */
 function player(overrides: Partial<Footballer> = {}): Footballer {
@@ -96,6 +103,82 @@ describe('normalizePriors', () => {
     expect(w.c).toBe(w.d);
     for (const e of entries) {
       expect(e.w).toBeGreaterThan(0);
+    }
+  });
+});
+
+/**
+ * Pointless points for one answer to one prompt, from the real dataset with
+ * no global picks — exactly what a fresh room scores.
+ */
+function points(key: string, id: string): number {
+  const [payload] = buildPromptPayloads([key]);
+  const [r] = computeScores(
+    payload.eligible,
+    {},
+    [{userId: 'u', footballerId: id}],
+    'pointless',
+  );
+  return r.score;
+}
+
+describe('contextFame (the same name, a different price per question)', () => {
+  it('prices Ronaldo by how much he belongs to each club', () => {
+    const real = points('club:real-madrid', 'Ronaldo, Cristiano');
+    const united = points('club:man-utd', 'Ronaldo, Cristiano');
+    const sporting = points('club:sporting', 'Ronaldo, Cristiano');
+    expect(real).toBeGreaterThanOrEqual(90);
+    expect(real).toBeGreaterThan(sporting);
+    expect(united).toBeGreaterThan(sporting);
+    expect(sporting).toBeLessThan(50);
+  });
+
+  it('prices Mbappé high for France, Real and PSG, lower for Monaco', () => {
+    const france = points('nat:France', 'Mbappé, Kylian');
+    const real = points('club:real-madrid', 'Mbappé, Kylian');
+    const psg = points('club:psg', 'Mbappé, Kylian');
+    const monaco = points('club:monaco', 'Mbappé, Kylian');
+    expect(france).toBeGreaterThanOrEqual(85);
+    expect(psg).toBeGreaterThanOrEqual(90);
+    expect(real).toBeGreaterThanOrEqual(75);
+    expect(monaco).toBeLessThan(Math.min(france, real, psg));
+  });
+
+  it('counts a star who just moved in full at his current club', () => {
+    const f = player({
+      id: 'Star, New',
+      honours: [{type: 'ballon-dor', count: 1}],
+      clubs: [
+        {clubId: 'real-madrid', from: 2015, to: 2024},
+        {clubId: 'man-utd', from: 2025},
+      ],
+    });
+    const nowClub = contextFame(f, {kind: 'club', clubId: 'man-utd'});
+    expect(nowClub).toBeGreaterThanOrEqual(starPower(f));
+  });
+
+  it('makes a long servant a known name at his own club', () => {
+    expect(points('club:man-utd', 'Giggs, Ryan')).toBeGreaterThanOrEqual(90);
+    expect(points('club:man-utd', 'Carrick, Michael')).toBeGreaterThan(10);
+  });
+
+  it('keeps a brief stop cheap', () => {
+    expect(points('club:man-utd', 'Ibrahimović, Zlatan')).toBeLessThan(
+      points('club:psg', 'Ibrahimović, Zlatan'),
+    );
+  });
+});
+
+describe('star tiers', () => {
+  it('only lists ids the dataset knows', () => {
+    for (const id of [...ICONS, ...STARS]) {
+      expect(getById(id)?.id).toBe(id);
+    }
+  });
+
+  it('never lists a player in both tiers', () => {
+    for (const id of ICONS) {
+      expect(STARS.has(id)).toBe(false);
     }
   });
 });

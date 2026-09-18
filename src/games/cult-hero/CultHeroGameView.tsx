@@ -25,7 +25,7 @@ import {useSearch} from '../shared/SearchScreen';
 import {playerSource} from '../shared/searchSources';
 import {Scoreboard} from '../offside/components';
 import {PickedAnswerCard, PromptBlock, ResultRevealCard} from './components';
-import {deltasOf, nameOf, standings} from './engine';
+import {deltasOf, lowerIsBetter, nameOf, standings} from './engine';
 import {promptText} from './prompts';
 import type {CultHeroState} from './types';
 
@@ -97,7 +97,15 @@ export function CultHeroGameView({
   const {t} = useTranslation();
   const help = {
     title: t('cultHero.help.title'),
-    lines: [{text: t('cultHero.help.rule')}],
+    // Rooms hosted by older installs still play the original rarity rules.
+    lines: [
+      {
+        text:
+          state && !lowerIsBetter(state)
+            ? t('cultHero.help.ruleRarity')
+            : t('cultHero.help.rule'),
+      },
+    ],
   };
 
   // The tall final standings top-align and scroll; short phases centre.
@@ -268,7 +276,9 @@ function AnsweringPhase({
       ) : (
         <>
           <Text variant="secondary" color="secondary" align="center">
-            {t('cultHero.answer.hint')}
+            {lowerIsBetter(state)
+              ? t('cultHero.answer.hint')
+              : t('cultHero.answer.hintRarity')}
           </Text>
           <Button
             label={t('cultHero.answer.pick')}
@@ -283,7 +293,7 @@ function AnsweringPhase({
 
 /**
  * The round's scored answers one by one, from the most obvious pick up to the
- * rarest. Online the host reads them out and pages; locally the phone goes in
+ * rarest (under Pointless rules: most points first, down to the best answer). Online the host reads them out and pages; locally the phone goes in
  * the middle and anyone pages.
  */
 function RoundRevealPhase({
@@ -325,6 +335,7 @@ function RoundRevealPhase({
       <ResultRevealCard
         name={nameOf(state, result.userId)}
         result={result}
+        pointless={lowerIsBetter(state)}
         index={state.revealIndex}
         total={results.length}
       />
@@ -360,7 +371,11 @@ function LeaderboardPhase({
         total={state.rounds}
         text={t('cultHero.leaderboard.title')}
       />
-      <Scoreboard rows={standings(state)} deltas={deltasOf(state)} />
+      <Scoreboard
+        rows={standings(state)}
+        deltas={deltasOf(state)}
+        lowerIsBetter={lowerIsBetter(state)}
+      />
       {canAdvance ? (
         <Button
           label={t('cultHero.results.nextRound')}
@@ -400,7 +415,11 @@ function FinalPhase({
         </Text>
       ) : null}
 
-      <Scoreboard rows={board} deltas={deltasOf(state)} />
+      <Scoreboard
+        rows={board}
+        deltas={deltasOf(state)}
+        lowerIsBetter={lowerIsBetter(state)}
+      />
 
       {showResultActions ? (
         <View style={phaseStyles.resultActions}>

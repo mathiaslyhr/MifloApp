@@ -83,17 +83,22 @@ export function PickedAnswerCard({footballerId}: {footballerId: string}) {
 }
 
 /**
- * One revealed answer with its author, points, and how common the pick was, plus progress dots.
+ * One revealed answer with its author and points, plus progress dots.
+ * Pointless rules: points are how obvious the pick was (neutral), 0 is the
+ * celebrated cult pick, a wrong answer shows its penalty. Rarity rules (rooms
+ * from older hosts): points are a gain and a wrong answer scores nothing.
  * The advance button lives in the screen (host-gated).
  */
 export function ResultRevealCard({
   name,
   result,
+  pointless,
   index,
   total,
 }: {
   name: string;
   result: CultHeroResult;
+  pointless: boolean;
   index: number;
   total: number;
 }) {
@@ -110,7 +115,9 @@ export function ResultRevealCard({
           {t('cultHero.results.answerBy', {name})}
         </Text>
         <FootballerLine footballerId={result.footballerId} />
-        {result.valid ? (
+        {pointless ? (
+          <PointlessScore result={result} />
+        ) : result.valid ? (
           <>
             <Text variant="wordmark" align="center" style={styles.scoreUp}>
               {t('cultHero.results.points', {score: result.score})}
@@ -138,6 +145,41 @@ export function ResultRevealCard({
         </Text>
       </View>
     </>
+  );
+}
+
+/** A Pointless result: the cost of the answer, with 0 and wrong called out. */
+function PointlessScore({result}: {result: CultHeroResult}) {
+  const {t} = useTranslation();
+  const styles = useThemedStyles(makeStyles);
+  if (!result.valid) {
+    return (
+      <>
+        <Text variant="wordmark" align="center" style={styles.scoreZero}>
+          {t('cultHero.results.pointsCost', {score: result.score})}
+        </Text>
+        <Text variant="caption" color="muted" align="center">
+          {t('cultHero.results.invalid')}
+        </Text>
+      </>
+    );
+  }
+  if (result.score === 0) {
+    return (
+      <>
+        <Text variant="wordmark" align="center" style={styles.scoreUp}>
+          {t('cultHero.results.pointlessTitle')}
+        </Text>
+        <Text variant="caption" color="muted" align="center">
+          {t('cultHero.results.pointlessSub')}
+        </Text>
+      </>
+    );
+  }
+  return (
+    <Text variant="wordmark" align="center" style={styles.playerName}>
+      {t('cultHero.results.pointsCost', {score: result.score})}
+    </Text>
   );
 }
 
