@@ -131,3 +131,31 @@ describe('byCategory', () => {
     expect(byCategory('nope')).toEqual([]);
   });
 });
+
+describe('teammates: at least one match on the pitch together', () => {
+  const together = (a: string, b: string) => {
+    const one = matches(getById(a)!, { kind: 'teammate', playerId: b });
+    expect(matches(getById(b)!, { kind: 'teammate', playerId: a })).toBe(one);
+    return one;
+  };
+
+  it('counts players who shared a season', () => {
+    expect(together('Messi, Lionel', 'Xavi')).toBe(true);
+    expect(together('Henry, Thierry', 'Bergkamp, Dennis')).toBe(true);
+    expect(together('Cole, Ashley', 'Keane, Robbie')).toBe(true);
+  });
+
+  it('does not count one leaving the summer the other arrived', () => {
+    expect(together('Cole, Ashley', 'Zouma, Kurt')).toBe(false);
+    expect(together('Barry, Gareth', 'Delph, Fabian')).toBe(false);
+  });
+
+  it('does not count someone who was out on loan or never played', () => {
+    expect(together('Arrizabalaga, Kepa', 'Colwill, Levi')).toBe(false);
+    expect(together('Kubo, Takefusa', 'Rodrygo')).toBe(false);
+  });
+
+  it('does not count two goalkeepers of one squad', () => {
+    expect(together('Neuer, Manuel', 'Ulreich, Sven')).toBe(false);
+  });
+});

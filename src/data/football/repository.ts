@@ -7,14 +7,14 @@
  *   - quiz   → byCategory(topic) to pick a pool, then build a question
  *   - hattrick → intersection(rowCriterion, colCriterion)
  */
-import {CLUBS, getClub} from './clubs';
-import {getCategory} from './categories';
-import {continentOf} from './continents';
-import {FOOTBALLERS} from './footballers';
-import {derivedFromData} from './generation';
-import {MANAGERS} from './managers';
-import {TREBLE_WINNER_IDS} from './trebles';
-import type {ClubSpell, Criterion, Footballer, Manager} from './types';
+import { CLUBS, getClub } from './clubs';
+import { getCategory } from './categories';
+import { continentOf } from './continents';
+import { FOOTBALLERS } from './footballers';
+import { derivedFromData } from './generation';
+import { MANAGERS } from './managers';
+import { TREBLE_WINNER_IDS } from './trebles';
+import type { ClubSpell, Criterion, Footballer, Manager } from './types';
 
 /** Year used as the open end of a still-active club spell (`to` undefined). */
 const CURRENT_YEAR = new Date().getFullYear();
@@ -37,14 +37,57 @@ function spellsOverlap(a: ClubSpell, b: ClubSpell): boolean {
   return Math.max(aFrom, bFrom) <= Math.min(aTo, bTo);
 }
 
-/** Were two footballers at the same club during overlapping years? */
+/**
+ * The half-years a spell saw him play (format: `ClubSpell.played`). Without
+ * match data, assume a summer-to-summer stay, and the whole year for a spell
+ * that started and ended in the same one.
+ */
+function playedRuns({ played, from, to }: ClubSpell): readonly number[] {
+  if (played) {
+    return played;
+  }
+  const start = from ?? -Infinity;
+  if (to === undefined) {
+    return [start + 0.5];
+  }
+  return start === to ? [start, start + 0.5] : [start + 0.5, to];
+}
+
+/** Did both play for the club in the same half-year? (Same club assumed.) */
+function playedTogether(a: ClubSpell, b: ClubSpell): boolean {
+  const ra = playedRuns(a);
+  const rb = playedRuns(b);
+  for (let i = 0; i < ra.length; i += 2) {
+    for (let j = 0; j < rb.length; j += 2) {
+      const start = Math.max(ra[i], rb[j]);
+      const end = Math.min(ra[i + 1] ?? Infinity, rb[j + 1] ?? Infinity);
+      if (start <= end) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/** Two goalkeepers share a squad, never a pitch. */
+function bothGoalkeepers(a: Footballer, b: Footballer): boolean {
+  const onlyKeeper = ({ positions }: Footballer) =>
+    positions.length === 1 && positions[0] === 'GK';
+  return onlyKeeper(a) && onlyKeeper(b);
+}
+
+/**
+ * Were two footballers teammates? The rule is at least one match on the pitch
+ * together, even a single minute; the closest the data gets is both playing for
+ * the same club in the same half-year.
+ */
 function wereTeammates(a: Footballer, b: Footballer): boolean {
-  if (a.id === b.id) {
+  if (a.id === b.id || bothGoalkeepers(a, b)) {
     return false;
   }
   for (const sa of a.clubs) {
     for (const sb of b.clubs) {
-      if (sa.clubId === sb.clubId && spellsOverlap(sa, sb)) {
+      if (sa.clubId === sb.clubId && playedTogether(sa, sb)) {
         return true;
       }
     }
@@ -53,18 +96,18 @@ function wereTeammates(a: Footballer, b: Footballer): boolean {
 }
 
 /**
- * The clubs where two footballers were actually teammates — same club, spells
- * overlapping in time. Sharing a club at different times doesn't count, so this
- * is the club a "they played together" statement can safely name.
+ * The clubs where two footballers were actually teammates — playing for
+ * the same club at the same time. Sharing a club at different times doesn't
+ * count, so this is the club a "they played together" statement can safely name.
  */
 export function sharedClubsOf(a: Footballer, b: Footballer): string[] {
   const shared = new Set<string>();
-  if (a.id === b.id) {
+  if (a.id === b.id || bothGoalkeepers(a, b)) {
     return [];
   }
   for (const sa of a.clubs) {
     for (const sb of b.clubs) {
-      if (sa.clubId === sb.clubId && spellsOverlap(sa, sb)) {
+      if (sa.clubId === sb.clubId && playedTogether(sa, sb)) {
         shared.add(sa.clubId);
       }
     }

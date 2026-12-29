@@ -100,6 +100,13 @@ export type ClubSpell = {
   /** Last year; undefined means current. */
   to?: number;
   loan?: boolean;
+  /**
+   * When he actually played matches here, as [start, end, start, end, …] in
+   * half-years: 2015 is Jan–Jun 2015, 2015.5 is Jul–Dec. An odd length means
+   * the last run is still open; [] means he never played for the club. Omitted
+   * when it is what the years suggest (see `playedRuns` in repository.ts).
+   */
+  played?: number[];
   appearances?: number;
   goals?: number;
 };

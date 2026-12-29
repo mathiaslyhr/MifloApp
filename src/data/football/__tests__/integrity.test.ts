@@ -70,6 +70,28 @@ describe('referential integrity', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it('played runs are ordered half-years inside their spell', () => {
+    const bad: string[] = [];
+    for (const f of all()) {
+      for (const { played, clubId, from = 0, to } of f.clubs) {
+        if (!played) {
+          continue;
+        }
+        const ok =
+          played.every(
+            (t, i) => Number.isInteger(t * 2) && t >= (played[i - 1] ?? from),
+          ) &&
+          (played.length % 2 === 0 || to === undefined) &&
+          (played.length === 0 ||
+            played[played.length - 1] <= (to ?? Infinity) + 0.5);
+        if (!ok) {
+          bad.push(`${f.id} @ ${clubId}: ${played}`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('every footballer display name is unique', () => {
     // Quiz answers and search resolve players by display name — a duplicate
     // (e.g. two Ronaldo Nazário entries) makes questions ambiguous.
