@@ -299,7 +299,8 @@ export const DEEP_CUTS_Y: readonly Footballer[] = [
       {clubId: 'nagoya-grampus', from: 1999, to: 2002},
     ],
     honours: [
-      {type: 'domestic-cup', count: 3, years: [1993, 1998, 1999]},
+      {type: 'domestic-cup', count: 2, years: [1993, 1998]},
+      {type: 'domestic-cup', count: 1, years: [1999], clubId: 'nagoya-grampus'},
     ],
     tags: ['deep-cut'],
   },
@@ -738,7 +739,7 @@ export const DEEP_CUTS_Y: readonly Footballer[] = [
     positions: ['DF'],
     born: '1994-05-17',
     clubs: [
-      {clubId: 'al-duhail', from: 2017, to: 2021},
+      {clubId: 'al-duhail', from: 2011, to: 2021},
       {clubId: 'al-rayyan', from: 2018, to: 2018, loan: true},
       {clubId: 'vissel-kobe', from: 2018, to: 2018, loan: true},
       {clubId: 'al-rayyan', from: 2021, to: 2024},
@@ -786,6 +787,7 @@ export const DEEP_CUTS_Y: readonly Footballer[] = [
       {clubId: 'clermont', from: 2008, to: 2010},
       {clubId: 'guingamp', from: 2011, to: 2014},
       {clubId: 'trabzonspor', from: 2014, to: 2016},
+      {clubId: 'montpellier', from: 2015, to: 2016, loan: true},
       {clubId: 'konyaspor', from: 2018, to: 2019},
       {clubId: 'sivasspor', from: 2019, to: 2023},
       {clubId: 'genclerbirligi', from: 2023, to: 2025},
@@ -865,10 +867,10 @@ export const DEEP_CUTS_Y: readonly Footballer[] = [
       {clubId: 'huracan', from: 1982, to: 1982},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [1976]},
+      {type: 'league-title', count: 3, years: [1968, 1970, 1974]},
+      {type: 'domestic-cup', count: 1, years: [1976], clubId: 'marseille'},
       {type: 'domestic-cup', count: 2, years: [1973, 1974], clubId: 'sporting'},
       {type: 'golden-boot', count: 1, years: [1974]},
-      {type: 'league-title', count: 3, years: [1968, 1970, 1974]},
     ],
     tags: ['deep-cut'],
   },
@@ -919,6 +921,7 @@ export const DEEP_CUTS_Y: readonly Footballer[] = [
     shirtNumbers: [10, 9],
     clubs: [
       {clubId: 'wolfsburg', from: 2018, to: 2020},
+      {clubId: 'willem-ii', from: 2020, to: 2022},
       {clubId: 'duisburg', from: 2022, to: 2022, loan: true},
       {clubId: 'venezia', from: 2024},
     ],
@@ -1293,7 +1296,8 @@ export const DEEP_CUTS_Y: readonly Footballer[] = [
       {clubId: 'ulsan', from: 2005, to: 2006},
     ],
     honours: [
-      {type: 'league-title', count: 4, years: [1996, 2003, 2004, 2005]},
+      {type: 'league-title', count: 3, years: [1996, 2004, 2005]},
+      {type: 'league-title', count: 1, clubId: 'yokohama-marinos'},
     ],
     tags: ['deep-cut'],
   },

@@ -197,8 +197,9 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'santa-clara', from: 2026},
     ],
     honours: [
+      {type: 'league-title', count: 1, years: [2018]},
+      {type: 'league-title', count: 1, clubId: 'olympiacos'},
       {type: 'europa-league', count: 1, years: [2022]},
-      {type: 'league-title', count: 2, years: [2017, 2018]},
     ],
     tags: ['deep-cut'],
   },
@@ -306,9 +307,9 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'utrecht', from: 2026},
     ],
     honours: [
-      {type: 'domestic-cup', count: 2, years: [2023, 2025]},
-      {type: 'domestic-cup', count: 1, years: [2015], clubId: 'groningen'},
       {type: 'league-title', count: 4, years: [2022, 2023, 2024, 2025]},
+      {type: 'domestic-cup', count: 1, years: [2015], clubId: 'groningen'},
+      {type: 'domestic-cup', count: 2, years: [2023, 2025], clubId: 'ludogorets'},
     ],
     tags: ['deep-cut'],
   },
@@ -453,8 +454,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'birmingham', from: 2024},
     ],
     honours: [
+      {type: 'league-title', count: 1, clubId: 'jeonbuk'},
       {type: 'domestic-cup', count: 1, years: [2022], clubId: 'jeonbuk'},
-      {type: 'league-title', count: 1, years: [2021]},
     ],
     tags: ['deep-cut'],
   },
@@ -484,12 +485,14 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     born: '1998-02-01',
     shirtNumbers: [28, 15, 13],
     clubs: [
+      {clubId: 'ferencvaros', from: 2017, to: 2018, loan: true},
       {clubId: 'genk', from: 2018, to: 2024},
       {clubId: 'ankaragucu', from: 2020, to: 2021, loan: true},
       {clubId: 'la-galaxy', from: 2024},
     ],
     honours: [
-      {type: 'league-title', count: 2, years: [2019, 2024]},
+      {type: 'league-title', count: 1, years: [2019]},
+      {type: 'league-title', count: 1, clubId: 'la-galaxy'},
     ],
     tags: ['deep-cut'],
   },
@@ -548,6 +551,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     born: '1999-07-12',
     shirtNumbers: [6, 18, 27],
     clubs: [
+      {clubId: 'willem-ii', from: 2018, to: 2019, loan: true},
       {clubId: 'lafc', from: 2019, to: 2023},
       {clubId: 'corinthians', from: 2024},
     ],
@@ -1017,9 +1021,10 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'lausanne', from: 2015, to: 2016},
     ],
     honours: [
-      {type: 'domestic-cup', count: 2, years: [2002, 2003]},
-      {type: 'domestic-cup', count: 1, years: [2006], clubId: 'espanyol'},
       {type: 'league-title', count: 1, years: [1999]},
+      {type: 'domestic-cup', count: 1, years: [2002], clubId: 'deportivo'},
+      {type: 'domestic-cup', count: 1, years: [2006], clubId: 'espanyol'},
+      {type: 'domestic-cup', count: 1, years: [2003], clubId: 'real-mallorca'},
     ],
     tags: ['deep-cut'],
   },
@@ -1091,11 +1096,12 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     born: '1997-02-21',
     shirtNumbers: [41, 16],
     clubs: [
+      {clubId: 'cf-montreal', from: 2016, to: 2016},
       {clubId: 'cf-montreal', from: 2018, to: 2023},
       {clubId: 'portland-timbers', from: 2024},
     ],
     honours: [
-      {type: 'domestic-cup', count: 2, years: [2019, 2021]},
+      {type: 'domestic-cup', count: 2, years: [2019, 2021], clubId: 'cf-montreal'},
     ],
     tags: ['deep-cut'],
   },
@@ -1134,6 +1140,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'man-city', from: 2012, to: 2014},
       {clubId: 'sunderland', from: 2014, to: 2016},
       {clubId: 'watford', from: 2016, to: 2018},
+      {clubId: 'deportivo', from: 2017, to: 2018, loan: true},
       {clubId: 'nottingham-forest', from: 2018, to: 2018, loan: true},
       {clubId: 'nottingham-forest', from: 2018, to: 2020},
     ],
@@ -1256,6 +1263,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     born: '1977-07-20',
     clubs: [
       {clubId: 'cruzeiro', from: 2008, to: 2011},
+      {clubId: 'sport-recife', from: 2012, to: 2012},
     ],
     honours: [],
     tags: ['deep-cut'],
@@ -1289,8 +1297,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'puebla', from: 1997, to: 1999},
     ],
     honours: [
-      {type: 'domestic-cup', count: 2, years: [1986, 1994]},
       {type: 'league-title', count: 1, years: [1987]},
+      {type: 'domestic-cup', count: 2, years: [1986, 1994], clubId: 'zaragoza'},
     ],
     tags: ['deep-cut'],
   },
@@ -1782,6 +1790,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'portsmouth', from: 2004, to: 2004, loan: true},
       {clubId: 'werder-bremen', from: 2004, to: 2011},
       {clubId: 'salzburg', from: 2011, to: 2012},
+      {clubId: 'agf', from: 2012, to: 2014},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2002], clubId: 'ajax'},
@@ -1913,6 +1922,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     shirtNumbers: [1],
     clubs: [
       {clubId: 'bradford', from: 2003, to: 2004},
+      {clubId: 'wellington-phoenix', from: 2007, to: 2013},
     ],
     honours: [],
     tags: ['deep-cut'],
@@ -2030,7 +2040,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'az-alkmaar', from: 2025},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2026]},
+      {type: 'domestic-cup', count: 1, years: [2026], clubId: 'az-alkmaar'},
     ],
     tags: ['deep-cut'],
   },
@@ -2127,7 +2137,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'union-sg', from: 2025},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2026]},
+      {type: 'domestic-cup', count: 1, years: [2026], clubId: 'union-sg'},
     ],
     tags: ['deep-cut'],
   },
@@ -2318,7 +2328,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'sydney-fc', from: 2007, to: 2008},
     ],
     honours: [
-      {type: 'league-title', count: 1, years: [2000]},
+      {type: 'league-title', count: 1, clubId: 'vasco-da-gama'},
       {type: 'world-cup', count: 1, years: [2002]},
     ],
     tags: ['deep-cut'],
@@ -2346,6 +2356,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     positions: ['MF'],
     born: '1960-05-10',
     clubs: [
+      {clubId: 'bahia', from: 1988, to: 1992},
       {clubId: 'bragantino', from: 1993, to: 1993},
     ],
     honours: [
@@ -2500,7 +2511,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'union-sg', from: 2025},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2026]},
+      {type: 'domestic-cup', count: 1, years: [2026], clubId: 'union-sg'},
     ],
     tags: ['deep-cut'],
   },
@@ -2711,10 +2722,14 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     born: '1935-09-20',
     shirtNumbers: [15, 7],
     clubs: [
+      {clubId: 'vasco-da-gama', from: 1953, to: 1961},
       {clubId: 'boca-juniors', from: 1961, to: 1965},
+      {clubId: 'santos', from: 1965, to: 1969},
+      {clubId: 'vasco-da-gama', from: 1970, to: 1970},
     ],
     honours: [
-      {type: 'league-title', count: 3, years: [1962, 1964, 1965]},
+      {type: 'league-title', count: 2, years: [1962, 1964]},
+      {type: 'league-title', count: 1, clubId: 'santos'},
       {type: 'world-cup', count: 1, years: [1958]},
     ],
     tags: ['deep-cut'],
@@ -2788,9 +2803,10 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'huracan', from: 1954, to: 1955},
     ],
     honours: [
-      {type: 'copa-america', count: 3, years: [1941, 1945, 1946]},
+      {type: 'league-title', count: 3, years: [1951, 1952, 1953]},
+      {type: 'league-title', count: 1, clubId: 'millonarios'},
       {type: 'domestic-cup', count: 1, years: [1953], clubId: 'millonarios'},
-      {type: 'league-title', count: 4, years: [1949, 1951, 1952, 1953]},
+      {type: 'copa-america', count: 3, years: [1941, 1945, 1946]},
     ],
     tags: ['deep-cut'],
   },
@@ -2907,10 +2923,13 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'fredrikstad', from: 1989, to: 1989},
       {clubId: 'ifk-goteborg', from: 1990, to: 1992},
       {clubId: 'brann', from: 1993, to: 1993},
+      {clubId: 'brann', from: 1994, to: 1994},
       {clubId: 'sanfrecce', from: 1994, to: 1995},
+      {clubId: 'brann', from: 1995, to: 1995},
       {clubId: 'st-pauli', from: 1995, to: 1997},
       {clubId: 'blackburn', from: 1997, to: 1998},
       {clubId: 'eintracht-frankfurt', from: 1998, to: 1999},
+      {clubId: 'fredrikstad', from: 2002, to: 2003},
     ],
     honours: [],
     tags: ['deep-cut'],
@@ -2969,8 +2988,9 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'flamengo', from: 2021},
     ],
     honours: [
+      {type: 'league-title', count: 3, years: [2016, 2025, 2026]},
+      {type: 'league-title', count: 1, clubId: 'flamengo'},
       {type: 'domestic-cup', count: 2, years: [2022, 2024], clubId: 'flamengo'},
-      {type: 'league-title', count: 4, years: [2016, 2020, 2025, 2026]},
     ],
     tags: ['deep-cut'],
   },
@@ -3038,8 +3058,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'cagliari', from: 2025},
     ],
     honours: [
+      {type: 'league-title', count: 1, clubId: 'porto'},
       {type: 'domestic-cup', count: 1, years: [2024], clubId: 'porto'},
-      {type: 'league-title', count: 1, years: [2026]},
     ],
     tags: ['deep-cut'],
   },
@@ -3209,6 +3229,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'tottenham', from: 2008, to: 2010},
       {clubId: 'southampton', from: 2008, to: 2008, loan: true},
       {clubId: 'slavia-prague', from: 2009, to: 2009, loan: true},
+      {clubId: 'jablonec', from: 2010, to: 2011},
       {clubId: 'sparta-prague', from: 2011, to: 2011, loan: true},
       {clubId: 'nurnberg', from: 2011, to: 2014},
       {clubId: 'ingolstadt', from: 2014, to: 2016},
@@ -3218,9 +3239,11 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'legia-warsaw', from: 2023, to: 2025},
     ],
     honours: [
+      {type: 'league-title', count: 2, years: [2018, 2021]},
+      {type: 'league-title', count: 1, clubId: 'slavia-prague'},
+      {type: 'league-title', count: 1, clubId: 'legia-warsaw'},
       {type: 'domestic-cup', count: 1, years: [2016], clubId: 'aek-athens'},
       {type: 'domestic-cup', count: 2, years: [2023, 2025], clubId: 'legia-warsaw'},
-      {type: 'league-title', count: 4, years: [2009, 2018, 2020, 2021]},
     ],
     tags: ['deep-cut'],
   },
@@ -3542,7 +3565,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'az-alkmaar', from: 2023},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2026]},
+      {type: 'domestic-cup', count: 1, years: [2026], clubId: 'az-alkmaar'},
     ],
     tags: ['deep-cut'],
   },
@@ -3626,8 +3649,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'reims', from: 1947, to: 1959},
     ],
     honours: [
-      {type: 'domestic-cup', count: 2, years: [1950, 1958]},
       {type: 'league-title', count: 4, years: [1949, 1953, 1955, 1958]},
+      {type: 'domestic-cup', count: 2, years: [1950, 1958], clubId: 'reims'},
     ],
     tags: ['deep-cut'],
   },
@@ -3950,9 +3973,10 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'sporting', from: 2021, to: 2021},
     ],
     honours: [
+      {type: 'league-title', count: 1, years: [2005]},
+      {type: 'league-title', count: 1, clubId: 'sporting'},
       {type: 'domestic-cup', count: 1, years: [2004], clubId: 'benfica'},
       {type: 'domestic-cup', count: 1, years: [2020], clubId: 'trabzonspor'},
-      {type: 'league-title', count: 2, years: [2005, 2021]},
     ],
     tags: ['deep-cut'],
   },
@@ -4155,13 +4179,14 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'real-madrid', from: 1991, to: 1995},
       {clubId: 'real-betis', from: 1995, to: 2000},
       {clubId: 'barcelona', from: 2000, to: 2003},
+      {clubId: 'marseille', from: 2002, to: 2002, loan: true},
       {clubId: 'real-betis', from: 2002, to: 2003, loan: true},
       {clubId: 'real-betis', from: 2003, to: 2005},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2005]},
-      {type: 'domestic-cup', count: 1, years: [1993], clubId: 'real-madrid'},
       {type: 'league-title', count: 1, years: [1995]},
+      {type: 'domestic-cup', count: 1, years: [2005], clubId: 'real-betis'},
+      {type: 'domestic-cup', count: 1, years: [1993], clubId: 'real-madrid'},
     ],
     tags: ['deep-cut'],
   },
@@ -4189,6 +4214,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     clubs: [
       {clubId: 'nacional', from: 2002, to: 2002},
       {clubId: 'deportivo-cali', from: 2005, to: 2006},
+      {clubId: 'tigres', from: 2008, to: 2012},
       {clubId: 'pachuca', from: 2009, to: 2009, loan: true},
       {clubId: 'al-wasl', from: 2009, to: 2009, loan: true},
       {clubId: 'leon', from: 2010, to: 2011, loan: true},
@@ -4196,7 +4222,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'vancouver', from: 2016, to: 2016},
     ],
     honours: [
-      {type: 'league-title', count: 2, years: [2005, 2006]},
+      {type: 'league-title', count: 1, years: [2005]},
+      {type: 'league-title', count: 1},
     ],
     tags: ['deep-cut'],
   },
@@ -4270,7 +4297,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'coritiba', from: 2022, to: 2022},
     ],
     honours: [
-      {type: 'league-title', count: 1, years: [2014]},
+      {type: 'league-title', count: 1, clubId: 'olympiacos'},
     ],
     tags: ['deep-cut'],
   },
@@ -4357,8 +4384,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'cadiz', from: 2026, to: 2026},
     ],
     honours: [
+      {type: 'league-title', count: 1, clubId: 'psv'},
       {type: 'domestic-cup', count: 1, years: [2017], clubId: 'arsenal'},
-      {type: 'league-title', count: 1, years: [2025]},
     ],
     tags: ['deep-cut'],
   },
@@ -4478,6 +4505,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     clubs: [
       {clubId: 'atletico-nacional', from: 2011, to: 2016},
       {clubId: 'boca-juniors', from: 2016, to: 2021},
+      {clubId: 'pachuca', from: 2018, to: 2018, loan: true},
       {clubId: 'barcelona-sc', from: 2019, to: 2019, loan: true},
       {clubId: 'boavista', from: 2020, to: 2021, loan: true},
       {clubId: 'boavista', from: 2021, to: 2025},
@@ -4797,6 +4825,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     clubs: [
       {clubId: 'hajduk-split', from: 1969, to: 1980},
       {clubId: 'anderlecht', from: 1980, to: 1986},
+      {clubId: 'hajduk-split', from: 1986, to: 1988},
     ],
     honours: [
       {type: 'domestic-cup', count: 6, years: [1972, 1973, 1974, 1976, 1977, 1987], clubId: 'hajduk-split'},
@@ -5181,7 +5210,6 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2026], clubId: 'cf-montreal'},
-      {type: 'domestic-cup', count: 1, years: [2020], clubId: 'toronto'},
     ],
     tags: ['deep-cut'],
   },
@@ -5236,9 +5264,10 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'nacional', from: 1933, to: 1934},
     ],
     honours: [
-      {type: 'copa-america', count: 2, years: [1923, 1924]},
-      {type: 'league-title', count: 2, years: [1924, 1933]},
+      {type: 'league-title', count: 1, years: [1924]},
+      {type: 'league-title', count: 1, clubId: 'nacional'},
       {type: 'world-cup', count: 1, years: [1930]},
+      {type: 'copa-america', count: 2, years: [1923, 1924]},
     ],
     tags: ['deep-cut'],
   },
@@ -5559,9 +5588,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'trabzonspor', from: 1989, to: 1990},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [1978]},
+      {type: 'league-title', count: 3, years: [1985, 1986, 1987]},
       {type: 'domestic-cup', count: 2, years: [1984, 1986], clubId: 'bayern'},
-      {type: 'league-title', count: 4, years: [1979, 1985, 1986, 1987]},
     ],
     tags: ['deep-cut'],
   },
@@ -5573,6 +5601,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     born: '1973-05-12',
     clubs: [
       {clubId: 'nottingham-forest', from: 1995, to: 1997},
+      {clubId: 'orlando-pirates', from: 1996, to: 1997, loan: true},
       {clubId: 'huddersfield', from: 2001, to: 2002},
     ],
     honours: [],
@@ -5796,8 +5825,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'nice', from: 1964, to: 1966},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [1958]},
       {type: 'league-title', count: 3, years: [1958, 1960, 1962]},
+      {type: 'domestic-cup', count: 1, years: [1958], clubId: 'reims'},
     ],
     tags: ['deep-cut'],
   },
@@ -5922,6 +5951,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     born: '1935-06-20',
     clubs: [
       {clubId: 'livorno', from: 1954, to: 1959},
+      {clubId: 'spal', from: 1959, to: 1960},
       {clubId: 'inter', from: 1960, to: 1967},
     ],
     honours: [
@@ -5951,9 +5981,9 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'atletico-san-luis', from: 2024, to: 2025},
     ],
     honours: [
+      {type: 'league-title', count: 1, clubId: 'red-star'},
       {type: 'domestic-cup', count: 1, years: [2022], clubId: 'red-star'},
       {type: 'domestic-cup', count: 1, years: [2019], clubId: 'valencia'},
-      {type: 'league-title', count: 1, years: [2022]},
     ],
     tags: ['deep-cut'],
   },
@@ -6143,6 +6173,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'sassuolo', from: 2017, to: 2021},
       {clubId: 'spezia', from: 2018, to: 2019, loan: true},
       {clubId: 'modena', from: 2021, to: 2021, loan: true},
+      {clubId: 'cesena', from: 2021, to: 2022},
       {clubId: 'venezia', from: 2022, to: 2024},
       {clubId: 'sassuolo', from: 2024},
       {clubId: 'sampdoria', from: 2026, to: 2026, loan: true},
@@ -6270,7 +6301,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'cf-montreal', from: 2017},
     ],
     honours: [
-      {type: 'domestic-cup', count: 2, years: [2019, 2021]},
+      {type: 'domestic-cup', count: 2, years: [2019, 2021], clubId: 'cf-montreal'},
     ],
     tags: ['deep-cut'],
   },
@@ -6286,7 +6317,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'porto', from: 2026},
     ],
     honours: [
-      {type: 'league-title', count: 1, years: [2026]},
+      {type: 'league-title', count: 1, clubId: 'porto'},
     ],
     tags: ['deep-cut'],
   },
@@ -6394,7 +6425,9 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     clubs: [
       {clubId: 'nagoya-grampus', from: 2001, to: 2001, loan: true},
       {clubId: 'bragantino', from: 2008, to: 2008},
+      {clubId: 'sport-recife', from: 2009, to: 2010},
       {clubId: 'fortaleza', from: 2011, to: 2011},
+      {clubId: 'sport-recife', from: 2011, to: 2011},
     ],
     honours: [],
     tags: ['deep-cut'],
@@ -6878,8 +6911,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'udinese', from: 2025},
     ],
     honours: [
-      {type: 'domestic-cup', count: 2, years: [2023, 2025]},
       {type: 'league-title', count: 4, years: [2019, 2023, 2024, 2025]},
+      {type: 'domestic-cup', count: 2, years: [2023, 2025], clubId: 'ludogorets'},
     ],
     tags: ['deep-cut'],
   },
@@ -6946,6 +6979,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     shirtNumbers: [21],
     clubs: [
       {clubId: 'standard-liege', from: 2013, to: 2016},
+      {clubId: 'lommel', from: 2015, to: 2016, loan: true},
       {clubId: 'sint-truiden', from: 2016, to: 2019},
       {clubId: 'beveren', from: 2019, to: 2021},
       {clubId: 'union-sg', from: 2020, to: 2021, loan: true},
@@ -7050,6 +7084,9 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     positions: ['MF'],
     born: '1958-08-04',
     clubs: [
+      {clubId: 'santos', from: 1977, to: 1984},
+      {clubId: 'sao-paulo', from: 1985, to: 1988},
+      {clubId: 'strasbourg', from: 1988, to: 1989},
       {clubId: 'nagoya-grampus', from: 1993, to: 1993},
     ],
     honours: [],
@@ -7142,9 +7179,9 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'lens', from: 1989, to: 1990},
     ],
     honours: [
-      {type: 'champions-league', count: 1, years: [1986]},
-      {type: 'domestic-cup', count: 4, years: [1985, 1987, 1988, 1989]},
       {type: 'league-title', count: 5, years: [1985, 1986, 1987, 1988, 1989]},
+      {type: 'domestic-cup', count: 4, years: [1985, 1987, 1988, 1989], clubId: 'fcsb'},
+      {type: 'champions-league', count: 1, years: [1986]},
     ],
     tags: ['deep-cut'],
   },
@@ -7177,6 +7214,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     shirtNumbers: [48],
     clubs: [
       {clubId: 'newcastle', from: 2024},
+      {clubId: 'willem-ii', from: 2024, to: 2025, loan: true},
     ],
     honours: [],
     tags: ['deep-cut'],
@@ -7236,8 +7274,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'tigres', from: 2018, to: 2025},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2014]},
       {type: 'league-title', count: 4, years: [2015, 2016, 2019, 2023]},
+      {type: 'domestic-cup', count: 1, years: [2014], clubId: 'tigres'},
     ],
     tags: ['deep-cut'],
   },
@@ -7484,6 +7522,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'panathinaikos', from: 2010, to: 2012},
       {clubId: 'doncaster', from: 2012, to: 2012, loan: true},
       {clubId: 'lausanne', from: 2014, to: 2014},
+      {clubId: 'maritimo', from: 2016, to: 2016},
     ],
     honours: [],
     tags: ['deep-cut'],
@@ -7690,8 +7729,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'lask', from: 2017, to: 2019},
     ],
     honours: [
+      {type: 'league-title', count: 1},
       {type: 'domestic-cup', count: 2, years: [2001, 2004]},
-      {type: 'league-title', count: 1, years: [2004]},
     ],
     tags: ['deep-cut'],
   },
@@ -8086,9 +8125,9 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'river-plate', from: 2012, to: 2021},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2004]},
-      {type: 'domestic-cup', count: 3, years: [2016, 2017, 2019], clubId: 'river-plate'},
       {type: 'league-title', count: 3, years: [2008, 2014, 2021]},
+      {type: 'domestic-cup', count: 3, years: [2016, 2017, 2019], clubId: 'river-plate'},
+      {type: 'domestic-cup', count: 1, years: [2004], clubId: 'zaragoza'},
     ],
     tags: ['deep-cut'],
   },
@@ -8125,8 +8164,9 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'fcsb', from: 2019, to: 2020, loan: true},
     ],
     honours: [
+      {type: 'league-title', count: 3, years: [2013, 2014, 2015]},
+      {type: 'league-title', count: 1, clubId: 'ludogorets'},
       {type: 'domestic-cup', count: 2, years: [2015, 2020], clubId: 'fcsb'},
-      {type: 'league-title', count: 4, years: [2013, 2014, 2015, 2019]},
     ],
     tags: ['deep-cut'],
   },
@@ -8143,8 +8183,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'real-salt-lake', from: 2005, to: 2007},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [1996]},
       {type: 'league-title', count: 3, years: [1996, 1997, 1999]},
+      {type: 'domestic-cup', count: 1, years: [1996], clubId: 'dc-united'},
     ],
     tags: ['deep-cut'],
   },
@@ -8185,11 +8225,11 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'hannover', from: 2002, to: 2003},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [1988]},
+      {type: 'league-title', count: 6, years: [1988, 1991, 1992, 1998, 1999, 2000]},
       {type: 'domestic-cup', count: 1, years: [1997], clubId: 'barcelona'},
+      {type: 'domestic-cup', count: 1, years: [1988], clubId: 'fcsb'},
       {type: 'domestic-cup', count: 2, years: [1999, 2000], clubId: 'galatasaray'},
       {type: 'europa-league', count: 1, years: [2000]},
-      {type: 'league-title', count: 6, years: [1988, 1991, 1992, 1998, 1999, 2000]},
     ],
     tags: ['deep-cut'],
   },
@@ -8474,10 +8514,11 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'mainz', from: 2011, to: 2014},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2005]},
-      {type: 'domestic-cup', count: 2, years: [2008, 2009], clubId: 'copenhagen'},
-      {type: 'domestic-cup', count: 2, years: [2006, 2007], clubId: 'sparta-prague'},
       {type: 'league-title', count: 5, years: [2004, 2007, 2009, 2010, 2011]},
+      {type: 'domestic-cup', count: 1, years: [2008]},
+      {type: 'domestic-cup', count: 1, years: [2005], clubId: 'banik-ostrava'},
+      {type: 'domestic-cup', count: 1, years: [2009], clubId: 'copenhagen'},
+      {type: 'domestic-cup', count: 2, years: [2006, 2007], clubId: 'sparta-prague'},
     ],
     tags: ['deep-cut'],
   },
@@ -8681,6 +8722,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     clubs: [
       {clubId: 'al-sadd', from: 2016, to: 2018},
       {clubId: 'eupen', from: 2018, to: 2019},
+      {clubId: 'al-arabi', from: 2019, to: 2020},
       {clubId: 'persepolis', from: 2022, to: 2026},
     ],
     honours: [
@@ -8994,8 +9036,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'ludogorets', from: 2015, to: 2016},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2015]},
       {type: 'league-title', count: 3, years: [2013, 2014, 2015]},
+      {type: 'domestic-cup', count: 1, years: [2015], clubId: 'fcsb'},
     ],
     tags: ['deep-cut'],
   },
@@ -9154,6 +9196,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'austria-wien', from: 2014, to: 2014},
       {clubId: 'maccabi-haifa', from: 2014, to: 2014, loan: true},
       {clubId: 'slovan-bratislava', from: 2015, to: 2017},
+      {clubId: 'ferencvaros', from: 2017, to: 2020},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [2017], clubId: 'slovan-bratislava'},
@@ -9441,6 +9484,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     clubs: [
       {clubId: 'monaco', from: 1996, to: 2004},
       {clubId: 'ajaccio', from: 1997, to: 1999, loan: true},
+      {clubId: 'rangers', from: 2004, to: 2007},
     ],
     honours: [
       {type: 'league-title', count: 2, years: [2000, 2005]},
@@ -9539,8 +9583,9 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'u-catolica', from: 2020, to: 2021},
     ],
     honours: [
+      {type: 'league-title', count: 3, years: [2011, 2020, 2021]},
+      {type: 'league-title', count: 1, clubId: 'u-catolica'},
       {type: 'copa-america', count: 1, years: [2016]},
-      {type: 'league-title', count: 4, years: [2011, 2019, 2020, 2021]},
     ],
     tags: ['deep-cut'],
   },
@@ -9561,7 +9606,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'plymouth', from: 2025, to: 2025, loan: true},
     ],
     honours: [
-      {type: 'league-title', count: 1, years: [2022]},
+      {type: 'league-title', count: 1, clubId: 'trabzonspor'},
     ],
     tags: ['deep-cut'],
   },
@@ -9625,8 +9670,8 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'sheffield-wednesday', from: 2016, to: 2019},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2009]},
       {type: 'league-title', count: 1, years: [2011]},
+      {type: 'domestic-cup', count: 1, years: [2009], clubId: 'genk'},
     ],
     tags: ['deep-cut'],
   },
@@ -9726,9 +9771,10 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'minnesota-united', from: 2023, to: 2024},
     ],
     honours: [
-      {type: 'domestic-cup', count: 2, years: [2011, 2025]},
-      {type: 'domestic-cup', count: 1, years: [2018], clubId: 'brondby'},
       {type: 'league-title', count: 3, years: [2010, 2011, 2014]},
+      {type: 'domestic-cup', count: 1, years: [2025]},
+      {type: 'domestic-cup', count: 1, years: [2018], clubId: 'brondby'},
+      {type: 'domestic-cup', count: 1, years: [2011], clubId: 'schalke'},
     ],
     tags: ['deep-cut'],
   },
@@ -9763,6 +9809,7 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
     clubs: [
       {clubId: 'torino', from: 1967, to: 1982},
       {clubId: 'udinese', from: 1982, to: 1983},
+      {clubId: 'fiorentina', from: 1983, to: 1985},
     ],
     honours: [
       {type: 'domestic-cup', count: 1, years: [1971], clubId: 'torino'},
@@ -9785,9 +9832,10 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'guadalajara', from: 2025, to: 2026},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2014]},
-      {type: 'domestic-cup', count: 1, years: [2017], clubId: 'guadalajara'},
       {type: 'league-title', count: 3, years: [2011, 2016, 2017]},
+      {type: 'league-title', count: 1, years: [2017], clubId: 'olympiacos'},
+      {type: 'domestic-cup', count: 1, years: [2017], clubId: 'guadalajara'},
+      {type: 'domestic-cup', count: 1, years: [2014], clubId: 'tigres'},
     ],
     tags: ['deep-cut'],
   },
@@ -9887,9 +9935,9 @@ export const DEEP_CUTS_P: readonly Footballer[] = [
       {clubId: 'roma', from: 1947, to: 1949},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [1939]},
-      {type: 'domestic-cup', count: 1, years: [1941], clubId: 'venezia'},
       {type: 'league-title', count: 1, years: [1938]},
+      {type: 'domestic-cup', count: 1, years: [1939], clubId: 'inter'},
+      {type: 'domestic-cup', count: 1, years: [1941], clubId: 'venezia'},
     ],
     tags: ['deep-cut'],
   },

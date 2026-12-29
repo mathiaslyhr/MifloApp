@@ -127,6 +127,7 @@ export const DEEP_CUTS_X: readonly Footballer[] = [
     clubs: [
       {clubId: 'lyon', from: 1977, to: 1981},
       {clubId: 'lens', from: 1981, to: 1986},
+      {clubId: 'psg', from: 1986, to: 1989},
       {clubId: 'montpellier', from: 1989, to: 1991},
       {clubId: 'marseille', from: 1991, to: 1992},
     ],

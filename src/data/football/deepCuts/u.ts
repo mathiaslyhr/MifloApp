@@ -118,6 +118,7 @@ export const DEEP_CUTS_U: readonly Footballer[] = [
     born: '1990-02-03',
     shirtNumbers: [20],
     clubs: [
+      {clubId: 'cercle-brugge', from: 2012, to: 2014},
       {clubId: 'boavista', from: 2014, to: 2017},
     ],
     honours: [],
@@ -185,7 +186,7 @@ export const DEEP_CUTS_U: readonly Footballer[] = [
       {clubId: 'lens', from: 2025},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2026]},
+      {type: 'domestic-cup', count: 1, years: [2026], clubId: 'lens'},
     ],
     tags: ['deep-cut'],
   },
@@ -554,10 +555,10 @@ export const DEEP_CUTS_U: readonly Footballer[] = [
       {clubId: 'ob', from: 2026},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2018]},
-      {type: 'domestic-cup', count: 1, years: [2011], clubId: 'aalesund'},
-      {type: 'domestic-cup', count: 1, years: [2022], clubId: 'sivasspor'},
       {type: 'league-title', count: 1, years: [2019]},
+      {type: 'domestic-cup', count: 1, years: [2011], clubId: 'aalesund'},
+      {type: 'domestic-cup', count: 1, years: [2018], clubId: 'djurgarden'},
+      {type: 'domestic-cup', count: 1, years: [2022], clubId: 'sivasspor'},
     ],
     tags: ['deep-cut'],
   },
@@ -573,8 +574,8 @@ export const DEEP_CUTS_U: readonly Footballer[] = [
       {clubId: 'persepolis', from: 2014, to: 2016},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2005]},
       {type: 'league-title', count: 1, years: [2005]},
+      {type: 'domestic-cup', count: 1, years: [2005], clubId: 'la-galaxy'},
     ],
     tags: ['deep-cut'],
   },
@@ -649,8 +650,8 @@ export const DEEP_CUTS_U: readonly Footballer[] = [
       {clubId: 'djurgarden', from: 2016},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2018]},
       {type: 'league-title', count: 1, years: [2019]},
+      {type: 'domestic-cup', count: 1, years: [2018], clubId: 'djurgarden'},
     ],
     tags: ['deep-cut'],
   },
@@ -667,7 +668,7 @@ export const DEEP_CUTS_U: readonly Footballer[] = [
       {clubId: 'sirius', from: 2026},
     ],
     honours: [
-      {type: 'league-title', count: 1, years: [2026]},
+      {type: 'league-title', count: 1, clubId: 'sirius'},
     ],
     tags: ['deep-cut'],
   },
@@ -871,7 +872,6 @@ export const DEEP_CUTS_U: readonly Footballer[] = [
     clubs: [
       {clubId: 'brentford', from: 2024, to: 2024, loan: true},
       {clubId: 'antwerp', from: 2025},
-      {clubId: 'antwerp', from: 2025},
     ],
     honours: [],
     tags: ['deep-cut'],
@@ -892,8 +892,8 @@ export const DEEP_CUTS_U: readonly Footballer[] = [
       {clubId: 'aik', from: 2025, to: 2025},
     ],
     honours: [
-      {type: 'domestic-cup', count: 1, years: [2021]},
       {type: 'league-title', count: 1, years: [2019]},
+      {type: 'domestic-cup', count: 1, years: [2021], clubId: 'genk'},
     ],
     tags: ['deep-cut'],
   },
@@ -932,6 +932,7 @@ export const DEEP_CUTS_U: readonly Footballer[] = [
     ],
     honours: [
       {type: 'league-title', count: 3, years: [2010, 2016, 2019]},
+      {type: 'league-title', count: 1, years: [2010], clubId: 'penarol'},
     ],
     tags: ['deep-cut'],
   },
