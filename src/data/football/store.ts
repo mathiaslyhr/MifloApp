@@ -65,7 +65,10 @@ export type ContentPack = {
 function replaceArray<T>(target: readonly T[], next: readonly T[]): void {
   const arr = target as T[];
   arr.length = 0;
-  arr.push(...next);
+  // A loop, not push(...next): spreading 14k players passes 14k arguments.
+  for (const item of next) {
+    arr.push(item);
+  }
 }
 
 /** The bundled data as shipped in this binary, captured before any hydrate.

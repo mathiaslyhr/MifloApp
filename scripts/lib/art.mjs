@@ -3,9 +3,10 @@
 // write the bundled require-maps) AND by publish-football-dataset (which uploads
 // not-yet-bundled art to Supabase for over-the-air delivery). Pulls `sharp` +
 // `fetch`, so — unlike ./art-sources.js — it is NOT importable from jest.
+import {readFileSync} from 'node:fs';
 import sharp from 'sharp';
 import art from './art-sources.js';
-const {COUNTRY_ISO, CLUB_SLUG, slugify} = art;
+const {COUNTRY_ISO, CLUB_SLUG, STAGED_LOGOS, slugify} = art;
 
 export const FLAG_WIDTH = 120; // ~3x of the ~22–40pt flag chip; height follows aspect.
 export const LOGO_SIZE = 96; // ~3x of the ~28–32pt crest chip; crest fits inside, square.
@@ -59,4 +60,14 @@ export async function rasterizeLogo(slug) {
     })
     .png({compressionLevel: 9})
     .toBuffer();
+}
+
+/**
+ * A club's crest PNG: the staged file for clubs footylogos lacks (see
+ * STAGED_LOGOS), else the fetched + rasterized footylogos crest.
+ */
+export async function clubLogo(club) {
+  return STAGED_LOGOS.includes(club.id)
+    ? readFileSync(new URL(`../staging/logos/${club.id}.png`, import.meta.url))
+    : rasterizeLogo(logoSlug(club));
 }

@@ -16,6 +16,7 @@ on:
       - 'src/core/i18n/en.json'
       - 'src/core/i18n/da.json'
       - 'scripts/staging/portraits.json'
+      - 'scripts/staging/logos/**'
       - 'scripts/lib/art-sources.js'
   workflow_dispatch:
 

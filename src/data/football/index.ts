@@ -28,6 +28,8 @@ export type {
 } from './famousLineups';
 export {
   all,
+  featured,
+  isFeatured,
   getById,
   getManagerById,
   leaguesOf,

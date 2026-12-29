@@ -5,7 +5,7 @@
  * PRNG -> index into the fairness-filtered pool. All pure, so the same day
  * always yields the same secret and the tests can assert stability.
  */
-import {FOOTBALLERS, getById, leaguesOf, shuffle, type Footballer, type Rng} from '../../data/football';
+import {FOOTBALLERS, getById, isFeatured, leaguesOf, shuffle, type Footballer, type Rng} from '../../data/football';
 import {famePrior} from '../cult-hero/famePrior';
 import {DAILY_SECRETS} from './schedule.generated';
 
@@ -95,11 +95,16 @@ export function seededRng(seed: number): Rng {
  *     Premier League / La Liga / … player, honours or not);
  *   - otherwise (rest of the world) → only if `famePrior >= SCOUT_FAME_FLOOR`.
  *
+ * `deep-cut` players (squad depth) are never answers, whatever their league.
+ *
  * Everyone stays guessable — only the *answer* is gated. Pure and
  * deterministic (dataset order preserved).
  */
 export function dailyPool(pool: readonly Footballer[] = FOOTBALLERS): Footballer[] {
   return pool.filter(f => {
+    if (!isFeatured(f)) {
+      return false;
+    }
     const tags = f.tags ?? [];
     const last = f.clubs[f.clubs.length - 1];
     const active = tags.includes('current-stars') || last?.to === undefined;

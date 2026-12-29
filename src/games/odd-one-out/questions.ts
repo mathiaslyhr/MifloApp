@@ -10,8 +10,7 @@
  * deterministic, mirroring src/games/quiz/questions.ts.
  */
 import {
-  all,
-  find,
+  featured,
   getClub,
   matches,
   sample,
@@ -57,7 +56,7 @@ function frequentValues<T>(
   min = 3,
 ): T[] {
   const counts = new Map<T, number>();
-  for (const f of all()) {
+  for (const f of featured()) {
     for (const v of new Set(valuesOf(f))) {
       counts.set(v, (counts.get(v) ?? 0) + 1);
     }
@@ -110,8 +109,10 @@ function buildOne(
   rng: Rng,
   used: Set<string>,
 ): OddRound | null {
-  const matching = find([spec.criterion]).filter(f => !used.has(f.id));
-  const outliers = all().filter(
+  const matching = featured().filter(
+    f => !used.has(f.id) && matches(f, spec.criterion),
+  );
+  const outliers = featured().filter(
     f => !used.has(f.id) && !matches(f, spec.criterion),
   );
   if (matching.length < 3 || outliers.length < 1) {

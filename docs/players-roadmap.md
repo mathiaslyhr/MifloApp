@@ -21,7 +21,8 @@ grids now solve at ≥2-per-cell with zero fallbacks.)
      `COUNTRY_ISO` in `scripts/build-flag-assets.mjs` **and** a 3-letter code to
      `NATION_SHORT` in `grid.ts`. New `league` strings go in the `KNOWN_LEAGUES`
      allowlist in `__tests__/integrity.test.ts`.
-2. **Author players** → append entries to the **end** of `footballers.ts`
+2. **Author players** → append entries to the **end** of `moreFootballers.ts`
+   (or `deepCuts/<letter>.ts` with the `deep-cut` tag for squad players)
    (order doesn't matter; the sorter fixes it). Follow the existing shape: id is
    `"Surname, First"` or a mononym; accurate `clubId`s, `nationality`,
    `positions`; key `honours` (mandatory `years` for `ballon-dor`); `tags` =

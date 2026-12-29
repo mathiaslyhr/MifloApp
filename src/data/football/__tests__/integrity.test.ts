@@ -13,22 +13,26 @@ import {CLUBS, getClub} from '../clubs';
 import {MANAGERS} from '../managers';
 import {all, byCategory} from '../repository';
 import type {Rng} from '../repository';
+import type {Footballer} from '../types';
 import {FLAG_IMAGES} from '../../../games/hattrick/assets/flags.generated';
 import {LOGO_IMAGES} from '../../../games/hattrick/assets/logos.generated';
 // Art-source maps drive the OTA path: a country/club not bundled in THIS binary
 // can still ship its flag/crest over the air, but only if publish can FETCH it —
 // i.e. it has a flagcdn ISO / footylogos slug entry. See scripts/lib/art.mjs.
-import {COUNTRY_ISO, CLUB_SLUG} from '../../../../scripts/lib/art-sources';
+import {COUNTRY_ISO, CLUB_SLUG, STAGED_LOGOS} from '../../../../scripts/lib/art-sources';
 
 /** Every dataset country must have a flag either bundled here or fetchable OTA. */
 const hasFlagSource = (country: string): boolean =>
   FLAG_IMAGES[country] !== undefined || COUNTRY_ISO[country] !== undefined;
 
 /** Every club must have a crest either bundled here or (for OTA) an explicit
- * footylogos slug — the slugify() fallback is unverifiable without a network
- * fetch, so a not-yet-bundled club needs a real CLUB_SLUG entry. */
+ * footylogos slug or a staged PNG (publish fails if the file is missing). The
+ * slugify() fallback is unverifiable without a network fetch, so it does not
+ * count: a not-yet-bundled club needs a real entry. */
 const hasCrestSource = (clubId: string): boolean =>
-  LOGO_IMAGES[clubId] !== undefined || CLUB_SLUG[clubId] !== undefined;
+  LOGO_IMAGES[clubId] !== undefined ||
+  CLUB_SLUG[clubId] !== undefined ||
+  STAGED_LOGOS.includes(clubId);
 
 /** Leagues the data is allowed to use — a typo like "seria-a" must fail here. */
 const KNOWN_LEAGUES = new Set([
@@ -42,6 +46,10 @@ const KNOWN_LEAGUES = new Set([
   'ecuadorian-serie-a', 'russian-league', 'chinese-super-league', 'uae-pro-league', 'chilean-primera',
   'serbian-superliga', 'spanish-segunda', 'colombian-liga', 'cypriot-league',
   'polish-ekstraklasa', 'j1-league', 'serie-b', 'czech-liga', 'ligue-2',
+  '2-bundesliga', 'a-league', 'allsvenskan', 'botola',
+  'bulgarian-league', 'eliteserien', 'k-league', 'league-one',
+  'paraguayan-primera', 'persian-gulf-league', 'romanian-liga', 'slovak-league',
+  'slovenian-league', 'tunisian-ligue', 'uruguayan-primera',
 ]);
 
 /** Deterministic RNG (mulberry32) so freshness/sampling is reproducible. */
@@ -98,13 +106,16 @@ describe('referential integrity', () => {
     expect(dupes).toEqual([]);
   });
 
-  it('no player is a name-subset of a compatriot', () => {
+  it('no player is a name-subset of a compatriot with the same career', () => {
     // 'Anguissa, Frank' vs 'Zambo Anguissa, Frank' slipped past the
     // equal-tokens check above because one spelling carries an extra word.
     // When every token of one player's name appears in a same-nationality
-    // player's name, that is almost certainly one person added twice. Before
-    // adding a player, search footballers.ts for the surname — if a similar
-    // entry exists, extend it instead of adding a new one.
+    // player's name, that may be one person added twice. With 14,000 players
+    // plenty of real people share a name ('Danilo', 'Álvaro González'), so the
+    // name alone no longer proves it: the pair must also share a birth date, or
+    // be born within a year of each other and overlap at a club. Before adding
+    // a player, search footballers.ts for the surname — if a similar entry
+    // exists, extend it instead of adding a new one.
     const tokens = (name: string) =>
       new Set(
         name
@@ -113,33 +124,62 @@ describe('referential integrity', () => {
           .toLowerCase()
           .replace(/[^a-z0-9 ]/g, ' ')
           .split(/\s+/)
-          .filter(Boolean),
+          .filter(t => t && !/^\d+$/.test(t)),
       );
     // Verified distinct people who genuinely share a name. Only add a pair
     // here after confirming different birth dates and careers.
-    const distinctNamesakes = new Set([
-      // 1993 Euro-winning midfielder vs the 2000-born Porto right-back.
-      "'João Mário' and 'Lopes, João Mário'",
+    const distinctNamesakes = new Set<string>([
+      // Diego Ribas (playmaker) vs the goalkeeper: together at Atlético + Flamengo.
+      "'Diego' and 'Alves, Diego'",
+      // Two midfield/forward internationals, team-mates at Ulsan and Jeonbuk.
+      "'Lee, Ho' and 'Lee, Keun-ho'",
+      // Born 1992 and 1993, different careers, both at the Gothenburg clubs.
+      "'Ohlsson, Sebastian' and 'Ohlsson, Sebastian (1993)'",
+      "'Ohlsson, Sebastian (1993)' and 'Ohlsson, Sebastian'",
+      // Rodrigo Taddei vs Rodrigo (born October 1980), both ex-Palmeiras.
+      "'Rodrigo (1980)' and 'Taddei, Rodrigo'",
     ]);
     const players = all().map(f => ({f, t: tokens(f.name)}));
-    const dupes: string[] = [];
-    for (let i = 0; i < players.length; i++) {
-      for (let j = i + 1; j < players.length; j++) {
-        const a = players[i];
-        const b = players[j];
-        if (distinctNamesakes.has(`'${a.f.id}' and '${b.f.id}'`)) {
+    // Only players sharing a token can be subsets — index by token, not n².
+    const byToken = new Map<string, typeof players>();
+    for (const p of players) {
+      for (const t of p.t) {
+        byToken.set(t, [...(byToken.get(t) ?? []), p]);
+      }
+    }
+    const sameClubSameTime = (a: Footballer, b: Footballer) =>
+      a.clubs.some(x =>
+        b.clubs.some(
+          y =>
+            x.clubId === y.clubId &&
+            (x.from ?? 0) <= (y.to ?? 9999) &&
+            (y.from ?? 0) <= (x.to ?? 9999),
+        ),
+      );
+    const dupes = new Set<string>();
+    for (const a of players) {
+      const rarest = [...a.t]
+        .map(t => byToken.get(t)!)
+        .sort((x, y) => x.length - y.length)[0];
+      for (const b of rarest ?? []) {
+        if (a === b || ![...a.t].every(t => b.t.has(t))) {
           continue;
         }
         if (!a.f.nationality.some(n => b.f.nationality.includes(n))) {
           continue;
         }
-        const [small, big] = a.t.size <= b.t.size ? [a.t, b.t] : [b.t, a.t];
-        if (small.size >= 2 && [...small].every(t => big.has(t))) {
-          dupes.push(`'${a.f.id}' and '${b.f.id}'`);
+        const years = Math.abs(
+          Number(a.f.born.slice(0, 4)) - Number(b.f.born.slice(0, 4)),
+        );
+        const samePerson =
+          a.f.born === b.f.born || (years <= 1 && sameClubSameTime(a.f, b.f));
+        const pair = `'${a.f.id}' and '${b.f.id}'`;
+        if (samePerson && !distinctNamesakes.has(pair)) {
+          dupes.add(pair);
         }
       }
     }
-    expect(dupes).toEqual([]);
+    expect([...dupes]).toEqual([]);
   });
 
   it('every referenced clubId exists in CLUBS', () => {

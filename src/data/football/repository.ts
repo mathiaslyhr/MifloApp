@@ -127,6 +127,27 @@ export function all(): readonly Footballer[] {
   return FOOTBALLERS;
 }
 
+/** Tag on squad-depth players: valid answers, never question subjects. */
+const DEEP_CUT_TAG = 'deep-cut';
+
+/** Is this player known well enough to build a question or a daily around? */
+export function isFeatured(footballer: Footballer): boolean {
+  return !(footballer.tags ?? []).includes(DEEP_CUT_TAG);
+}
+
+const featuredPool = derivedFromData((): readonly Footballer[] =>
+  FOOTBALLERS.filter(isFeatured),
+);
+
+/**
+ * Everyone a game may put in FRONT of the player (quiz subjects, Offside
+ * cards, daily secrets). Search and answer-checking use `all()` instead, so
+ * the thousands of deep cuts stay guessable without ever being the question.
+ */
+export function featured(): readonly Footballer[] {
+  return featuredPool();
+}
+
 const byId = derivedFromData(
   (): ReadonlyMap<string, Footballer> => new Map(FOOTBALLERS.map(f => [f.id, f])),
 );

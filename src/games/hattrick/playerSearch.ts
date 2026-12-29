@@ -14,6 +14,7 @@ export type SearchableFootballer = {
   name: string;
   fullName?: string;
   nicknames?: readonly string[];
+  tags?: readonly string[];
 };
 
 /** Strip accents and lowercase, so "João"/"Müller" match plain ASCII input.
@@ -90,8 +91,9 @@ export function scoreFootballer(f: SearchableFootballer, q: string): number {
 }
 
 /**
- * Ranked, deduped search over `pool`, excluding `usedIds`. Ties broken
- * alphabetically by display name. Returns at most `limit` entries.
+ * Ranked, deduped search over `pool`, excluding `usedIds`. Ties go to
+ * known players over deep cuts (typing "silva" must not bury Bernardo under a
+ * dozen reserves), then alphabetically by display name. Returns at most `limit` entries.
  */
 export function searchPlayers<T extends SearchableFootballer>(
   pool: readonly T[],
@@ -114,6 +116,12 @@ export function searchPlayers<T extends SearchableFootballer>(
       scored.push({f, score});
     }
   }
-  scored.sort((a, b) => b.score - a.score || a.f.name.localeCompare(b.f.name));
+  const deep = (f: T) => ((f.tags ?? []).includes('deep-cut') ? 1 : 0);
+  scored.sort(
+    (a, b) =>
+      b.score - a.score ||
+      deep(a.f) - deep(b.f) ||
+      a.f.name.localeCompare(b.f.name),
+  );
   return scored.slice(0, limit).map(s => s.f);
 }

@@ -14,9 +14,11 @@
  * is injectable so tests are deterministic.
  */
 import {
-  all,
+  featured,
+  isFeatured,
   byCategory,
   CLUBS,
+  derivedFromData,
   getClub,
   HONOUR_COUNT_LABELS,
   HONOUR_LABELS,
@@ -59,18 +61,37 @@ function makeOptions(
   return {options, correctIndex: options.indexOf(correct)};
 }
 
+/** Random tries at finding wrong answers before scanning every player. */
+const MAX_DISTRACTOR_TRIES = 60;
+
 /**
  * Names of other footballers to use as wrong answers. `alsoTrue` flags players
  * who would ALSO be a correct answer — they're excluded so there's exactly one.
+ *
+ * Draws three at random rather than filtering everyone: this runs for every
+ * (footballer × template) pair, so a full scan here is quadratic in players.
  */
 function otherPlayerNames(
   correct: Footballer,
   alsoTrue: (f: Footballer) => boolean,
+  rng: Rng,
 ): string[] {
-  return all()
-    .filter(p => p.id !== correct.id && !alsoTrue(p))
-    .map(p => p.name);
+  const pool = featured();
+  const fits = (p: Footballer) => p.id !== correct.id && !alsoTrue(p);
+  const names = new Set<string>();
+  for (let i = 0; i < MAX_DISTRACTOR_TRIES && names.size < 3; i++) {
+    const p = pickRandom(pool, rng);
+    if (p && fits(p)) {
+      names.add(p.name);
+    }
+  }
+  return names.size === 3 ? [...names] : pool.filter(fits).map(p => p.name);
 }
+
+/** Every shirt number worn by a featured player. */
+const wornNumbers = derivedFromData((): readonly number[] => [
+  ...new Set(featured().flatMap(p => p.shirtNumbers ?? [])),
+]);
 
 type Template = (f: Footballer, rng: Rng) => Question | null;
 
@@ -100,6 +121,7 @@ const reversePlayedFor: Template = (f, rng) => {
   const distractors = otherPlayerNames(
     f,
     p => matches(p, {kind: 'club', clubId}),
+    rng,
   );
   const built = makeOptions(f.name, distractors, rng);
   return built && {topic: 'Career', prompt: `Which of these players played for ${club.name}?`, ...built};
@@ -122,6 +144,7 @@ const bothClubs: Template = (f, rng) => {
     p =>
       matches(p, {kind: 'club', clubId: aId}) &&
       matches(p, {kind: 'club', clubId: bId}),
+    rng,
   );
   const built = makeOptions(f.name, distractors, rng);
   return built && {topic: 'Career', prompt: `Which player played for both ${a.name} and ${b.name}?`, ...built};
@@ -137,6 +160,7 @@ const wonTrophy: Template = (f, rng) => {
   const distractors = otherPlayerNames(
     f,
     p => matches(p, {kind: 'honour', honour: honour.type}),
+    rng,
   );
   const built = makeOptions(f.name, distractors, rng);
   return built && {topic: 'Honours', prompt: `Which of these players has won the ${HONOUR_LABELS[honour.type]}?`, ...built};
@@ -156,6 +180,7 @@ const mostTitles: Template = (f, rng) => {
   const distractors = otherPlayerNames(
     f,
     p => honourCountOf(p, honour.type) >= count,
+    rng,
   );
   const built = makeOptions(f.name, distractors, rng);
   return built && {topic: 'Honours', prompt: `Which of these players has won the most ${HONOUR_COUNT_LABELS[honour.type]}?`, ...built};
@@ -171,6 +196,7 @@ const ballonDorYear: Template = (f, rng) => {
   const distractors = otherPlayerNames(
     f,
     p => !p.honours.some(h => h.type === 'ballon-dor'),
+    rng,
   );
   const built = makeOptions(f.name, distractors, rng);
   return built && {topic: 'Honours', prompt: `Who won the Ballon d'Or in ${year}?`, ...built};
@@ -204,9 +230,7 @@ const shirtNumber: Template = (f, rng) => {
   }
   const own = new Set(f.shirtNumbers);
   const correct = f.shirtNumbers[0];
-  const pool = [
-    ...new Set(all().flatMap(p => p.shirtNumbers ?? [])),
-  ].filter(n => !own.has(n));
+  const pool = wornNumbers().filter(n => !own.has(n));
   const built = makeOptions(String(correct), pool.map(String), rng);
   return built && {topic: 'Shirt', prompt: `What shirt number does ${f.name} wear?`, ...built};
 };
@@ -304,7 +328,7 @@ function poolFor(
   const pool = new Map<string, Footballer>();
   for (const id of ids) {
     for (const f of byCategory(id)) {
-      if (!exclude.has(f.id)) {
+      if (isFeatured(f) && !exclude.has(f.id)) {
         pool.set(f.id, f);
       }
     }

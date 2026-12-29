@@ -10,11 +10,10 @@
  * deterministic.
  */
 import {
-  all,
+  featured,
   clubCountriesOf,
   CONTINENTS,
   continentOf,
-  find,
   leaguesOf,
   LEAGUE_LABELS,
   MANAGERS,
@@ -97,7 +96,7 @@ function cardOf(f: Footballer): OffsideCard {
 /** Count distinct players per value of some key, then keep values with ≥`min`. */
 function frequentValues<T>(valuesOf: (f: Footballer) => T[], min = 3): T[] {
   const counts = new Map<T, number>();
-  for (const f of all()) {
+  for (const f of featured()) {
     for (const v of new Set(valuesOf(f))) {
       counts.set(v, (counts.get(v) ?? 0) + 1);
     }
@@ -108,7 +107,7 @@ function frequentValues<T>(valuesOf: (f: Footballer) => T[], min = 3): T[] {
 /** (honour, year) pairs at least three players share — for trophy-by-year. */
 function frequentHonourYears(): Array<{honour: HonourType; year: number}> {
   const counts = new Map<string, number>();
-  for (const f of all()) {
+  for (const f of featured()) {
     const seen = new Set<string>();
     for (const h of f.honours) {
       if (!YEAR_TOURNAMENTS.includes(h.type)) {
@@ -212,8 +211,10 @@ function buildOne(
   rng: Rng,
   used: Set<string>,
 ): OffsideRound | null {
-  const matching = find([criterion]).filter(f => !used.has(f.id));
-  const outliers = all().filter(
+  const matching = featured().filter(
+    f => !used.has(f.id) && matches(f, criterion),
+  );
+  const outliers = featured().filter(
     f =>
       !used.has(f.id) &&
       !matches(f, criterion) &&

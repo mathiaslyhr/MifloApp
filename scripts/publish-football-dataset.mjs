@@ -26,10 +26,10 @@ import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
 import {root} from './_load-football.mjs';
 import {
+  clubLogo,
   flagIso,
   logoSlug,
   rasterizeFlag,
-  rasterizeLogo,
   rasterizePortrait,
 } from './lib/art.mjs';
 
@@ -243,24 +243,31 @@ for (const country of [...referencedCountries].sort()) {
   remoteArt.flags[country] = isoPath.get(iso);
 }
 
-// validateContentPack requires a crest for EVERY club in the pack.
-for (const club of [...football.CLUBS].sort((a, b) => a.id.localeCompare(b.id))) {
-  if (bundledClubIds.has(club.id)) {
-    continue;
-  }
-  const slug = logoSlug(club);
-  try {
-    const png = await rasterizeLogo(slug);
+// validateContentPack requires a crest for EVERY club in the pack. Fetched a
+// few at a time: hundreds of clubs one by one would take minutes.
+const otaClubs = [...football.CLUBS]
+  .sort((a, b) => a.id.localeCompare(b.id))
+  .filter(club => !bundledClubIds.has(club.id));
+const CREST_BATCH = 12;
+for (let i = 0; i < otaClubs.length; i += CREST_BATCH) {
+  const batch = otaClubs.slice(i, i + CREST_BATCH);
+  const pngs = await Promise.all(
+    batch.map(club =>
+      clubLogo(club).catch(e =>
+        fail(
+          `could not fetch OTA crest for '${club.id}' (tried "${logoSlug(club)}"): ${e.message}` +
+            ' — add a slug to scripts/lib/art-sources.js.',
+        ),
+      ),
+    ),
+  );
+  batch.forEach((club, k) => {
+    const png = pngs[k];
     const p = `art/logos/${club.id}-${hash8(png)}.png`;
     remoteArt.logos[club.id] = p;
     artUploads.push({path: p, buffer: png});
-    console.log(`  + OTA crest ${club.id} (${slug}) ${png.length}b`);
-  } catch (e) {
-    fail(
-      `could not fetch OTA crest for '${club.id}' (tried "${slug}"): ${e.message}` +
-        ' — add a slug to scripts/lib/art-sources.js.',
-    );
-  }
+    console.log(`  + OTA crest ${club.id} ${png.length}b`);
+  });
 }
 
 // Portraits never gate a pack: only what an explicit staging manifest lists

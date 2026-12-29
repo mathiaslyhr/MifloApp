@@ -145,7 +145,11 @@ export type Footballer = {
   honours: Honour[];
   /** Standout single-season stat lines; drives "Stats" quiz questions. */
   seasonStats?: SeasonStat[];
-  /** Facts that can't be derived, e.g. 'legends', 'current-stars'. */
+  /**
+   * Facts that can't be derived, e.g. 'legends', 'current-stars'. 'deep-cut'
+   * marks a squad-depth player: always a valid guess/answer, never the subject
+   * of a question or a daily secret (see `featured()` in repository.ts).
+   */
   tags?: string[];
 };
 

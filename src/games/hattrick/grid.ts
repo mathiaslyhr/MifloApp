@@ -107,13 +107,28 @@ const NATION_SHORT: Record<string, string> = {
   Iran: 'IRN', Iraq: 'IRQ', Ireland: 'IRL', Israel: 'ISR', Italy: 'ITA', Jamaica: 'JAM',
   Japan: 'JPN', Jordan: 'JOR', Kosovo: 'KOS', Liberia: 'LBR', Mali: 'MLI', Mexico: 'MEX', Montenegro: 'MNE',
   Morocco: 'MAR', Netherlands: 'NED', 'New Zealand': 'NZL', Nigeria: 'NGA',
-  'North Macedonia': 'MKD', 'Northern Ireland': 'NIR', Norway: 'NOR', Panama: 'PAN',
+  'North Macedonia': 'MKD', Gambia: 'GAM', Mozambique: 'MOZ', 'Sierra Leone': 'SLE', Uganda: 'UGA', 'Northern Ireland': 'NIR', Norway: 'NOR', Panama: 'PAN',
   Paraguay: 'PAR', Peru: 'PER', Poland: 'POL', Portugal: 'POR', Qatar: 'QAT', Romania: 'ROU',
   Russia: 'RUS', 'Saudi Arabia': 'KSA', Scotland: 'SCO', Senegal: 'SEN', Serbia: 'SRB',
   Slovakia: 'SVK', Slovenia: 'SVN', 'South Africa': 'RSA', 'South Korea': 'KOR', Spain: 'ESP',
   Sweden: 'SWE', Switzerland: 'SUI', Togo: 'TOG', 'Trinidad and Tobago': 'TRI', Tunisia: 'TUN',
   Turkey: 'TUR', Ukraine: 'UKR', 'United Arab Emirates': 'UAE', Uruguay: 'URU', USA: 'USA',
   Uzbekistan: 'UZB', Venezuela: 'VEN', Wales: 'WAL', Zambia: 'ZAM', Zimbabwe: 'ZIM',
+  Albania: 'ALB', Andorra: 'AND', Azerbaijan: 'AZE', Barbados: 'BRB',
+  Benin: 'BEN', Burundi: 'BDI', 'Central African Republic': 'CTA', Comoros: 'COM',
+  Congo: 'CGO', Cyprus: 'CYP', 'Dominican Republic': 'DOM', 'El Salvador': 'SLV',
+  Eritrea: 'ERI', Estonia: 'EST', 'Faroe Islands': 'FRO', Fiji: 'FIJ',
+  Gibraltar: 'GIB', Grenada: 'GRN', Guatemala: 'GUA', 'Guinea-Bissau': 'GNB',
+  Guyana: 'GUY', Haiti: 'HAI', India: 'IND', Indonesia: 'IDN',
+  Kazakhstan: 'KAZ', Kenya: 'KEN', Kuwait: 'KUW', Latvia: 'LVA',
+  Lebanon: 'LBN', Libya: 'LBY', Lithuania: 'LTU', Luxembourg: 'LUX',
+  Madagascar: 'MAD', Malaysia: 'MAS', Malta: 'MLT', Mauritania: 'MTN',
+  Moldova: 'MDA', Namibia: 'NAM', 'New Caledonia': 'NCL', Niger: 'NIG',
+  'North Korea': 'PRK', Oman: 'OMA', Pakistan: 'PAK', Palestine: 'PLE',
+  Philippines: 'PHI', 'Puerto Rico': 'PUR', Rwanda: 'RWA', 'Saint Lucia': 'LCA',
+  'San Marino': 'SMR', Somalia: 'SOM', 'South Sudan': 'SSD', Suriname: 'SUR',
+  Syria: 'SYR', Tajikistan: 'TJK', Tanzania: 'TAN', Thailand: 'THA',
+  Vietnam: 'VIE', Yemen: 'YEM',
 };
 
 const HONOUR_SHORT: Record<string, string> = {
@@ -349,11 +364,38 @@ function buildCandidates(): Candidate[] {
   // too hard. Re-add `criteria.push({kind: 'topLeagues', count: 3})` if a
   // gentler variant (count: 2?) ever earns its place.
 
+  // Clubs, nations and shirt numbers are ~95% of the criteria. Bucketing them
+  // in one pass over the players keeps this linear: testing every criterion
+  // against every player is seconds of work on a phone at 10,000+ players.
+  const buckets = new Map<string, Set<string>>();
+  const put = (key: string, id: string) => {
+    const bucket = buckets.get(key);
+    if (bucket) {
+      bucket.add(id);
+    } else {
+      buckets.set(key, new Set([id]));
+    }
+  };
+  for (const f of FOOTBALLERS) {
+    f.clubs.forEach(s => put(`club:${s.clubId}`, f.id));
+    f.nationality.forEach(n => put(`nat:${n}`, f.id));
+    f.shirtNumbers?.forEach(n => put(`no:${n}`, f.id));
+  }
+  const idsFor = (c: Criterion): Set<string> => {
+    switch (c.kind) {
+      case 'club':
+        return buckets.get(`club:${c.clubId}`) ?? new Set();
+      case 'nationality':
+        return buckets.get(`nat:${c.country}`) ?? new Set();
+      case 'shirtNumber':
+        return buckets.get(`no:${c.number}`) ?? new Set();
+      default:
+        return new Set(FOOTBALLERS.filter(f => matches(f, c)).map(f => f.id));
+    }
+  };
+
   return criteria
-    .map(c => ({
-      c,
-      ids: new Set(FOOTBALLERS.filter(f => matches(f, c)).map(f => f.id)),
-    }))
+    .map(c => ({c, ids: idsFor(c)}))
     .filter(
       cand =>
         cand.ids.size >=

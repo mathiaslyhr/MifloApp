@@ -17,7 +17,7 @@
 import {mkdirSync, writeFileSync, rmSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {CLUBS, root} from './_load-football.mjs';
-import {logoSlug, rasterizeLogo} from './lib/art.mjs';
+import {clubLogo, logoSlug} from './lib/art.mjs';
 
 // The clubId → footylogos slug map + slugify() now live in ./lib/art-sources.js
 // (shared with the integrity gate + publish). `logoSlug(club)` applies it,
@@ -40,7 +40,7 @@ async function main() {
   for (const club of clubs) {
     const slug = logoSlug(club);
     try {
-      const png = await rasterizeLogo(slug);
+      const png = await clubLogo(club);
       writeFileSync(resolve(imgDir, `${club.id}.png`), png);
       entries.push(club.id);
       console.log(`  ✓ ${club.id} (${slug}) ${png.length}b`);

@@ -17,7 +17,7 @@ import type {TFunction} from 'i18next';
 import {
   CLUBS,
   all,
-  find,
+  leaguesOf,
   getClub,
   shuffle,
   type Criterion,
@@ -53,37 +53,48 @@ const PROMPT_HONOURS: HonourType[] = [
   'golden-boot',
 ];
 
-function passesGate(criterion: Criterion): boolean {
-  return find([criterion]).length >= MIN_ELIGIBLE;
+/**
+ * How many players each prompt key matches, counted in ONE pass: testing every
+ * club and nation against every player separately is seconds of work on a phone
+ * once the dataset holds 10,000+ players.
+ */
+function eligibleCounts(): ReadonlyMap<string, number> {
+  const counts = new Map<string, number>();
+  for (const f of all()) {
+    const keys = new Set<string>([
+      ...f.clubs.map(s => `club:${s.clubId}`),
+      ...f.nationality.map(n => `nat:${n}`),
+      ...leaguesOf(f).map(l => `league:${l}`),
+      ...f.honours.map(h => `honour:${h.type}`),
+    ]);
+    for (const key of keys) {
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  return counts;
 }
 
 /** Every prompt the dataset currently supports, gate applied. */
 export function promptCandidates(): PromptCandidate[] {
+  const counts = eligibleCounts();
   const candidates: PromptCandidate[] = [];
-  for (const club of CLUBS) {
-    const criterion: Criterion = {kind: 'club', clubId: club.id};
-    if (passesGate(criterion)) {
-      candidates.push({key: `club:${club.id}`, criterion});
+  const add = (key: string, criterion: Criterion) => {
+    if ((counts.get(key) ?? 0) >= MIN_ELIGIBLE) {
+      candidates.push({key, criterion});
     }
+  };
+  for (const club of CLUBS) {
+    add(`club:${club.id}`, {kind: 'club', clubId: club.id});
   }
   const countries = new Set(all().flatMap(f => f.nationality));
   for (const country of [...countries].sort()) {
-    const criterion: Criterion = {kind: 'nationality', country};
-    if (passesGate(criterion)) {
-      candidates.push({key: `nat:${country}`, criterion});
-    }
+    add(`nat:${country}`, {kind: 'nationality', country});
   }
   for (const league of Object.keys(LEAGUE_LABELS)) {
-    const criterion: Criterion = {kind: 'league', league};
-    if (passesGate(criterion)) {
-      candidates.push({key: `league:${league}`, criterion});
-    }
+    add(`league:${league}`, {kind: 'league', league});
   }
   for (const honour of PROMPT_HONOURS) {
-    const criterion: Criterion = {kind: 'honour', honour};
-    if (passesGate(criterion)) {
-      candidates.push({key: `honour:${honour}`, criterion});
-    }
+    add(`honour:${honour}`, {kind: 'honour', honour});
   }
   return candidates;
 }
