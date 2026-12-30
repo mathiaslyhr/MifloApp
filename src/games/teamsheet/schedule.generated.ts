@@ -375,4 +375,5 @@ export const TEAMSHEET_SCHEDULE: Record<string, string> = {
   '2027-06-25': 'real-madrid-2018-ucl-final',
   '2027-06-26': 'bayern-munich-2012-ucl-final',
   '2027-06-27': 'greece-2004-euro-final',
+  '2027-06-28': 'marseille-2018-europa-final',
 };

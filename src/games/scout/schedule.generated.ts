@@ -1106,4 +1106,5 @@ export const DAILY_SECRETS: Record<string, string> = {
   '2028-12-26': 'Ugarte, Manuel',
   '2028-12-27': 'Mendy, Nobel',
   '2028-12-28': 'Al-Bulaihi, Ali',
+  '2028-12-29': 'Kehrer, Thilo',
 };
