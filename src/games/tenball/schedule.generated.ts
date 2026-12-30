@@ -375,4 +375,5 @@ export const TENBALL_SCHEDULE: Record<string, string> = {
   '2027-06-25': 'last-10-wc-golden-ball',
   '2027-06-26': 'wc-goals-tournament',
   '2027-06-27': 'euro-titles-nations',
+  '2027-06-28': 'last-10-europa-winners',
 };

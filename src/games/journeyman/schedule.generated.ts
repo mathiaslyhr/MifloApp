@@ -926,4 +926,5 @@ export const JOURNEYMAN_SCHEDULE: Record<string, string> = {
   '2028-12-26': 'Lino, Samuel',
   '2028-12-27': 'Bellingham, Jude',
   '2028-12-28': 'Führich, Chris',
+  '2028-12-29': 'Winks, Harry',
 };
