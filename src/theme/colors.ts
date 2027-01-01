@@ -1,134 +1,117 @@
 /**
- * Color tokens — Skin 1, the dark elevation-by-brightness system.
- * Spec: `docs/design.md`.
+ * Colour roles, dark and light. Copied role by role from mathiaslyhr.dk, where
+ * the only difference is the brand ramp: orange there, purple here.
  *
- * Three rules govern every value here:
- *   1. Elevation is brightness, not shadow (closer to the user = lighter).
- *   2. Borders are always lighter than their surface, never darker.
- *   3. Never skip a step on the elevation ladder (background → surface →
- *      surface2 → divider).
+ * Dark: the closer a surface is, the lighter it gets.
+ * Light: grey page, near-white tiles and white things lifted by a soft shadow.
  *
- * Screens read the palette through `useColors()` / `useThemedStyles()`, never
- * by hardcoding hex. `colors` re-exports it for the few static call sites left.
+ * The rule that matters most: purple means "press me", "on or working" or
+ * "data". Everything else is grey. Pictures and crests keep their own colours.
  */
 
-/** The token shape the palette implements. */
+/** The brand ramp, from deep to pale. */
+export const tones = {
+  t0: '#3A1FB0',
+  t1: '#5A35E8',
+  t2: '#6844EE',
+  t3: '#7A58F4',
+  t4: '#8B6DF8',
+  t5: '#9C82FB',
+  t6: '#AD97FD',
+  t7: '#BFADFF',
+  t8: '#CFC2FF',
+  t9: '#DFD6FF',
+  t10: '#F0EBFF',
+  /** Text and icons on top of the ramp. */
+  ink: '#140A33',
+} as const;
+
+/** Gradient stops as [offset, colour]. */
+export type GradientStops = readonly (readonly [number, string])[];
+
+export const gradients = {
+  /** Primary buttons and progress, left to right. */
+  button: [[0, tones.t3], [0.48, tones.t5], [1, tones.t7]],
+  /** The logo and other round marks, from bottom left to top right. */
+  mark: [[0, tones.t1], [0.34, tones.t3], [0.58, tones.t5], [0.84, tones.t7], [1, tones.t9]],
+} as const satisfies Record<string, GradientStops>;
+
 export type Palette = {
-  /** The screen itself. The zero point everything else is measured from. */
-  background: string;
-  /** Surface-1: answer options, leaderboard/question cards, input fields. */
-  surface: string;
-  /** Surface-2: bottom sheets, dropdowns, tooltips, timer pill, lifted cards. */
-  surface2: string;
-  /** Inset fills. Skin 1 has no darker-than-surface wells: inputs ARE surface-1. */
-  surfaceSunken: string;
-
-  /** The strongest neutral — headlines, icons, stat values (near-white on
-   * dark). NOT the brand: solid brand fills read `primary`. */
-  ink: string;
-  /** Text/icon on top of a solid brand (`primary`) fill. */
-  onInk: string;
-
-  /** The three text levels. */
-  textPrimary: string;
-  textSecondary: string;
-  textTertiary: string;
-  /** Low-emphasis meta / captions (same level as textTertiary). */
-  muted: string;
-
-  /** The standard hairline: card edges AND dividers inside cards (never darker
-   * than the card's own edge). */
-  divider: string;
-
-  /** Brand: primary button, progress fill, selected answer, active tab, and
-   * the border on anything active/selected + secondary buttons. */
-  primary: string;
-  /** One step lighter, for small accent text that must read on dark. */
-  primaryInk: string;
-
-  /** Hairline rim on the solid (primary) button. */
-  solidRim: string;
-
-  /** Shadow — floating chrome ONLY; cards and buttons never carry shadow. */
-  shadow: string;
-  /** The shadow ink behind every lift — pair with a per-recipe `shadowOpacity`. */
-  shadowInk: string;
-
-  /** Modal scrims — dark dim for reveal overlays, lighter dim for picker sheets. */
+  page: string;
+  tile: string;
+  /** Cards, buttons and fields. */
+  up: string;
+  upPress: string;
+  /** Things that float: toasts, sheets, the nav bar. */
+  float: string;
+  /** Inset fills, such as the grey icon disc. */
+  well: string;
+  /** Segmented control: the track and the thumb on it. */
+  track: string;
+  thumb: string;
+  /** The unfilled part of a bar. */
+  off: string;
+  /** Hairline inside a card. */
+  line: string;
+  /** Hairline around a card. */
+  frame: string;
+  /** Hairline around anything you can press or type in. */
+  edge: string;
+  text: string;
+  text2: string;
+  soft: string;
+  faint: string;
+  plus: string;
+  minus: string;
   scrim: string;
-  scrimLight: string;
-
-  /** Scout guess-tile fills (DRAFT — see design.md, awaiting device sign-off). */
-  guessHit: string;
-  guessNear: string;
-  guessMiss: string;
-
-  /** Functional status (gameplay). DRAFT like the guess tiles. */
-  success: string;
-  error: string;
-  /** Informational accent (neutral toasts). */
-  info: string;
-
-  /** Toast icon-chip fills. */
-  toastTintNeutral: string;
-  toastTintSuccess: string;
-  toastTintError: string;
-
-  /** 5-stop countdown ring: green → light green → yellow → orange → red. */
-  timer: readonly [string, string, string, string, string];
-
-  transparent: string;
+  shadow: string;
 };
 
-/** Skin 1. The values mirror docs/design.md §2 exactly. */
-export const skin1: Palette = {
-  background: '#121212',
-  surface: '#1A1A1A',
-  surface2: '#222222',
-  surfaceSunken: '#1A1A1A',
-
-  ink: '#F5F5F5',
-  onInk: '#F5F5F5',
-
-  textPrimary: '#F5F5F5',
-  textSecondary: '#A3A3A3',
-  textTertiary: '#6E6E6E',
-  muted: '#6E6E6E',
-
-  divider: '#262626',
-
-  primary: '#6260FF',
-  primaryInk: '#8583FF',
-
-  solidRim: 'rgba(255,255,255,0.18)',
-
-  shadow: 'rgba(0,0,0,0.45)',
-  shadowInk: '#000000',
-
-  scrim: 'rgba(0,0,0,0.60)',
-  scrimLight: 'rgba(0,0,0,0.35)',
-
-  guessHit: '#4FB477',
-  guessNear: '#E0A94A',
-  guessMiss: '#3A3A3A',
-
-  success: '#3FD07C',
-  error: '#FF6A61',
-  info: '#5B9CFF',
-
-  toastTintNeutral: '#16233B',
-  toastTintSuccess: '#173325',
-  toastTintError: '#3A1F1E',
-
-  timer: ['#3FD07C', '#7ED99A', '#F5C451', '#F2913D', '#FF6A61'],
-
-  transparent: 'transparent',
+export const dark: Palette = {
+  page: '#0B0B0C',
+  tile: '#161617',
+  up: '#1F1F21',
+  upPress: '#19191B',
+  float: '#262628',
+  well: '#2A2A2D',
+  track: '#1F1F21',
+  thumb: '#3A3A3D',
+  off: '#3A3A3D',
+  line: '#FFFFFF14',
+  frame: '#2A2A2D',
+  edge: '#FFFFFF1A',
+  text: '#F2F2F3',
+  text2: '#CDCDCD',
+  soft: '#A0A0A5',
+  faint: '#8F8F94',
+  plus: '#4ADE80',
+  minus: '#F87171',
+  scrim: '#00000099',
+  shadow: '#000000',
 };
 
-/**
- * The palette under the legacy name. New code should prefer `useColors()` so it
- * reacts to skin changes; this alias keeps the few static call sites compiling.
- */
-export const colors = skin1;
+export const light: Palette = {
+  page: '#F0F0F2',
+  tile: '#F9F9FA',
+  up: '#FFFFFF',
+  upPress: '#EBEBEE',
+  float: '#FFFFFF',
+  well: '#ECECEF',
+  track: '#EBEBEE',
+  thumb: '#FFFFFF',
+  off: '#D3D3D8',
+  line: '#0000000F',
+  frame: '#E4E4E8',
+  edge: '#00000017',
+  text: '#18181A',
+  text2: '#3E3E43',
+  soft: '#62626A',
+  faint: '#6E6E76',
+  plus: '#15803D',
+  minus: '#C8241F',
+  scrim: '#00000059',
+  shadow: '#000000',
+};
 
-export type ColorToken = keyof Palette;
+export const palettes = {dark, light} as const;
+export type Scheme = keyof typeof palettes;

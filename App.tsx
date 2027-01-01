@@ -2,8 +2,8 @@
  * Miflo — social party games for friends in the same room.
  *
  * The app shell: a native-stack root (see `src/core/navigation`) whose home
- * route is the Home/Games/Menu tab shell. The game engine, football data and
- * Supabase backend live under `src/` and are wired into screens as they're built.
+ * route is the front page. The game engine, football data and Supabase backend
+ * live under `src/` and are wired into screens as they're built.
  *
  * @format
  */
@@ -20,23 +20,13 @@ import {
   initFootballDataSync,
   maybeApplyPending,
 } from './src/data/football/remote/datasetSync';
-import {
-  BootSplash,
-  ErrorBoundary,
-  ToastHost,
-  TourOverlay,
-  initReduceMotion,
-  startTour,
-} from './src/core/ui';
-import {SearchProvider} from './src/games/shared/SearchScreen';
-import {WelcomeScreen} from './src/screens/onboarding/WelcomeScreen';
-import {SkinProvider, useSkin} from './src/theme';
+import {ErrorBoundary, ToastHost, initReduceMotion} from './src/core/ui';
+import {loadAppearance, useScheme} from './src/theme';
 import {UpdateGate} from './src/core/version';
 import {ensureSession} from './src/core/supabase/client';
-import {getCachedProfile} from './src/core/social/socialService';
 // Side-effect: initialize i18next (device language) before any screen renders.
 import {loadStoredLanguage} from './src/core/i18n';
-import {getTourSeen, loadHapticsPreference} from './src/core/settings/preferences';
+import {loadHapticsPreference} from './src/core/settings/preferences';
 import {syncNudges} from './src/core/notifications/scoutReminder';
 import {startHabitTracking} from './src/core/notifications/habit';
 import {
@@ -51,7 +41,7 @@ import {startPresenceHeartbeat} from './src/core/social/presence';
 import {startNotificationsRefresh} from './src/core/notifications/notificationsStore';
 import {startRequestsRefresh} from './src/core/social/requestsStore';
 import {startTransferWatch} from './src/core/transfer/transferStore';
-import {TransferApprovalModal} from './src/screens/transfer/TransferApprovalModal';
+import {TransferApprovalModal} from './src/core/transfer/TransferApprovalModal';
 import {Sentry, isSentryEnabled} from './src/core/observability/sentry';
 
 /**
@@ -77,8 +67,7 @@ function App(): React.JSX.Element {
     loadHapticsPreference().catch(() => {});
     // Cache the OS Reduce Motion flag once, up front, so components can read it
     // synchronously on their first frame instead of animating and then finding
-    // out. Resolves long before the boot splash finishes. Also keeps us to one
-    // native query for the whole app.
+    // out. Also keeps us to one native query for the whole app.
     initReduceMotion();
     // Learn when this user is actually free (recorded now and on every
     // foreground), then re-anchor the daily nudges to it. The callback is what
@@ -144,78 +133,33 @@ function App(): React.JSX.Element {
 
   return (
     <ErrorBoundary>
-      {/* Root for react-native-gesture-handler (the swipeable game tiles). */}
+      {/* Root for react-native-gesture-handler. */}
       <GestureHandlerRootView style={styles.root}>
-        <SkinProvider>
-          <SafeAreaProvider>
-            <ThemedStatusBar />
-            <AppBody />
-          </SafeAreaProvider>
-        </SkinProvider>
+        <SafeAreaProvider>
+          <AppBody />
+        </SafeAreaProvider>
       </GestureHandlerRootView>
     </ErrorBoundary>
   );
 }
 
 /**
- * The app body: the boot splash (the ball draws the m), then a profile gate.
- * No profile on this device → the self-contained onboarding overlay
- * (WelcomeScreen); profile → the full navigator app, landing on Home.
+ * Waits for the saved dark or light choice, so the app never flashes the wrong
+ * one, then shows the navigator with what floats on top of it.
  */
-function AppBody(): React.JSX.Element {
-  const [gate, setGate] = useState<'loading' | 'welcome' | 'app'>('loading');
-  // The splash always plays through once; the profile read resolves behind it.
-  const [splashDone, setSplashDone] = useState(false);
+function AppBody(): React.JSX.Element | null {
+  const scheme = useScheme();
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    let alive = true;
-    // The tour flag rides the same gate read: a profiled device that has never
-    // seen the guided tour (an install that predates it) gets it once on this
-    // launch, exactly like a fresh setup does via onProfileReady below.
-    Promise.all([getCachedProfile(), getTourSeen()])
-      .then(([profile, tourSeen]) => {
-        if (!alive) {
-          return;
-        }
-        setGate(profile ? 'app' : 'welcome');
-        if (profile && !tourSeen) {
-          startTour();
-        }
-      })
-      .catch(() => alive && setGate('welcome'));
-    return () => {
-      alive = false;
-    };
+    loadAppearance().finally(() => setReady(true));
   }, []);
 
-  if (gate === 'loading' || !splashDone) {
-    return <BootSplash onDone={() => setSplashDone(true)} />;
+  if (!ready) {
+    return null;
   }
-  if (gate === 'app') {
-    return <NavigatorApp />;
-  }
-  // SearchProvider so the quick-setup favorites step can open the shared FotMob
-  // search; ToastHost so the welcome/setup flows can surface errors;
-  // TransferApprovalModal for the old-phone side of a move. onProfileReady flips
-  // the gate the moment setup finishes or a moved profile lands.
   return (
-    <SearchProvider>
-      <WelcomeScreen
-        onProfileReady={() => {
-          setGate('app');
-          // Fresh setup done → walk the new user through the app's map once.
-          startTour();
-        }}
-      />
-      <ToastHost />
-      <TransferApprovalModal />
-    </SearchProvider>
-  );
-}
-
-/** The full navigator app, rendered once there's a profile. */
-function NavigatorApp(): React.JSX.Element {
-  return (
-    <SearchProvider>
+    <>
+      <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
       <UpdateGate>
         {/* navigationRef + onStateChange let the OTA content sync apply a
             downloaded pack the moment the user leaves a game screen. */}
@@ -227,27 +171,11 @@ function NavigatorApp(): React.JSX.Element {
           <RootNavigator />
         </NavigationContainer>
       </UpdateGate>
-      {/* Above the navigator AND the nav island; under toasts on purpose. */}
-      <TourOverlay />
       <ToastHost />
-      {/* Old-phone approval prompt for a profile move — global so it pops
+      {/* Old-phone approval prompt for a profile move: global, so it pops
           wherever the owner is when their new phone asks. */}
       <TransferApprovalModal />
-    </SearchProvider>
-  );
-}
-
-/**
- * Status-bar glyphs track the active skin's appearance: dark glyphs on a light
- * skin, light glyphs on a dark one. Lives under `SkinProvider` so it re-renders
- * when the skin changes.
- */
-function ThemedStatusBar(): React.JSX.Element {
-  const {skin} = useSkin();
-  return (
-    <StatusBar
-      barStyle={skin.appearance === 'dark' ? 'light-content' : 'dark-content'}
-    />
+    </>
   );
 }
 

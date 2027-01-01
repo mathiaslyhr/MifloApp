@@ -15,12 +15,13 @@
 		7617F1022CA45674006654EE /* PushTokenModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7617F1002CA45674006654EE /* PushTokenModule.swift */; };
 		7617F1032CA45674006654EE /* PushTokenModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 7617F1012CA45674006654EE /* PushTokenModule.m */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		9D208949CE454AF097E45622 /* Satoshi-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 0BEB1E227309487AB45C7B04 /* Satoshi-Regular.otf */; };
-		F76848A3BBE844D8A6E3E109 /* Satoshi-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = 792BF3FD15BC4E7F908C05A8 /* Satoshi-Medium.otf */; };
+		9D208949CE454AF097E45622 /* FunnelSans-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0BEB1E227309487AB45C7B04 /* FunnelSans-Regular.ttf */; };
+		F76848A3BBE844D8A6E3E109 /* FunnelSans-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 792BF3FD15BC4E7F908C05A8 /* FunnelSans-Medium.ttf */; };
+		F76848A3BBE844D8A6E3E110 /* FunnelSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 792BF3FD15BC4E7F908C05A9 /* FunnelSans-SemiBold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0BEB1E227309487AB45C7B04 /* Satoshi-Regular.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Satoshi-Regular.otf"; path = "../assets/fonts/Satoshi-Regular.otf"; sourceTree = "<group>"; };
+		0BEB1E227309487AB45C7B04 /* FunnelSans-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FunnelSans-Regular.ttf"; path = "../assets/fonts/FunnelSans-Regular.ttf"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* Miflo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Miflo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Miflo/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Miflo/Info.plist; sourceTree = "<group>"; };
@@ -31,7 +32,8 @@
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = Miflo/AppDelegate.swift; sourceTree = "<group>"; };
 		7617F1002CA45674006654EE /* PushTokenModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PushTokenModule.swift; path = Miflo/PushTokenModule.swift; sourceTree = "<group>"; };
 		7617F1012CA45674006654EE /* PushTokenModule.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = PushTokenModule.m; path = Miflo/PushTokenModule.m; sourceTree = "<group>"; };
-		792BF3FD15BC4E7F908C05A8 /* Satoshi-Medium.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Satoshi-Medium.otf"; path = "../assets/fonts/Satoshi-Medium.otf"; sourceTree = "<group>"; };
+		792BF3FD15BC4E7F908C05A8 /* FunnelSans-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FunnelSans-Medium.ttf"; path = "../assets/fonts/FunnelSans-Medium.ttf"; sourceTree = "<group>"; };
+		792BF3FD15BC4E7F908C05A9 /* FunnelSans-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FunnelSans-SemiBold.ttf"; path = "../assets/fonts/FunnelSans-SemiBold.ttf"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Miflo/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		869A07BAA2D84499BD3A0C34 /* README.md */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = README.md; path = ../assets/fonts/README.md; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
@@ -75,8 +77,9 @@
 		43DDBA6E1C5F46DD95AE4DB2 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				0BEB1E227309487AB45C7B04 /* Satoshi-Regular.otf */,
-				792BF3FD15BC4E7F908C05A8 /* Satoshi-Medium.otf */,
+				0BEB1E227309487AB45C7B04 /* FunnelSans-Regular.ttf */,
+				792BF3FD15BC4E7F908C05A8 /* FunnelSans-Medium.ttf */,
+				792BF3FD15BC4E7F908C05A9 /* FunnelSans-SemiBold.ttf */,
 				869A07BAA2D84499BD3A0C34 /* README.md */,
 			);
 			name = Resources;
@@ -184,8 +187,9 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
-				9D208949CE454AF097E45622 /* Satoshi-Regular.otf in Resources */,
-				F76848A3BBE844D8A6E3E109 /* Satoshi-Medium.otf in Resources */,
+				9D208949CE454AF097E45622 /* FunnelSans-Regular.ttf in Resources */,
+				F76848A3BBE844D8A6E3E109 /* FunnelSans-Medium.ttf in Resources */,
+				F76848A3BBE844D8A6E3E110 /* FunnelSans-SemiBold.ttf in Resources */,
 				55030255F46145A2AC2DBEB1 /* README.md in Resources */,
 				5645A763B422B250BF7BC474 /* PrivacyInfo.xcprivacy in Resources */,
 			);

@@ -1,0 +1,75 @@
+# The reskin
+
+Everything visual was taken out of the app on this branch. The players, the
+data, the game engines, the rooms, the friends and the notifications are
+untouched. The new look is built on top, one page at a time.
+
+## The look
+
+Copied from mathiaslyhr.dk. Only the brand colour differs: purple, not orange.
+
+- **Colour** (`src/theme/colors.ts`): purple means "press me", "on or working"
+  or "data". Everything else is grey. One purple button per screen.
+- **Dark and light**: dark is the default. Settings has Dark, Light and System.
+- **Type** (`src/theme/typography.ts`): Funnel Sans, three weights. Use
+  `<Text variant>`, never a raw size or hex. Numbers are always tabular.
+- **Shape**: anything you can press is fully round. Cards use a superellipse
+  (`curve`) and a one pixel line around them.
+- **Motion** (`src/theme/motion.ts`): RN's `Animated` on the native driver, no
+  animation library. Everything respects Reduce Motion.
+- **Words**: English, in `src/core/i18n/en.json` with its twin in `da.json`.
+- **Size**: made for a 393 pt wide iPhone with a Dynamic Island. `Screen` keeps
+  content clear of the island and the home bar.
+
+## The parts so far
+
+`src/core/ui`: `Screen`, `Header` (the arrow back, on every page that is not a
+tab), `Text`, `Button`, `Segments`, `Gradient`, `PressableScale`, toasts.
+
+`src/core/navigation/RootNavigator.tsx` lists the pages that are still blank.
+Take a route off that list when its screen is built.
+
+## Where the old screens' logic went
+
+Moved out of the old screens, ready to use:
+
+| What | Where |
+| --- | --- |
+| List of games, player counts | `src/games/catalog.ts` |
+| Invite a friend to a party | `src/core/social/inviteToParty.ts` |
+| Send a friend request | `src/core/social/useSendFriendRequest.ts` |
+| Save a favourite club or nation | `src/core/social/saveFavorite.ts` |
+| A friend's day, streak, last active | `src/core/social/friendDay.ts` |
+| Leaderboard summary, fan group art | `src/core/social/leaderboardSummary.ts`, `bkDisplay.ts` |
+| "5m ago" on an invite | `src/core/notifications/relativeTime.ts` |
+| Day names in the history | `src/core/daily/dayLabel.ts` |
+| Ranked: who won and why | `src/games/ranked-hattrick/result.ts` |
+| Name lists, chess clock | `src/games/shared/format.ts` |
+| Scout cells, Teamsheet tokens, portraits | `src/games/scout/cells.ts`, `src/games/teamsheet/tokenName.ts`, `src/games/hattrick/playerImage.ts` |
+
+Some wiring cannot be lifted out of a screen: effects, subscriptions, what
+happens when someone leaves. Read it in the old version when you build the new
+page. Commit `71bbf50` is the last one with the old screens, for example:
+
+```bash
+git show 71bbf50:src/screens/LobbyScreen.tsx
+```
+
+| New page | Read |
+| --- | --- |
+| Front page | `src/screens/tabs/HomeTab.tsx`, `PlayTab.tsx` |
+| First launch, making a profile | `src/screens/onboarding/` |
+| Join with a code | `src/screens/JoinScreen.tsx` |
+| Lobby, invite sheet | `src/screens/LobbyScreen.tsx`, `src/screens/lobby/` |
+| Hattrick online, one phone, computer | `src/screens/HattrickScreen.tsx`, `HattrickLocalScreen.tsx`, `HattrickBotScreen.tsx` |
+| Ranked | `src/screens/RankedSearchScreen.tsx`, `RankedHattrickScreen.tsx` |
+| Search for a player | `src/games/shared/SearchScreen.tsx` |
+| Friends, profile | `src/screens/profile/`, `src/screens/social/` |
+| Language, haptics, reminder | `src/screens/menu/SettingsScreen.tsx` |
+
+## Before this can replace the live app
+
+- There is no way to make a profile yet, so a new install cannot play online.
+- Lobby and online matches must turn off the swipe back when they are built.
+- Settings is missing language, haptics, the daily reminder and delete profile.
+- The app icon and launch screen are still the old ones.

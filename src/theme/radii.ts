@@ -1,10 +1,7 @@
 /**
- * Corner radii. Cards 16, pills fully round (buttons are pills).
+ * Corner radii. Pair them with `borderCurve: 'continuous'` (see `curve`), which
+ * is iOS's own superellipse. Anything you can press is fully round.
  */
-export const radii = {
-  card: 16,
-  /** Fully round — pills, avatars, buttons, the nav island. */
-  pill: 999,
-} as const;
+export const radii = {card: 20, tile: 28, pill: 999} as const;
 
-export type RadiusToken = keyof typeof radii;
+export const curve = {borderCurve: 'continuous'} as const;

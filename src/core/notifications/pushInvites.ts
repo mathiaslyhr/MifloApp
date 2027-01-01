@@ -24,7 +24,7 @@ import {navigationRef} from '../navigation/navigationRef';
 import {refreshInvites} from './notificationsStore';
 import {refreshFriendRequests} from '../social/requestsStore';
 import {getCachedProfile, uploadPushToken} from '../social/socialService';
-import type {TabId} from '../ui';
+import type {TabId} from '../navigation/types';
 
 const LAST_UPLOADED_KEY = 'push.lastUploadedToken';
 

@@ -14,7 +14,7 @@ iOS only for now (iPhone, design width 393pt). Bare React Native + TypeScript
 - Supabase (Postgres + Realtime) — wired in M2/M3
 - Zustand for light state, AsyncStorage for device id + nickname
 - `react-native-svg` for icons / the countdown ring
-- Satoshi typeface (bundled), system fallback
+- Funnel Sans typeface (bundled)
 
 ## Project structure
 
@@ -67,7 +67,7 @@ On first launch you may need to trust the developer profile on the phone under
 
 ## Fonts
 
-Satoshi (Regular + Medium) is bundled in `assets/fonts` and linked into the iOS
+Funnel Sans (Regular, Medium, SemiBold) is bundled in `assets/fonts` and linked into the iOS
 project. See `assets/fonts/README.md` if you ever need to re-link.
 
 ## Milestones

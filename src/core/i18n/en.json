@@ -1473,6 +1473,12 @@
   },
   "settings": {
     "title": "Settings",
+    "appearance": {
+      "title": "Appearance",
+      "dark": "Dark",
+      "light": "Light",
+      "system": "System"
+    },
     "language": "Language",
     "languageSystem": "System default",
     "languageEn": "English",

@@ -12,12 +12,6 @@ import {screenPadding, useColors} from '../../theme';
 
 type Props = {
   children: React.ReactNode;
-  /** Marks a chrome screen. Was the rainbow mesh; now inert (plain background)
-   * so screens keep declaring it and the next skin can reintroduce a canvas
-   * treatment in one place. */
-  canvas?: boolean;
-  /** Solid background color when not a canvas screen (defaults to the theme `background`). */
-  background?: string;
   /** Which safe-area edges to inset (defaults to all). */
   edges?: readonly Edge[];
   /** Apply default 16pt side padding (defaults true). */
@@ -30,8 +24,8 @@ const TAP_SLOP = 8;
 const TAP_MS = 300;
 
 /**
- * Base screen wrapper: safe-area inset, solid background, default side
- * padding, and tap-anywhere keyboard dismissal.
+ * Base screen wrapper: safe-area inset (the island at the top, the home bar at
+ * the bottom), page colour, default side padding, and tap-anywhere keyboard dismissal.
  *
  * The dismissal listens to the bubbled touch events only — it never enters
  * responder negotiation (a wrapping Touchable steals the gesture and kills
@@ -40,13 +34,11 @@ const TAP_MS = 300;
  */
 export function Screen({
   children,
-  background,
   edges = ['top', 'left', 'right', 'bottom'],
   padded = true,
   style,
 }: Props) {
   const colors = useColors();
-  const bg = background ?? colors.background;
   const touchStart = useRef({x: 0, y: 0, at: 0});
   return (
     <View
@@ -81,7 +73,7 @@ export function Screen({
           }
         });
       }}>
-      <View style={[StyleSheet.absoluteFill, {backgroundColor: bg}]} />
+      <View style={[StyleSheet.absoluteFill, {backgroundColor: colors.page}]} />
       <SafeAreaView
         edges={edges}
         style={[

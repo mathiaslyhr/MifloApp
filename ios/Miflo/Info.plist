@@ -52,8 +52,9 @@
 	<true/>
 	<key>UIAppFonts</key>
 	<array>
-		<string>Satoshi-Regular.otf</string>
-		<string>Satoshi-Medium.otf</string>
+		<string>FunnelSans-Regular.ttf</string>
+		<string>FunnelSans-Medium.ttf</string>
+		<string>FunnelSans-SemiBold.ttf</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>

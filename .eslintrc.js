@@ -30,7 +30,7 @@ module.exports = {
     },
     {
       /**
-       * Design-system guards (docs/design.md). Everything outside `src/theme`
+       * Design-system guards (docs/reskin.md). Everything outside `src/theme`
        * should reach for a token rather than a literal — colours via
        * `useColors()`/`useThemedStyles()`, type via `<Text variant>`.
        *
@@ -61,7 +61,7 @@ module.exports = {
             selector:
               "Property[key.name='fontWeight']",
             message:
-              'The type scale carries weight (Satoshi Regular/Medium only, never bold). Pick a variant instead of fontWeight.',
+              'The type scale carries weight (Funnel Sans Regular, Medium and SemiBold). Pick a variant instead of fontWeight.',
           },
           {
             selector:

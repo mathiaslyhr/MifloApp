@@ -3,7 +3,7 @@
  *
  * reanimated is deliberately not a dependency. RN's `Animated` with
  * `useNativeDriver: true` already runs transform and opacity on the UI thread,
- * so there is no frame-rate argument for adding it. See docs/design.md §4.
+ * so there is no frame-rate argument for adding it. See docs/reskin.md.
  *
  * The easings are shared module-level instances on purpose. `Easing.bezier`
  * precomputes its sample table at construction and the returned function is

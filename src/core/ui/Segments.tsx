@@ -1,0 +1,77 @@
+import React, {useEffect, useRef, useState} from 'react';
+import {Animated, Pressable, StyleSheet, View} from 'react-native';
+import {curve, motion, radii, useColors} from '../../theme';
+import {haptics} from '../haptics';
+import {getReduceMotion} from './reduceMotion';
+import {Text} from './Text';
+
+type Props<T extends string> = {
+  label: string;
+  options: readonly {value: T; label: string}[];
+  value: T;
+  onChange: (value: T) => void;
+};
+
+const PAD = 4;
+
+/** The one switch in the app: pick one of a few. The thumb slides to the choice. */
+export function Segments<T extends string>({label, options, value, onChange}: Props<T>) {
+  const colors = useColors();
+  const [width, setWidth] = useState(0);
+  const at = Math.max(0, options.findIndex(o => o.value === value));
+  const slot = (width - PAD * 2) / options.length;
+  const x = useRef(new Animated.Value(at)).current;
+
+  useEffect(() => {
+    Animated.timing(x, {
+      toValue: at,
+      duration: getReduceMotion() ? 0 : motion.duration.base,
+      easing: motion.easing.out,
+      useNativeDriver: true,
+    }).start();
+  }, [at, x]);
+
+  return (
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={label}
+      onLayout={e => setWidth(e.nativeEvent.layout.width)}
+      style={[styles.track, {backgroundColor: colors.track}]}>
+      {width > 0 ? (
+        <Animated.View
+          style={[
+            styles.thumb,
+            {
+              width: slot,
+              backgroundColor: colors.thumb,
+              transform: [{translateX: Animated.multiply(x, slot)}],
+            },
+          ]}
+        />
+      ) : null}
+      {options.map(o => (
+        <Pressable
+          key={o.value}
+          accessibilityRole="radio"
+          accessibilityState={{checked: o.value === value}}
+          onPress={() => {
+            if (o.value !== value) {
+              haptics.tap();
+              onChange(o.value);
+            }
+          }}
+          style={styles.option}>
+          <Text variant="label" color={o.value === value ? 'text' : 'soft'} numberOfLines={1}>
+            {o.label}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  track: {flexDirection: 'row', height: 48, padding: PAD, borderRadius: radii.pill, ...curve},
+  thumb: {position: 'absolute', left: PAD, top: PAD, bottom: PAD, borderRadius: radii.pill, ...curve},
+  option: {flex: 1, alignItems: 'center', justifyContent: 'center'},
+});

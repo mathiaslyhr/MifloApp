@@ -6,8 +6,10 @@
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import type {SocialProfile} from '../social/types';
-import type {GameType} from '../../screens/gamesCatalog';
-import type {TabId} from '../ui';
+import type {GameType} from '../../games/catalog';
+
+/** The pages of the shell. The new navbar decides the final set. */
+export type TabId = 'home' | 'daily' | 'play' | 'profile';
 
 export type RootStackParamList = {
   /** `tab` jumps the shell to that page; `at` makes repeat jumps distinct

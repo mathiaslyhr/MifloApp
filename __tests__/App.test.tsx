@@ -2,41 +2,57 @@
  * @format
  */
 import React from 'react';
-import ReactTestRenderer from 'react-test-renderer';
+import ReactTestRenderer, {act} from 'react-test-renderer';
 import {NavigationContainer} from '@react-navigation/native';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import {SearchProvider} from '../src/games/shared/SearchScreen';
-import {HomeTab} from '../src/screens/tabs/HomeTab';
+import {RootNavigator} from '../src/core/navigation';
+import {navigationRef} from '../src/core/navigation/navigationRef';
+import {useAppearanceStore} from '../src/theme';
+// Side-effect: initialize i18next, as App.tsx does.
+import '../src/core/i18n';
 
-// Keep the smoke test hermetic: the Home tab's focus effect loads the daily
-// log (AsyncStorage, fine in tests) and the friends feed (network) — stub the
-// feed so nothing leaves the process.
-jest.mock('../src/core/social/socialService', () => ({
-  fetchFriendsFeed: jest.fn().mockResolvedValue([]),
-  avatarUrlFor: jest.fn().mockReturnValue(null),
-  getCachedProfile: jest.fn().mockResolvedValue(null),
-}));
+type Tree = ReactTestRenderer.ReactTestRenderer;
+let tree: Tree;
 
-const Stack = createNativeStackNavigator();
-
-// Smoke test of the Home tab. Full-screen rendering is verified on device;
-// this just guards against a broken import/render. Home reads the navigator
-// via useAppNavigation and useFocusEffect, so it must mount as a real screen
-// inside a navigator — and inside a SearchProvider, which App.tsx wraps the
-// whole tree in (the Ball Knowledge card's favorite picker reads it).
-test('renders the Home tab without crashing', async () => {
-  await ReactTestRenderer.act(async () => {
-    ReactTestRenderer.create(
-      <SearchProvider>
-        <NavigationContainer>
-          <Stack.Navigator>
-            <Stack.Screen name="Tabs" component={HomeTab} />
-          </Stack.Navigator>
-        </NavigationContainer>
-      </SearchProvider>,
+beforeEach(async () => {
+  await act(async () => {
+    tree = ReactTestRenderer.create(
+      <NavigationContainer ref={navigationRef}>
+        <RootNavigator />
+      </NavigationContainer>,
     );
-    // Let the focus effect's daily-log + friends-feed promises settle inside
-    // act, so their setState calls don't fire after the test ends.
-    await new Promise<void>(resolve => setTimeout(() => resolve(), 0));
   });
+});
+afterEach(async () => act(async () => tree.unmount()));
+
+const pressable = (match: (props: Record<string, unknown>) => boolean) =>
+  tree.root.findAll(n => !!n.props.onPress && match(n.props));
+
+test('the front page opens', () => {
+  expect(JSON.stringify(tree.toJSON())).toContain('Miflo');
+});
+
+test('every other page has an arrow that leads back', async () => {
+  const pages = navigationRef.getRootState().routeNames.filter(n => n !== 'Tabs');
+  expect(pages.length).toBeGreaterThan(20);
+  for (const name of pages) {
+    await act(async () => navigationRef.navigate(name as never));
+    expect(navigationRef.getCurrentRoute()?.name).toBe(name);
+    const [back] = pressable(p => p.accessibilityLabel === 'Back');
+    await act(async () => (back.props.onPress as () => void)());
+    expect(navigationRef.getCurrentRoute()?.name).toBe('Tabs');
+  }
+});
+
+test('Settings switches between dark and light', async () => {
+  await act(async () => navigationRef.navigate('Settings'));
+  const pick = async (label: string) => {
+    const option = pressable(p => p.accessibilityRole === 'radio').find(n =>
+      n.findAll(c => c.props.children === label).length > 0,
+    );
+    await act(async () => option?.props.onPress());
+  };
+  await pick('Light');
+  expect(useAppearanceStore.getState().mode).toBe('light');
+  await pick('Dark');
+  expect(useAppearanceStore.getState().mode).toBe('dark');
 });

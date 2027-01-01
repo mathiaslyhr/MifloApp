@@ -41,17 +41,17 @@ export function UpdateGate({children}: Props) {
   }
 
   return (
-    <Screen canvas>
+    <Screen>
       <View style={styles.center}>
-        <Text variant="wordmark" align="center">
+        <Text variant="title" align="center">
           {t('update.title')}
         </Text>
-        <Text variant="body" color="secondary" align="center" style={styles.body}>
+        <Text variant="body" color="soft" align="center" style={styles.body}>
           {t('update.body')}
         </Text>
         <Button
           label={t('update.action')}
-          variant="primary"
+          look="main"
           onPress={() =>
             Linking.openURL(APP_STORE_URL).catch(() => {
               haptics.error();

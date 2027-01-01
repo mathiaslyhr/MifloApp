@@ -1,30 +1,13 @@
-# Fonts — Satoshi
+# Fonts: Funnel Sans
 
-Miflo's primary typeface is **Satoshi** (free from [Fontshare](https://www.fontshare.com/fonts/satoshi)).
-The app falls back to the system font automatically until these files are present,
-so nothing breaks if they're missing.
+The same typeface as mathiaslyhr.dk, in three weights: Regular (400), Medium
+(500) and SemiBold (600). They are static cuts of the full variable font from
+[Google Fonts](https://fonts.google.com/specimen/Funnel+Sans), so every letter
+in the player, club and manager names is covered. Do not swap in the website's
+own file: it is a smaller subset without letters such as ć, ş and ž.
 
-## Add the fonts
+- `fontFamily` is the PostScript name: `FunnelSans-Regular`, `-Medium`, `-SemiBold`.
+- iOS: listed in `Info.plist` (UIAppFonts) and in the Xcode project.
+- Android: the same files in `android/app/src/main/assets/fonts`.
 
-1. Download Satoshi from Fontshare and drop these two files into this folder
-   (filenames must match exactly — the PostScript name becomes the
-   `fontFamily` we reference in `src/theme/typography.ts`):
-
-   - `Satoshi-Regular.otf`  → family `Satoshi-Regular`  (weight 400)
-   - `Satoshi-Medium.otf`   → family `Satoshi-Medium`   (weight 500)
-
-2. Link them into the native iOS project:
-
-   ```sh
-   npx react-native-asset
-   ```
-
-   This copies the fonts in and adds them to `Info.plist` (`UIAppFonts`).
-
-3. Rebuild the app on device:
-
-   ```sh
-   npx react-native run-ios --device
-   ```
-
-That's it — text across the app will switch from system to Satoshi.
+Licence: SIL Open Font License 1.1, see `OFL.txt`.
