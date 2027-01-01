@@ -14,14 +14,15 @@ type Props<T extends string> = {
   inCard?: boolean;
 };
 
-const PAD = 4;
+const PAD = 3;
+const LINE = 1;
 
 /** The one switch in the app: pick one of a few. The thumb slides to the choice. */
 export function Segments<T extends string>({label, options, value, onChange, inCard}: Props<T>) {
   const colors = useColors();
   const [width, setWidth] = useState(0);
   const at = Math.max(0, options.findIndex(o => o.value === value));
-  const slot = (width - PAD * 2) / options.length;
+  const slot = (width - (PAD + LINE) * 2) / options.length;
   const x = useRef(new Animated.Value(at)).current;
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export function Segments<T extends string>({label, options, value, onChange, inC
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
       onLayout={e => setWidth(e.nativeEvent.layout.width)}
-      style={[styles.track, {backgroundColor: inCard ? colors.page : colors.track}]}>
+      style={[styles.track, {backgroundColor: inCard ? colors.page : colors.track, borderColor: inCard ? colors.off : colors.edge}]}>
       {width > 0 ? (
         <Animated.View
           style={[
@@ -73,7 +74,7 @@ export function Segments<T extends string>({label, options, value, onChange, inC
 }
 
 const styles = StyleSheet.create({
-  track: {flexDirection: 'row', height: 48, padding: PAD, borderRadius: radii.pill, ...curve},
+  track: {flexDirection: 'row', height: 48, padding: PAD, borderWidth: LINE, borderRadius: radii.pill, ...curve},
   thumb: {position: 'absolute', left: PAD, top: PAD, bottom: PAD, borderRadius: radii.pill, ...curve},
   option: {flex: 1, alignItems: 'center', justifyContent: 'center'},
 });
