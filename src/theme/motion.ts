@@ -28,7 +28,7 @@ export const motion = {
     /** Numbers that count and bars that fill. */
     count: 600,
     /** The whole loading animation. */
-    boot: 1300,
+    boot: 650,
     /** One breath of an ambient loop (the skeleton pulse). */
     pulse: 700,
   },

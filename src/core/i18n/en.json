@@ -154,7 +154,22 @@
     "addFriend": "Add friend",
     "requested": "Requested",
     "friends": "Friends",
-    "viewProfile": "View profile"
+    "viewProfile": "View profile",
+    "yours": "Your match",
+    "theirs": "{{name}}'s match",
+    "codeHint": "Match code. Tap to share",
+    "free": "Free",
+    "alone": "Send the code to whoever you want to beat.",
+    "ready": "Everyone in? You start it.",
+    "waitingFor": "{{name}} starts when everyone is in.",
+    "running": "The match is on.",
+    "invite": "Invite",
+    "start": "Start match",
+    "playerJoined": "{{name}} is in",
+    "playerLeft": "{{name}} left",
+    "endTitle": "End the match?",
+    "endBody": "Everyone goes out if you leave.",
+    "end": "End match"
   },
   "invite": {
     "title": "Invite friends",
@@ -225,7 +240,12 @@
       "onlineBody": "Invite friends with a code",
       "localTitle": "One phone",
       "localBody": "Pass this phone around, no internet needed"
-    }
+    },
+    "way": "Start or join a match",
+    "start": "Start",
+    "join": "Join",
+    "startMatch": "Start a match",
+    "codeHint": "Type the code you got. You are in right away."
   },
   "rankedHattrick": {
     "finding": "Finding a match…",
@@ -1586,5 +1606,15 @@
     "approveDoneBody": "Your profile now lives on your new phone. This phone has signed out.",
     "approveError": "Could not complete the move. Try again.",
     "menuRow": "Move to a new phone"
+  },
+  "match": {
+    "kickoff": "Kick-off",
+    "soon": "The game goes here."
+  },
+  "rival": {
+    "title": "You and {{name}}",
+    "lastFive": "Last five",
+    "empty": "Your last five",
+    "emptyBody": "They show up here when you have played a friend."
   }
 }

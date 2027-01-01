@@ -48,11 +48,19 @@ movement, without a pause, until you go through it and the page is there.
 
 **Nav bar** (`TabBar`, `src/screens/TabsScreen.tsx`): Home (a pitch: your home
 ground), Play
-(a rocket) and Profile. Home is only the logo in
-the middle, a button that leads to Play. Play is still empty. Profile holds dark and light.
+(a rocket) and Profile. Home has two cards: get into a match
+(a switch between Start and Join, where Join takes the code right there), and how it
+stands against the friend you played last. Play is still empty. Profile holds dark and light.
+
+**A match** goes the same way for everyone: Home → lobby → match. `LobbyScreen` is
+one page for the host and the guests: the code, who is in, and a free spot. It stays
+under the match and follows the room, so the host starting or ending it moves every
+phone. The fourth letter of a code joins; a link joins by itself (`JoinScreen`).
+Without a profile you first pick a name (`NameScreen`). `MatchScreen` is where the
+game itself goes; it only shows who is playing so far.
 
 `src/core/stats/rival.ts` knows how it stands against the friend you played last.
-Only games with two players count. No page uses it yet.
+Only games with two players count.
 
 `src/core/navigation/RootNavigator.tsx` lists the pages that are still blank.
 Take a route off that list when its screen is built.
@@ -85,9 +93,8 @@ git show 71bbf50:src/screens/LobbyScreen.tsx
 
 | New page | Read |
 | --- | --- |
-| First launch, making a profile | `src/screens/onboarding/` |
-| Join with a code | `src/screens/JoinScreen.tsx` |
-| Lobby, invite sheet | `src/screens/LobbyScreen.tsx`, `src/screens/lobby/` |
+| First launch | `src/screens/onboarding/` |
+| Invite friends from the lobby | `src/screens/lobby/` |
 | Hattrick online, one phone, computer | `src/screens/HattrickScreen.tsx`, `HattrickLocalScreen.tsx`, `HattrickBotScreen.tsx` |
 | Ranked | `src/screens/RankedSearchScreen.tsx`, `RankedHattrickScreen.tsx` |
 | Search for a player | `src/games/shared/SearchScreen.tsx` |
@@ -96,6 +103,5 @@ git show 71bbf50:src/screens/LobbyScreen.tsx
 
 ## Before this can replace the live app
 
-- There is no way to make a profile yet, so a new install cannot play online.
-- Lobby and online matches must turn off the swipe back when they are built.
+- The online games have no board yet, so a match stops at kick-off.
 - Settings is missing language, haptics, the daily reminder and delete profile.

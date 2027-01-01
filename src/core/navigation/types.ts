@@ -18,6 +18,8 @@ export type RootStackParamList = {
   Tabs: {tab?: TabId; at?: number; addCode?: string} | undefined;
   /** `code` arrives via the miflo.dk/join/CODE deep link → auto-join. */
   Join: {code?: string} | undefined;
+  /** First time only: pick a name, then start a match or join the one with `code`. */
+  Name: {code?: string} | undefined;
   /** `invitedFriendId` pre-marks that friend as invited in the invite sheet
    * (the Friends-tab flow sends the push before landing here). */
   Lobby: {roomId: string; invitedFriendId?: string};

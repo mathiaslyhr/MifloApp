@@ -19,8 +19,11 @@ const web = {
     // Never the real server from here.
     b.onResolve({filter: /supabase\/client$/}, a => ({path: a.path, namespace: 'offline'}));
     b.onLoad({filter: /.*/, namespace: 'offline'}, () => ({
-      contents: 'export const supabase = null; export const ensureSession = async () => null; export const clearSession = async () => {};',
+      contents: 'export const supabase = null; export const ensureSession = async () => new URLSearchParams(location.search).get("me") ?? "You"; export const clearSession = async () => {};',
     }));
+    // Matches live in the browser, so two tabs can play each other.
+    b.onResolve({filter: /\/roomService$/}, a => ({path: join(here, 'rooms.js')}));
+    b.onResolve({filter: /^real-room-service$/}, () => ({path: join(root, 'src/core/rooms/roomService.ts')}));
     // Native modules answer everything with nothing.
     b.onResolve({filter: NATIVE}, a => ({path: a.path, namespace: 'native'}));
     b.onLoad({filter: /.*/, namespace: 'native'}, () => ({

@@ -13,7 +13,7 @@ import {useTranslation} from 'react-i18next';
 import {toast} from '../ui';
 import {useAppNavigation} from '../navigation';
 import {createRoom, BackendUnavailableError} from './roomService';
-import {myPlayerName} from '../social/socialService';
+import {myPlayerName, NoProfileError} from '../social/socialService';
 
 /** A room is created game-less by default; the host picks in the lobby. */
 const NO_GAME_YET = 'unset';
@@ -44,6 +44,10 @@ export function useCreateParty() {
         navigation.navigate('Lobby', {roomId: room.id});
       }
     } catch (err) {
+      if (err instanceof NoProfileError) {
+        navigation.navigate('Name');
+        return;
+      }
       toast.error(
         err instanceof BackendUnavailableError
           ? t('home.errorUnavailable')

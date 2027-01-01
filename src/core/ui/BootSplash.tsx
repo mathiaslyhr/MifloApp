@@ -6,7 +6,7 @@ import {getReduceMotion} from './reduceMotion';
 
 /** Drawn large and shown small, so the ball stays sharp while it grows. */
 const DRAWN = 480;
-const START = 12;
+const START = 40;
 const STEPS = 24;
 
 /**

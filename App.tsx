@@ -53,7 +53,8 @@ import {Sentry, isSentryEnabled} from './src/core/observability/sentry';
  */
 const linking: LinkingOptions<RootStackParamList> = {
   prefixes: ['https://miflo.dk', 'https://www.miflo.dk', 'miflo://'],
-  config: {screens: {Join: 'join/:code', Tabs: 'add/:addCode'}},
+  // The front page lies under a link, so the arrow back leads somewhere.
+  config: {initialRouteName: 'Tabs', screens: {Join: 'join/:code', Tabs: 'add/:addCode'}},
 };
 
 function App(): React.JSX.Element {

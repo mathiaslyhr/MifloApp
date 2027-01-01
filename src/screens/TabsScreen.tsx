@@ -6,25 +6,21 @@ import {CircleUserRound, Rocket} from 'lucide-react-native';
 import type {RootStackParamList} from '../core/navigation';
 import {
   Arrive,
-  Mark,
   PitchIcon,
-  PressableScale,
   Screen,
   TabBar,
   TAB_BAR_SPACE,
   Text,
 } from '../core/ui';
-import {haptics} from '../core/haptics';
 import {spacing} from '../theme';
 import {AppearancePicker} from './AppearancePicker';
+import {HomeTab} from './HomeTab';
 
 const TABS = [
   {value: 'home', icon: PitchIcon},
   {value: 'play', icon: Rocket},
   {value: 'profile', icon: CircleUserRound},
 ] as const;
-
-const LOGO = 168;
 
 type Tab = (typeof TABS)[number]['value'];
 
@@ -45,7 +41,9 @@ export function TabsScreen() {
   return (
     <View style={styles.root}>
       <Screen style={styles.page}>
-        {tab === 'home' ? null : (
+        {tab === 'home' ? (
+          <HomeTab />
+        ) : (
           <Arrive key={tab}>
             <Text variant="title" accessibilityRole="header" style={styles.title}>
               {t(`tabs.${tab}`)}
@@ -54,20 +52,6 @@ export function TabsScreen() {
           </Arrive>
         )}
       </Screen>
-      {tab === 'home' ? (
-        // The middle of the whole screen, where the loading ball started.
-        <View style={styles.middle} pointerEvents="box-none">
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel={t('tabs.play')}
-            onPress={() => {
-              haptics.tap();
-              setTab('play');
-            }}>
-            <Mark size={LOGO} />
-          </PressableScale>
-        </View>
-      ) : null}
       <View style={styles.dock} pointerEvents="box-none">
         <TabBar
           tabs={TABS.map(x => ({...x, label: t(`tabs.${x.value}`)}))}
@@ -83,6 +67,5 @@ const styles = StyleSheet.create({
   root: {flex: 1},
   page: {paddingBottom: TAB_BAR_SPACE},
   title: {paddingTop: spacing.md},
-  middle: {...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center'},
   dock: {position: 'absolute', left: 0, right: 0, bottom: 0},
 });

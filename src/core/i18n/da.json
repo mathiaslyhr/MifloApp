@@ -154,7 +154,22 @@
     "addFriend": "Tilføj ven",
     "requested": "Anmodet",
     "friends": "Venner",
-    "viewProfile": "Se profil"
+    "viewProfile": "Se profil",
+    "yours": "Din kamp",
+    "theirs": "{{name}}s kamp",
+    "codeHint": "Kampkode. Tryk for at dele",
+    "free": "Ledig",
+    "alone": "Send koden til den, du vil slå.",
+    "ready": "Er alle med? Du starter.",
+    "waitingFor": "{{name}} starter, når alle er med.",
+    "running": "Kampen er i gang.",
+    "invite": "Inviter",
+    "start": "Start kampen",
+    "playerJoined": "{{name}} er med",
+    "playerLeft": "{{name}} gik",
+    "endTitle": "Slut kampen?",
+    "endBody": "Alle ryger ud, hvis du går.",
+    "end": "Slut kampen"
   },
   "invite": {
     "title": "Inviter venner",
@@ -225,7 +240,12 @@
       "onlineBody": "Inviter venner med en kode",
       "localTitle": "Én telefon",
       "localBody": "Send telefonen rundt, ingen internet nødvendig"
-    }
+    },
+    "way": "Start eller deltag i en kamp",
+    "start": "Start",
+    "join": "Deltag",
+    "startMatch": "Start en kamp",
+    "codeHint": "Skriv koden, du har fået. Så er du med med det samme."
   },
   "rankedHattrick": {
     "finding": "Finder en kamp…",
@@ -1586,5 +1606,15 @@
     "approveDoneBody": "Din profil bor nu på din nye telefon. Denne telefon er logget ud.",
     "approveError": "Kunne ikke fuldføre flytningen. Prøv igen.",
     "menuRow": "Skift til ny telefon"
+  },
+  "match": {
+    "kickoff": "Kickoff",
+    "soon": "Spillet kommer her."
+  },
+  "rival": {
+    "title": "Dig og {{name}}",
+    "lastFive": "Seneste fem",
+    "empty": "Dine seneste fem",
+    "emptyBody": "De dukker op her, når du har spillet mod en ven."
   }
 }

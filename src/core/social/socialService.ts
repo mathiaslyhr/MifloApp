@@ -84,6 +84,14 @@ export async function getCachedProfile(): Promise<SocialProfile | null> {
   }
 }
 
+/** Nobody has picked a name on this phone yet. */
+export class NoProfileError extends Error {
+  constructor() {
+    super('No profile to play under');
+    this.name = 'NoProfileError';
+  }
+}
+
 /**
  * The name this device plays under, in every room and every match: the
  * profile's display name, always. Never a generated one — see
@@ -104,7 +112,7 @@ export async function myPlayerName(): Promise<string> {
     // Unreachable behind the App.tsx gate: a session with no profile row. The
     // caller's existing error toast is the right answer — inventing a name here
     // is exactly the behaviour this function exists to end.
-    throw new Error('No profile to play under');
+    throw new NoProfileError();
   }
   return remote.displayName;
 }
