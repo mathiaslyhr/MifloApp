@@ -749,7 +749,20 @@
       "easyHint": "Nemt bræt, og den spiller løst",
       "mediumHint": "Sværere bræt, og den blokerer dine rækker",
       "hardHint": "Bræt i fuld styrke, og den misser sjældent"
-    }
+    },
+    "pick": "Svar på",
+    "wrongYou": "Forkert. Din tur er slut",
+    "wrongThem": "{{name}} svarede forkert",
+    "lateYou": "Tiden er gået",
+    "lateThem": "{{name}} løb tør for tid",
+    "draw": "Uafgjort",
+    "youWon": "Du vandt",
+    "theyWon": "{{name}} vandt",
+    "playOn": "Spil videre",
+    "acceptDraw": "Tag uafgjort",
+    "drawOffered": "Uafgjort tilbudt",
+    "offerDraw": "Tilbyd uafgjort",
+    "theyOffer": "{{name}} tilbyder uafgjort"
   },
   "redCard": {
     "title": "Red Card",

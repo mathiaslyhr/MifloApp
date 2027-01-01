@@ -1,30 +1,17 @@
 /**
- * Grid generation for the football hattrick. Picks 3 row + 3 col criteria
- * such that EVERY one of the 9 cells (row ∩ col) has at least one valid
- * footballer — otherwise the grid isn't solvable.
- *
- * Strategy: build a candidate pool of well-populated criteria (clubs, nations,
- * honours, shirt numbers, "played with X"), precompute each one's footballer-id
- * set, then randomly pick
- * 3 rows and greedily find 3 cols whose intersection with all rows clears a
- * threshold. Try for ≥2 per cell (fairer), fall back to ≥1 (always solvable).
+ * Makes the 3×3 board: three rows and three columns where every box can be
+ * answered. What may stand on it is in axes.ts. Also the labels for an axis.
  */
 import {
-  CLUBS,
-  derivedFromData,
-  FOOTBALLERS,
   getById,
   getClub,
   getManagerById,
   HONOUR_LABELS,
-  matches,
   POSITION_LABELS,
-  shuffle,
   type Criterion,
   type Rng,
 } from '../../data/football';
-import {famePrior} from '../cult-hero/famePrior';
-import {PLAYER_AVATARS} from './assets/playerAvatars';
+import {axisPool, famousIds, isOutsideClub, pickSeed, type Axis} from './axes';
 
 const LEAGUE_LABELS: Record<string, string> = {
   'premier-league': 'Premier League',
@@ -282,152 +269,6 @@ export function criterionShortLabel(c: Criterion): string {
   }
 }
 
-function sameCriterion(a: Criterion, b: Criterion): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
-}
-
-/** Minimum footballers a criterion needs to be a usable axis. */
-const MIN_AXIS = 4;
-
-/**
- * Clubs need a deeper pool than other axes: a club with a handful of players
- * (e.g. Vancouver via a single star's MLS spell) makes near-unguessable cells,
- * so career-history clubs only become axes once they have real depth. The
- * same goes for nations — lineup-driven data batches can push a small
- * footballing nation past MIN_AXIS purely on retired squad players, and a
- * four-deep nation column is brutal to guess.
- */
-const MIN_CLUB_AXIS = 6;
-const MIN_NATION_AXIS = 6;
-
-/** Iconic shirt numbers offered as axes (kept only if ≥ MIN_AXIS players). */
-const AXIS_SHIRT_NUMBERS = [7, 9, 10, 11, 8] as const;
-
-/**
- * Well-connected "hub" players offered as "played with X" axes. Anyone with
- * fewer than MIN_AXIS in-dataset teammates is dropped by the filter below, so
- * this list can be generous. Ids match footballers.ts ("Surname, First").
- */
-const AXIS_TEAMMATES = [
-  'Messi, Lionel', 'Ronaldo, Cristiano', 'Xavi', 'Iniesta, Andrés',
-  'Busquets, Sergio', 'Ramos, Sergio', 'Modrić, Luka', 'Benzema, Karim',
-  'Neymar', 'Suárez, Luis', 'Ibrahimović, Zlatan', 'Lampard, Frank',
-  'Gerrard, Steven', 'De Bruyne, Kevin', 'Kroos, Toni', 'Müller, Thomas',
-  'Buffon, Gianluigi', 'Totti, Francesco', 'Pirlo, Andrea', 'Maldini, Paolo',
-  // High-connectivity modern hubs (many in-dataset teammates → varied grids).
-  'Lewandowski, Robert', 'Cancelo, João', 'Lukaku, Romelu', 'Kovačić, Mateo',
-  'Sterling, Raheem', 'Di María, Ángel', 'Félix, João', 'Gündoğan, İlkay',
-  'Aubameyang, Pierre-Emerick', 'Courtois, Thibaut', 'Sánchez, Alexis',
-  'Silva, Thiago', 'Fàbregas, Cesc', 'Pogba, Paul', 'Hakimi, Achraf',
-  'Rüdiger, Antonio', 'Walker, Kyle',
-] as const;
-
-type Candidate = {c: Criterion; ids: Set<string>};
-
-function buildCandidates(): Candidate[] {
-  const criteria: Criterion[] = [];
-
-  // Clubs.
-  for (const club of CLUBS) {
-    criteria.push({kind: 'club', clubId: club.id});
-  }
-  // Nations (distinct across the dataset).
-  const nations = new Set<string>();
-  for (const f of FOOTBALLERS) {
-    f.nationality.forEach(n => nations.add(n));
-  }
-  nations.forEach(country => criteria.push({kind: 'nationality', country}));
-  // Honours for spice — trophies plus cup winners. The generic 'league-title'
-  // axis is replaced by the per-league winner axes below.
-  (
-    [
-      'champions-league', 'world-cup', 'ballon-dor', 'golden-boot',
-      'european-championship', 'copa-america', 'europa-league',
-      'domestic-cup',
-    ] as const
-  ).forEach(honour => criteria.push({kind: 'honour', honour}));
-  // Per-league titles (only leagues with bundled trophy art) + the treble.
-  (['premier-league', 'la-liga', 'serie-a', 'bundesliga'] as const).forEach(
-    league => criteria.push({kind: 'leagueTitle', league}),
-  );
-  criteria.push({kind: 'treble'});
-  // Iconic shirt numbers.
-  AXIS_SHIRT_NUMBERS.forEach(number =>
-    criteria.push({kind: 'shirtNumber', number}),
-  );
-  // "Played with X" — only for hub players that exist in the dataset AND have
-  // a portrait illustration; hubs without art wait until their sheet lands.
-  AXIS_TEAMMATES.filter(
-    id => getById(id) && PLAYER_AVATARS[id] != null,
-  ).forEach(playerId => criteria.push({kind: 'teammate', playerId}));
-  // The "played in 3+ top-5 leagues" axis is benched — playtesting found it
-  // too hard. Re-add `criteria.push({kind: 'topLeagues', count: 3})` if a
-  // gentler variant (count: 2?) ever earns its place.
-
-  // Clubs, nations and shirt numbers are ~95% of the criteria. Bucketing them
-  // in one pass over the players keeps this linear: testing every criterion
-  // against every player is seconds of work on a phone at 10,000+ players.
-  const buckets = new Map<string, Set<string>>();
-  const put = (key: string, id: string) => {
-    const bucket = buckets.get(key);
-    if (bucket) {
-      bucket.add(id);
-    } else {
-      buckets.set(key, new Set([id]));
-    }
-  };
-  for (const f of FOOTBALLERS) {
-    f.clubs.forEach(s => put(`club:${s.clubId}`, f.id));
-    f.nationality.forEach(n => put(`nat:${n}`, f.id));
-    f.shirtNumbers?.forEach(n => put(`no:${n}`, f.id));
-  }
-  const idsFor = (c: Criterion): Set<string> => {
-    switch (c.kind) {
-      case 'club':
-        return buckets.get(`club:${c.clubId}`) ?? new Set();
-      case 'nationality':
-        return buckets.get(`nat:${c.country}`) ?? new Set();
-      case 'shirtNumber':
-        return buckets.get(`no:${c.number}`) ?? new Set();
-      default:
-        return new Set(FOOTBALLERS.filter(f => matches(f, c)).map(f => f.id));
-    }
-  };
-
-  return criteria
-    .map(c => ({c, ids: idsFor(c)}))
-    .filter(
-      cand =>
-        cand.ids.size >=
-        (cand.c.kind === 'club'
-          ? MIN_CLUB_AXIS
-          : cand.c.kind === 'nationality'
-            ? MIN_NATION_AXIS
-            : MIN_AXIS),
-    );
-}
-
-/**
- * The candidate catalog, built once and reused — scanning all footballers
- * against every criterion is the expensive part of grid generation, and it
- * only changes when the dataset does (OTA hydrate bumps the generation, so
- * the memo rebuilds on first use after new data lands). The search below
- * never mutates the shared candidates: `shuffle` copies and the id sets are
- * read-only.
- */
-export const candidatePool = derivedFromData(buildCandidates);
-
-function intersectionSize(a: Set<string>, b: Set<string>): number {
-  const [small, big] = a.size < b.size ? [a, b] : [b, a];
-  let n = 0;
-  small.forEach(id => {
-    if (big.has(id)) {
-      n++;
-    }
-  });
-  return n;
-}
-
 export type Grid = {rows: Criterion[]; cols: Criterion[]};
 
 /**
@@ -482,270 +323,101 @@ export function gridSignature(g: Grid): string {
  */
 const MAX_SUPERSTAR_CELLS = 4;
 
-/** Largest number of cells any single player satisfies on a candidate grid. */
-function peakPlayerCoverage(rows: Candidate[], cols: Candidate[]): number {
+/** Largest number of cells any single player satisfies. */
+function peakPlayerCoverage(cells: readonly (readonly string[])[]): number {
   const perPlayer = new Map<string, number>();
-  let peak = 0;
-  for (const r of rows) {
-    for (const c of cols) {
-      // Players valid for this cell = row.ids ∩ col.ids.
-      const [small, big] = r.ids.size < c.ids.size ? [r.ids, c.ids] : [c.ids, r.ids];
-      small.forEach(id => {
-        if (big.has(id)) {
-          const n = (perPlayer.get(id) ?? 0) + 1;
-          perPlayer.set(id, n);
-          if (n > peak) {
-            peak = n;
-          }
-        }
-      });
+  cells.forEach(ids => ids.forEach(id => perPlayer.set(id, (perPlayer.get(id) ?? 0) + 1)));
+  return Math.max(0, ...perPlayer.values());
+}
+
+/** Every box has this many known answers. */
+export const ANSWERS_PER_CELL = 3;
+
+/** And this many are its own, however the other boxes are filled. */
+export const OWN_PER_CELL = 2;
+
+/** At most this many of a kind on a whole board, so no board is all the same. */
+const KIND_CAP: Partial<Record<Criterion['kind'], number>> = {
+  nationality: 2,
+  teammate: 1,
+  shirtNumber: 1,
+  honour: 1,
+};
+
+/** The pool in random order, where a heavier axis tends to come sooner. */
+function draw(pool: readonly Axis[], rng: Rng): Axis[] {
+  return pool
+    .map(axis => ({axis, key: -Math.log(1 - rng()) / axis.weight}))
+    .sort((a, b) => a.key - b.key)
+    .map(({axis}) => axis);
+}
+
+const shared = (a: Axis, b: Axis): string[] => {
+  const [small, big] = a.ids.size < b.ids.size ? [a.ids, b.ids] : [b.ids, a.ids];
+  return [...small].filter(id => big.has(id));
+};
+
+/** Take three axes in order that fit the caps and `fits`. Counts into `used`. */
+function takeThree(
+  from: readonly Axis[],
+  used: Map<string, number>,
+  fits: (axis: Axis) => boolean,
+): Axis[] {
+  const taken: Axis[] = [];
+  for (const axis of from) {
+    if (taken.length === 3) {
+      break;
+    }
+    const kind = isOutsideClub(axis.c) ? 'outside' : axis.c.kind;
+    const cap = kind === 'outside' ? 1 : KIND_CAP[kind] ?? Infinity;
+    if ((used.get(kind) ?? 0) < cap && fits(axis)) {
+      used.set(kind, (used.get(kind) ?? 0) + 1);
+      taken.push(axis);
     }
   }
-  return peak;
+  return taken;
 }
 
 /**
- * Max axes of each "special" kind allowed on a whole 6-axis grid. The fat
- * teammate/number axes otherwise dominate (they intersect everything), so a
- * whole side could come up all "Played with X". Clubs & nations are uncapped —
- * a side of 3 clubs is a classic football-grid look. Kinds absent here have no
- * cap. These caps also stop any side being monotone in a special kind.
+ * A new board. Every box has three known answers, at least one that nearly
+ * everybody knows, and no single player fits more than four boxes.
  */
-const KIND_CAP: Partial<Record<Criterion['kind'], number>> = {
-  teammate: 1,
-  shirtNumber: 1,
-  honour: 2,
-  topLeagues: 1,
-  leagueTitle: 1,
-  treble: 1,
-};
-
-/**
- * How hard the BOARD is, as opposed to how well the opponent plays it (that is
- * `BOT_TIERS` in bot.ts — the two are siblings and should be read together).
- * Picking "easy" used to hand a beginner a full-strength grid and merely a
- * dumber bot; these tiers make the puzzle itself gentler:
- *
- * - `minPerLadder` — required distinct answers per cell, tried in order. More
- *   answers per cell = more ways to be right.
- * - `kinds` — restricts which axis kinds may appear. Easy sticks to the axes a
- *   casual fan can actually reason about (clubs, nations, headline honours) and
- *   never draws "Played with Cancelo", a shirt number or a treble.
- * - `cellStar`/`cellStarCount` — every cell must hold `cellStarCount` answers
- *   at least `cellStar` famous. This is the lever that matters most: four
- *   players nobody has heard of is not an easy cell just because it is four.
- * - `axisStars` — an axis is only allowed when its own pool holds `count`
- *   players at least `fame` famous. Kind-gating alone still dealt boards like
- *   "Trabzonspor × Paraguay"; this keeps easy to famous clubs and the top
- *   footballing nations (10×fame-20 = exactly the bundled dataset's top-10
- *   nations and its household-name clubs; honour axes pass trivially).
- *
- * `hard` reproduces the historical behaviour exactly, and an absent tier
- * resolves to `hard`, so online, ranked and pass-and-play are untouched.
- */
-export type BoardTier = 'easy' | 'medium' | 'hard';
-
-type TierSpec = {
-  minPerLadder: readonly number[];
-  kinds: ReadonlySet<Criterion['kind']> | null;
-  cellStar: number | null;
-  cellStarCount: number;
-  axisStars: {count: number; fame: number} | null;
-};
-
-const BOARD_TIERS: Record<BoardTier, TierSpec> = {
-  easy: {
-    minPerLadder: [4, 3, 2],
-    kinds: new Set<Criterion['kind']>(['club', 'nationality', 'honour']),
-    // 22 matches the easy bot's fameFloor, so every star the board guarantees
-    // is a name the bot is also allowed to play.
-    cellStar: 22,
-    cellStarCount: 2,
-    axisStars: {count: 10, fame: 20},
-  },
-  medium: {
-    minPerLadder: [3, 2],
-    kinds: null,
-    cellStar: 12,
-    cellStarCount: 1,
-    axisStars: null,
-  },
-  hard: {
-    minPerLadder: [2, 1],
-    kinds: null,
-    cellStar: null,
-    cellStarCount: 1,
-    axisStars: null,
-  },
-};
-
-/**
- * famePrior for every footballer, computed once per dataset generation. The
- * search below asks about fame on every grid that clears the disjoint-assignment
- * check, and famePrior walks a player's whole honour/club history each call.
- */
-const famePriorById = derivedFromData(() => {
-  const byId = new Map<string, number>();
-  for (const f of FOOTBALLERS) {
-    byId.set(f.id, famePrior(f));
-  }
-  return byId;
-});
-
 export function generateGrid(
   rng: Rng = Math.random,
-  opts: {avoid?: readonly string[]; difficulty?: BoardTier} = {},
+  opts: {avoid?: readonly string[]} = {},
 ): Grid {
-  const tier = BOARD_TIERS[opts.difficulty ?? 'hard'];
-  const fame = famePriorById();
-  const avoid = new Set(opts.avoid ?? []);
-
-  /** The axes a spec allows: kind-gated, then famous enough for `axisStars`. */
-  const axesFor = (spec: TierSpec): Candidate[] => {
-    const kindGated = spec.kinds
-      ? candidatePool().filter(cand => spec.kinds!.has(cand.c.kind))
-      : candidatePool();
-    if (!spec.axisStars) {
-      return kindGated;
-    }
-    const {count, fame: floor} = spec.axisStars;
-    return kindGated.filter(cand => {
-      let stars = 0;
-      for (const id of cand.ids) {
-        if ((fame.get(id) ?? 0) >= floor && ++stars >= count) {
-          return true;
-        }
+  const pool = axisPool();
+  const famous = famousIds();
+  // Should new data ever make that impossible, a plainer board beats none.
+  for (const wanted of [ANSWERS_PER_CELL, 2, 1]) {
+    let seed = pickSeed(pool, rng);
+    for (let i = 1; i <= 4000; i++) {
+      if (i % 80 === 0) {
+        seed = pickSeed(pool, rng);
       }
-      return false;
-    });
-  };
-
-  /** Does every cell hold enough answers famous enough for this spec? */
-  const cellsStarredFor =
-    (spec: TierSpec) =>
-    (cellIds: string[][]): boolean =>
-      spec.cellStar === null ||
-      cellIds.every(ids => {
-        let stars = 0;
-        for (const id of ids) {
-          if (
-            (fame.get(id) ?? 0) >= spec.cellStar! &&
-            ++stars >= spec.cellStarCount
-          ) {
-            return true;
-          }
-        }
-        return false;
-      });
-
-  const attempt = (
-    minPer: number,
-    pool: Candidate[],
-    cellsOk: (cellIds: string[][]) => boolean,
-  ): Grid | null => {
-    // Remember the first solvable grid so we never fail even if none clears the
-    // superstar-coverage guard / recent-grid avoidance within the budget.
-    let fallback: Grid | null = null;
-    for (let i = 0; i < 600; i++) {
-      const shuffled = shuffle(pool, rng);
-      const used: Partial<Record<Criterion['kind'], number>> = {};
-      const withinCap = (cand: Candidate): boolean => {
-        const cap = KIND_CAP[cand.c.kind];
-        return cap === undefined || (used[cand.c.kind] ?? 0) < cap;
-      };
-      const take = (cand: Candidate): void => {
-        used[cand.c.kind] = (used[cand.c.kind] ?? 0) + 1;
-      };
-
-      // Rows: first 3 (in shuffled order) that respect the per-kind caps.
-      const rows: Candidate[] = [];
-      for (const cand of shuffled) {
-        if (rows.length === 3) {
-          break;
-        }
-        if (!withinCap(cand)) {
-          continue;
-        }
-        rows.push(cand);
-        take(cand);
-      }
-      if (rows.length < 3) {
+      const order = [seed, ...draw(pool, rng).filter(axis => axis !== seed)];
+      const used = new Map<string, number>();
+      const rows = takeThree(order, used, () => true);
+      const cols = takeThree(
+        order,
+        used,
+        axis => !rows.includes(axis) && rows.every(r => shared(r, axis).length >= wanted),
+      );
+      if (cols.length < 3) {
         continue;
       }
-
-      // Cols: distinct, cap-respecting, and ≥ minPer with every row.
-      const cols: Candidate[] = [];
-      for (const cand of shuffled) {
-        if (cols.length === 3) {
-          break;
-        }
-        if (rows.some(r => sameCriterion(r.c, cand.c))) {
-          continue;
-        }
-        if (cols.some(cc => sameCriterion(cc.c, cand.c))) {
-          continue;
-        }
-        if (!withinCap(cand)) {
-          continue;
-        }
-        if (rows.every(r => intersectionSize(r.ids, cand.ids) >= minPer)) {
-          cols.push(cand);
-          take(cand);
-        }
-      }
-      if (cols.length === 3) {
-        // Per-cell counts (checked above) are necessary but not sufficient:
-        // the same footballer may be counted for several cells, yet he can
-        // only ever be played once. Require a fully disjoint assignment of
-        // minPer distinct footballers per cell (row-major, as in the engine).
-        const cellIds: string[][] = [];
-        for (const r of rows) {
-          for (const c of cols) {
-            const [small, big] =
-              r.ids.size < c.ids.size ? [r.ids, c.ids] : [c.ids, r.ids];
-            cellIds.push([...small].filter(id => big.has(id)));
-          }
-        }
-        if (!hasDisjointAssignment(cellIds, minPer)) {
-          continue;
-        }
-        // Gentler tiers additionally demand recognisable names in every cell.
-        if (!cellsOk(cellIds)) {
-          continue;
-        }
-        const candidate = {rows: rows.map(r => r.c), cols: cols.map(c => c.c)};
-        const fresh = !avoid.has(gridSignature(candidate));
-        if (fresh && peakPlayerCoverage(rows, cols) <= MAX_SUPERSTAR_CELLS) {
-          return candidate;
-        }
-        // Prefer a fresh (non-repeated) grid as the fallback when possible.
-        if (!fallback || fresh) {
-          fallback = candidate;
-        }
-      }
-    }
-    return fallback;
-  };
-
-  // A gentle tier's constraints (famous axes, famous names in all 9 cells)
-  // can genuinely be unsatisfiable within the shuffle budget on some datasets.
-  // Degrade softly: first drop only the axis gate (still a kind-gated,
-  // starred board), and only then hand out a full-strength board — either
-  // beats failing the match.
-  const specs: TierSpec[] = [tier];
-  if (tier.axisStars) {
-    specs.push({...tier, axisStars: null});
-  }
-  if (tier !== BOARD_TIERS.hard) {
-    specs.push(BOARD_TIERS.hard);
-  }
-  for (const spec of specs) {
-    const pool = axesFor(spec);
-    const cellsOk = cellsStarredFor(spec);
-    for (const minPer of spec.minPerLadder) {
-      const grid = attempt(minPer, pool, cellsOk);
-      if (grid) {
-        return grid;
+      // Row by row, as in the engine.
+      const cells = rows.flatMap(r => cols.map(c => shared(r, c)));
+      const grid = {rows: rows.map(r => r.c), cols: cols.map(c => c.c)};
+      if (
+        hasDisjointAssignment(cells, Math.min(wanted, OWN_PER_CELL)) &&
+        (wanted < ANSWERS_PER_CELL ||
+          (cells.every(ids => ids.some(id => famous.has(id))) &&
+            peakPlayerCoverage(cells) <= MAX_SUPERSTAR_CELLS &&
+            !opts.avoid?.includes(gridSignature(grid))))
+      ) {
+        // Either way round, so the seed is not always in a row.
+        return rng() < 0.5 ? grid : {rows: grid.cols, cols: grid.rows};
       }
     }
   }

@@ -35,6 +35,22 @@ export async function joinRoom(code) {
 export async function startBoardGame(id, gameType, gameState) {
   change(id, r => Object.assign(r.room, {status: 'in_progress', gameType, gameState}));
 }
+const turn = (id, edit) => change(id, r => edit(r.room.gameState, r));
+export const playMove = async (id, gameState) => change(id, r => Object.assign(r.room, {gameState}));
+export const restartBoardGame = playMove;
+export const proposeTie = async id => turn(id, g => Object.assign(g, {tieOffer: {by: me, accepted: [me]}}));
+export const respondTie = async (id, yes) =>
+  turn(id, g => {
+    if (!yes) {
+      delete g.tieOffer;
+      return;
+    }
+    g.tieOffer.accepted.push(me);
+    if (g.sides.every(s => g.tieOffer.accepted.includes(s.id))) {
+      Object.assign(g, {winner: 'tie', tieOffer: null});
+    }
+  });
+export const recordGameResults = async () => {};
 export async function returnToLobby(id) {
   change(id, r => Object.assign(r.room, {status: 'lobby', gameState: null}));
 }

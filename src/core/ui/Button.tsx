@@ -25,11 +25,11 @@ export function Button({label, onPress, look = 'quiet', icon: Icon, disabled, st
       accessibilityState={{disabled: !!disabled}}
       disabled={disabled}
       onPress={onPress}
-      containerStyle={style}
+      // Out here, since the press effect sets the opacity of what is inside.
+      containerStyle={[style, disabled ? styles.disabled : null]}
       style={[
         styles.button,
         main ? null : {backgroundColor: colors.up, borderWidth: 1, borderColor: colors.edge},
-        disabled ? styles.disabled : null,
       ]}>
       {main ? <Gradient /> : null}
       {Icon ? (

@@ -1,7 +1,14 @@
-import {candidatePool, generateGrid, hasDisjointAssignment} from '../grid';
-import {FOOTBALLERS, intersection, matches} from '../../../data/football';
-import {famePrior} from '../../cult-hero/famePrior';
+import {intersection, type Criterion} from '../../../data/football';
 import {bundledSnapshot, hydrate} from '../../../data/football/store';
+import {axisPool, CLUB_AXES, isFamous, isKnown, isOutsideClub} from '../axes';
+import {
+  ANSWERS_PER_CELL,
+  generateGrid,
+  gridSignature,
+  hasDisjointAssignment,
+  OWN_PER_CELL,
+  type Grid,
+} from '../grid';
 
 describe('hasDisjointAssignment', () => {
   it('rejects pools that only look solvable via a shared player', () => {
@@ -34,159 +41,96 @@ describe('hasDisjointAssignment', () => {
 });
 
 describe('generateGrid', () => {
-  it('always yields a fully solvable 3×3 (every cell has ≥1 footballer)', () => {
-    for (let i = 0; i < 50; i++) {
-      const {rows, cols} = generateGrid();
-      expect(rows).toHaveLength(3);
-      expect(cols).toHaveLength(3);
-      for (const r of rows) {
-        for (const c of cols) {
-          expect(intersection(r, c).length).toBeGreaterThanOrEqual(1);
-        }
+  const grids = Array.from({length: 120}, () => generateGrid());
+  const axes = grids.flatMap(g => [...g.rows, ...g.cols]);
+  const cellsOf = (g: Grid) => g.rows.flatMap(r => g.cols.map(c => intersection(r, c)));
+
+  it('gives every box three known answers, and one nearly everybody knows', () => {
+    for (const g of grids) {
+      expect([g.rows.length, g.cols.length]).toEqual([3, 3]);
+      for (const answers of cellsOf(g)) {
+        expect(answers.filter(isKnown).length).toBeGreaterThanOrEqual(ANSWERS_PER_CELL);
+        expect(answers.some(isFamous)).toBe(true);
       }
     }
   });
 
-  it('gives every cell 2 dedicated footballers (18 distinct across the grid)', () => {
-    for (let i = 0; i < 50; i++) {
-      const {rows, cols} = generateGrid();
-      const cellIds = rows.flatMap(r =>
-        cols.map(c => intersection(r, c).map(f => f.id)),
-      );
-      expect(hasDisjointAssignment(cellIds, 2)).toBe(true);
+  it('can always be filled, since every box has answers of its own', () => {
+    for (const g of grids) {
+      const ids = cellsOf(g).map(answers => answers.filter(isKnown).map(f => f.id));
+      expect(hasDisjointAssignment(ids, OWN_PER_CELL)).toBe(true);
     }
   });
 
-  it('rarely lets a single superstar answer most of the grid', () => {
-    // The dominance guard should keep the peak player coverage low on the vast
-    // majority of grids (fallback may occasionally exceed it, hence a margin).
-    let overCap = 0;
-    const runs = 100;
-    for (let i = 0; i < runs; i++) {
-      const {rows, cols} = generateGrid();
-      const perPlayer = new Map<string, number>();
-      let peak = 0;
-      for (const r of rows) {
-        for (const c of cols) {
-          for (const f of intersection(r, c)) {
-            const n = (perPlayer.get(f.id) ?? 0) + 1;
-            perPlayer.set(f.id, n);
-            peak = Math.max(peak, n);
-          }
-        }
-      }
-      if (peak > 4) {
-        overCap++;
+  it('asks only for clubs, nations, three trophies, shirt numbers and teammates', () => {
+    const kinds = new Set(axes.map(c => c.kind));
+    expect([...kinds].sort()).toEqual(['club', 'honour', 'nationality', 'shirtNumber', 'teammate']);
+    for (const c of axes) {
+      if (c.kind === 'honour') {
+        expect(['world-cup', 'champions-league', 'europa-league']).toContain(c.honour);
       }
     }
-    // Comfortably under 20% of grids should breach the cap via fallback.
-    expect(overCap).toBeLessThan(runs * 0.2);
+  });
+
+  it('never fills a board with one kind, or with clubs from outside the big leagues', () => {
+    for (const g of grids) {
+      const all = [...g.rows, ...g.cols];
+      const count = (kind: string) => all.filter(c => c.kind === kind).length;
+      expect(count('honour')).toBeLessThanOrEqual(1);
+      expect(count('shirtNumber')).toBeLessThanOrEqual(1);
+      expect(count('teammate')).toBeLessThanOrEqual(1);
+      expect(count('nationality')).toBeLessThanOrEqual(2);
+      expect(all.filter(isOutsideClub).length).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('never repeats a board it was told to avoid', () => {
+    // The same dice give the same board, until it is on the list.
+    const dice = () => {
+      let n = 7;
+      return () => (n = (n * 16807) % 2147483647) / 2147483647;
+    };
+    const first = gridSignature(generateGrid(dice()));
+    expect(gridSignature(generateGrid(dice()))).toBe(first);
+    expect(gridSignature(generateGrid(dice(), {avoid: [first]}))).not.toBe(first);
+  });
+
+  it('still makes a board when the data has hardly any honours', () => {
+    const snapshot = bundledSnapshot();
+    hydrate({...snapshot, footballers: (snapshot.footballers ?? []).map(f => ({...f, honours: []}))});
+    expect(() => generateGrid()).not.toThrow();
+    hydrate(bundledSnapshot());
   });
 });
 
-describe('generateGrid difficulty', () => {
-  /** Answers per cell, row-major, for a generated grid. */
-  const cellPools = ({rows, cols}: ReturnType<typeof generateGrid>) =>
-    rows.flatMap(r => cols.map(c => intersection(r, c)));
+describe('axisPool', () => {
+  const has = (wanted: Criterion) =>
+    axisPool().some(a => JSON.stringify(a.c) === JSON.stringify(wanted));
 
-  it('draws easy boards only from axes a casual fan can reason about', () => {
-    for (let i = 0; i < 30; i++) {
-      const {rows, cols} = generateGrid(Math.random, {difficulty: 'easy'});
-      for (const c of [...rows, ...cols]) {
-        expect(['club', 'nationality', 'honour']).toContain(c.kind);
-      }
-    }
-  });
-
-  it('puts two very famous answers in every cell of an easy board', () => {
-    for (let i = 0; i < 30; i++) {
-      for (const pool of cellPools(generateGrid(Math.random, {difficulty: 'easy'}))) {
-        expect(pool.filter(f => famePrior(f) >= 22).length).toBeGreaterThanOrEqual(2);
-        // …and the gentler ladder still means several ways to be right.
-        expect(pool.length).toBeGreaterThanOrEqual(2);
-      }
-    }
-  });
-
-  it('only puts famous clubs and top footballing nations on easy axes', () => {
-    // The axis pool itself must be recognisable, not just one answer within it:
-    // no "Trabzonspor × Paraguay" boards on easy. The 10×fame-20 gate lands on
-    // the top-10 football nations of the bundled dataset.
-    for (let i = 0; i < 30; i++) {
-      const {rows, cols} = generateGrid(Math.random, {difficulty: 'easy'});
-      for (const c of [...rows, ...cols]) {
-        if (c.kind !== 'club' && c.kind !== 'nationality') {
-          continue;
-        }
-        const famous = FOOTBALLERS.filter(
-          f => matches(f, c) && famePrior(f) >= 20,
-        );
-        expect(famous.length).toBeGreaterThanOrEqual(10);
-      }
-    }
-  });
-
-  it('makes easy boards measurably easier than hard ones', () => {
-    const meanAnswers = (difficulty: 'easy' | 'hard') => {
-      let total = 0;
-      const runs = 40;
-      for (let i = 0; i < runs; i++) {
-        const pools = cellPools(generateGrid(Math.random, {difficulty}));
-        total += pools.reduce((s, p) => s + p.length, 0) / pools.length;
-      }
-      return total / runs;
-    };
-    expect(meanAnswers('easy')).toBeGreaterThan(meanAnswers('hard'));
-  });
-
-  it('leaves an unspecified difficulty on the full-strength board', () => {
-    // Absent tier === 'hard', so online/ranked/pass-and-play are untouched:
-    // the special axis kinds easy filters out must still be reachable.
-    const kinds = new Set<string>();
-    for (let i = 0; i < 60; i++) {
-      const {rows, cols} = generateGrid();
-      [...rows, ...cols].forEach(c => kinds.add(c.kind));
-    }
-    expect([...kinds].some(k => !['club', 'nationality', 'honour'].includes(k))).toBe(
-      true,
+  it('has the clubs people know and leaves the rest out', () => {
+    ['lazio', 'real-madrid', 'sporting', 'benfica', 'ajax', 'inter-miami', 'al-nassr'].forEach(clubId =>
+      expect([clubId, has({kind: 'club', clubId})]).toEqual([clubId, true]),
+    );
+    ['trabzonspor', 'bristol-city', 'hellas-verona'].forEach(clubId =>
+      expect([clubId, has({kind: 'club', clubId})]).toEqual([clubId, false]),
     );
   });
 
-  it('falls back to a normal board rather than failing an unsatisfiable tier', () => {
-    // Shrink the dataset until "famous answer in all 9 cells" is hopeless. The
-    // match must still get a grid — a thrown generator would break the screen.
-    const snapshot = bundledSnapshot();
-    hydrate({
-      ...snapshot,
-      footballers: (snapshot.footballers ?? []).map(f => ({
-        ...f,
-        honours: [],
-        tags: [],
-      })),
-    });
-    expect(() => generateGrid(Math.random, {difficulty: 'easy'})).not.toThrow();
+  it('only lists clubs that are in the data', () => {
+    expect(axisPool().filter(a => a.c.kind === 'club')).toHaveLength(CLUB_AXES.length);
   });
 
-  afterEach(() => {
+  it('has the nations with enough known players', () => {
+    ['Denmark', 'Ivory Coast', 'Brazil'].forEach(country =>
+      expect([country, has({kind: 'nationality', country})]).toEqual([country, true]),
+    );
+    expect(has({kind: 'nationality', country: 'Togo'})).toBe(false);
+  });
+
+  it('is built once, and again when new data comes in', () => {
+    const before = axisPool();
+    expect(axisPool()).toBe(before);
     hydrate(bundledSnapshot());
-  });
-});
-
-describe('candidatePool', () => {
-  afterEach(() => {
-    hydrate(bundledSnapshot());
-  });
-
-  it('reuses the built catalog across calls (game starts stay cheap)', () => {
-    expect(candidatePool()).toBe(candidatePool());
-  });
-
-  it('rebuilds after an OTA hydrate so new data reaches the grid', () => {
-    const before = candidatePool();
-    hydrate(bundledSnapshot());
-    const after = candidatePool();
-    expect(after).not.toBe(before);
-    // And grids still generate from the rebuilt catalog.
-    expect(generateGrid().cols).toHaveLength(3);
+    expect(axisPool()).not.toBe(before);
   });
 });

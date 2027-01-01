@@ -749,7 +749,20 @@
       "easyHint": "Friendly grid, and it plays loose",
       "mediumHint": "Trickier grid, and it blocks your lines",
       "hardHint": "Full strength grid, and it rarely misses"
-    }
+    },
+    "pick": "Answer",
+    "wrongYou": "Wrong. Your turn is over",
+    "wrongThem": "{{name}} got it wrong",
+    "lateYou": "Out of time",
+    "lateThem": "{{name}} ran out of time",
+    "draw": "It's a draw",
+    "youWon": "You won",
+    "theyWon": "{{name}} won",
+    "playOn": "Play on",
+    "acceptDraw": "Accept draw",
+    "drawOffered": "Draw offered",
+    "offerDraw": "Offer a draw",
+    "theyOffer": "{{name}} offers a draw"
   },
   "redCard": {
     "title": "Red Card",

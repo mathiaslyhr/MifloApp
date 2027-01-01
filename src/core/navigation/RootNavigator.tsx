@@ -2,6 +2,7 @@ import React from 'react';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {BlankScreen} from '../../screens/BlankScreen';
 import {GamePickerScreen} from '../../screens/GamePickerScreen';
+import {HattrickScreen} from '../../screens/HattrickScreen';
 import {JoinScreen} from '../../screens/JoinScreen';
 import {LobbyScreen} from '../../screens/LobbyScreen';
 import {MatchScreen} from '../../screens/MatchScreen';
@@ -42,7 +43,7 @@ const BLANK = [
 ] as const satisfies readonly (keyof RootStackParamList)[];
 
 /** The online games, all on the same page until they have their own. */
-const GAMES = ['Hattrick', 'RedCard', 'Offside', 'CultHero'] as const;
+const GAMES = ['RedCard', 'Offside', 'CultHero'] as const;
 
 const LIVE = {gestureEnabled: false} as const;
 
@@ -60,6 +61,7 @@ export function RootNavigator() {
       <Stack.Screen name="Name" component={NameScreen} />
       <Stack.Screen name="Lobby" component={LobbyScreen} options={LIVE} />
       <Stack.Screen name="GamePicker" component={GamePickerScreen} />
+      <Stack.Screen name="Hattrick" component={HattrickScreen} options={LIVE} />
       {GAMES.map(name => (
         <Stack.Screen key={name} name={name} component={MatchScreen} options={LIVE} />
       ))}

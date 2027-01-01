@@ -7,6 +7,8 @@ import {RootNavigator} from '../src/core/navigation';
 import {navigationRef} from '../src/core/navigation/navigationRef';
 import {readCode} from '../src/core/rooms/readCode';
 import {Code, useToastStore} from '../src/core/ui';
+import {Board} from '../src/games/hattrick/Board';
+import {PlayerPicker} from '../src/games/hattrick/PlayerPicker';
 import '../src/core/i18n';
 
 const mockServer = {
@@ -67,7 +69,11 @@ jest.mock('../src/core/rooms/roomService', () => ({
     cb(mockServer.players);
     return () => mockServer.onPlayers.delete(cb);
   },
-  startBoardGame: async (_: string, game: string) => mockPush(mockRoom('in_progress', game)),
+  startBoardGame: async (_: string, game: string, gameState: any) =>
+    mockPush({...mockRoom('in_progress', game), gameState}),
+  playMove: async (_: string, gameState: any) => mockPush({...mockServer.room, gameState}),
+  restartBoardGame: async (_: string, gameState: any) => mockPush({...mockServer.room, gameState}),
+  recordGameResults: async () => {},
   returnToLobby: async () => mockPush(mockRoom()),
   leaveRoom: (...a: []) => mockServer.leave(...a),
   subscribeSpots: (_: string, userId: string, cb: any) => {
@@ -160,6 +166,67 @@ test('the host starts a match, a friend joins, and everyone goes in and out toge
   await press('Back');
   expect(page()).toBe('Lobby');
   expect(mockServer.leave).not.toHaveBeenCalled();
+});
+
+test('Hattrick: a right answer takes the box, a wrong one passes the turn, three in a row wins', async () => {
+  await press('Start a game');
+  await roster(host, guest);
+  await press('Pick a game');
+  await press('Hattrick');
+  const game = () => mockServer.room.gameState;
+  const set = (change: object) =>
+    act(async () => mockPush({...mockServer.room, gameState: {...game(), ...change}}));
+  const boxes = () =>
+    tree.root.findAll(n => !!n.props.onPress && !n.props.disabled && /^Answer /.test(n.props.accessibilityLabel ?? ''));
+  const answer = async (cell: number, playerId: string) => {
+    await act(async () => tree.root.findByType(Board).props.onPick(cell));
+    await act(async () => tree.root.findByType(PlayerPicker).props.onPick(playerId));
+  };
+
+  await set({
+    rows: ['barcelona', 'real-madrid', 'juventus'].map(clubId => ({kind: 'club', clubId})),
+    cols: ['Argentina', 'France', 'Portugal'].map(country => ({kind: 'nationality', country})),
+    turnUserId: 'guest',
+  });
+  expect(shown()).toContain("Jonas's turn");
+  expect(boxes()).toHaveLength(0);
+
+  await set({turnUserId: 'host'});
+  expect(shown()).toContain('Your turn');
+  expect(boxes().length).toBeGreaterThan(0);
+  await answer(0, 'Ronaldo, Cristiano');
+  expect(game().board[0]).toBeNull();
+  expect(game().turnUserId).toBe('guest');
+  expect(useToastStore.getState().toasts.pop()?.message).toBe('Wrong. Your turn is over');
+
+  for (const [cell, id] of [[0, 'Messi, Lionel'], [1, 'Henry, Thierry'], [2, 'Deco']] as const) {
+    await set({turnUserId: 'host'});
+    await answer(cell, id);
+    expect(game().board[cell]).toEqual({sideId: 'host', footballerId: id});
+  }
+  expect(shown()).toContain('You won');
+  await press('Next board');
+  expect(game().boardNumber).toBe(2);
+  expect(game().scores).toEqual({host: 1, guest: 0});
+});
+
+test('Hattrick: time runs out, and the host passes for someone who is gone', async () => {
+  await press('Start a game');
+  await roster(host, guest);
+  await press('Pick a game');
+  await press('Hattrick');
+  const game = () => mockServer.room.gameState;
+  const late = (turnUserId: string, ms: number) =>
+    act(async () =>
+      mockPush({...mockServer.room, gameState: {...game(), turnUserId, turnDeadline: Date.now() - ms}}),
+    );
+  await late('guest', 1000);
+  expect(game().turnUserId).toBe('guest');
+  await late('guest', 60_000);
+  expect(game().turnUserId).toBe('host');
+  await late('host', 1000);
+  await act(async () => new Promise(done => setTimeout(done, 600)));
+  expect(game().turnUserId).toBe('guest');
 });
 
 test('you take a free spot on the pitch, and number twelve sits on the bench', async () => {

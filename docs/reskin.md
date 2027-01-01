@@ -78,8 +78,16 @@ Spots live in the channel's presence (`subscribeSpots`, `useLineup`), not in the
 database. The page stays under the match and follows the room, so the host starting
 or ending it moves every phone. A wrong code stays in the boxes: tap a letter to
 change it. A link fills the boxes (`JoinScreen`), and you press Join.
-Without a profile you first pick a name (`NameScreen`). `MatchScreen` is where the
-game itself goes; it only shows who is playing so far.
+Without a profile you first pick a name (`NameScreen`). `MatchScreen` holds the
+place of the games that are not drawn yet.
+
+**Hattrick** (`HattrickScreen`): what may stand on a board is listed in
+`src/games/hattrick/axes.ts`: clubs from the five big leagues, the best known ones outside
+them (one per board at most), nations with enough known players, World Cup, Champions League and
+Europa League, shirt numbers and teammates. No domestic cups or league titles. Every box has three
+known answers (`isKnown`) and one nearly everybody knows (`isFamous`); all the other players
+still count as an answer. `grid.ts` picks the board, `engine.ts` has the turns. If someone's
+phone goes quiet, the host's phone passes the turn for them. The look is not decided yet.
 
 `src/core/stats/rival.ts` knows how it stands against the friend you played last.
 Only games with two players count. Not shown yet: it does not belong on Home.
@@ -117,7 +125,7 @@ git show 71bbf50:src/screens/LobbyScreen.tsx
 | --- | --- |
 | First launch | `src/screens/onboarding/` |
 | Invite friends from the lobby | `src/screens/lobby/` |
-| Hattrick online, one phone, computer | `src/screens/HattrickScreen.tsx`, `HattrickLocalScreen.tsx`, `HattrickBotScreen.tsx` |
+| Hattrick on one phone, computer | `src/screens/HattrickLocalScreen.tsx`, `HattrickBotScreen.tsx` |
 | Ranked | `src/screens/RankedSearchScreen.tsx`, `RankedHattrickScreen.tsx` |
 | Search for a player | `src/games/shared/SearchScreen.tsx` |
 | Friends, profile | `src/screens/profile/`, `src/screens/social/` |
@@ -127,5 +135,5 @@ git show 71bbf50:src/screens/LobbyScreen.tsx
 
 - `src/screens/demoBench.ts` puts made-up people on an empty bench. Delete it and its
   use in `LobbyScreen`.
-- The online games have no board yet, so a match stops at kick-off.
+- Red Card, Offside and Cult Hero have no page yet.
 - Settings is missing language, haptics, the daily reminder and delete profile.
