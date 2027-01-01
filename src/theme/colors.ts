@@ -57,6 +57,8 @@ export type Palette = {
   /** Segmented control: the track and the thumb on it. */
   track: string;
   thumb: string;
+  /** The pill behind the page you are on, in the nav bar. */
+  tab: string;
   /** The unfilled part of a bar. */
   off: string;
   /** Hairline inside a card. */
@@ -84,6 +86,7 @@ export const dark: Palette = {
   well: '#2A2A2D',
   track: '#1F1F21',
   thumb: '#3A3A3D',
+  tab: '#3A3A3D',
   off: '#3A3A3D',
   line: '#FFFFFF14',
   frame: '#2A2A2D',
@@ -107,6 +110,7 @@ export const light: Palette = {
   well: '#ECECEF',
   track: '#EBEBEE',
   thumb: '#FFFFFF',
+  tab: '#ECECEF',
   off: '#D3D3D8',
   line: '#0000000F',
   frame: '#E4E4E8',

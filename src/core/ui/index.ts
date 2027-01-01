@@ -19,6 +19,7 @@ export {Screen} from './Screen';
 export {Segments} from './Segments';
 export {Shootout} from './Shootout';
 export {SplitBar} from './SplitBar';
+export {TabBar, TAB_BAR_SPACE} from './TabBar';
 export {Text} from './Text';
 export {ToastHost} from './toast/ToastHost';
 export {toast, useToast, useToastStore} from './toast/toastStore';

@@ -1,7 +1,7 @@
 import React from 'react';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {BlankScreen} from '../../screens/BlankScreen';
-import {StartScreen} from '../../screens/StartScreen';
+import {TabsScreen} from '../../screens/TabsScreen';
 import {SettingsScreen} from '../../screens/SettingsScreen';
 import type {RootStackParamList} from './types';
 
@@ -51,7 +51,7 @@ const BLANK = [
 export function RootNavigator() {
   return (
     <Stack.Navigator screenOptions={{headerShown: false}}>
-      <Stack.Screen name="Tabs" component={StartScreen} />
+      <Stack.Screen name="Tabs" component={TabsScreen} />
       <Stack.Screen name="Settings" component={SettingsScreen} />
       {BLANK.map(name => (
         <Stack.Screen key={name} name={name} component={BlankScreen} />

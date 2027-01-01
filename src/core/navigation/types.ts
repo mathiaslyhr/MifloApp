@@ -1,6 +1,6 @@
 /**
  * Root navigation types. The app is a native-stack: the `Tabs` route hosts the
- * Home/Daily/Play/Profile shell (its own local tab toggle), and screens
+ * Home, Play and Profile pages with the nav bar (TabsScreen), and screens
  * outside the chrome — Lobby, Join, the menu pages — are pushed on top.
  */
 import {useNavigation} from '@react-navigation/native';
@@ -8,7 +8,7 @@ import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import type {SocialProfile} from '../social/types';
 import type {GameType} from '../../games/catalog';
 
-/** The pages of the shell. The new navbar decides the final set. */
+/** What a push can ask for. The nav bar has no `daily`, so that one opens Home. */
 export type TabId = 'home' | 'daily' | 'play' | 'profile';
 
 export type RootStackParamList = {

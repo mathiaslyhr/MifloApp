@@ -27,8 +27,30 @@ afterEach(async () => act(async () => tree.unmount()));
 const pressable = (match: (props: Record<string, unknown>) => boolean) =>
   tree.root.findAll(n => !!n.props.onPress && match(n.props));
 
-test('the start screen opens', () => {
-  expect(JSON.stringify(tree.toJSON())).toContain('Play a mate');
+const tabBar = () => pressable(p => p.accessibilityRole === 'tab');
+const openTab = () => tabBar().find(n => (n.props.accessibilityState as any).selected)?.props.accessibilityLabel;
+const press = (label: string) =>
+  act(async () => tabBar().find(n => n.props.accessibilityLabel === label)?.props.onPress());
+
+test('the nav bar goes between Home, Play and Profile', async () => {
+  expect(openTab()).toBe('Home');
+  await press('Play');
+  expect(openTab()).toBe('Play');
+  await press('Profile');
+  expect(openTab()).toBe('Profile');
+  expect(JSON.stringify(tree.toJSON())).toContain('Appearance');
+  await press('Home');
+  expect(JSON.stringify(tree.toJSON())).not.toContain('Appearance');
+});
+
+test('a tapped push or friend link opens the right page', async () => {
+  const go = (params: object) => act(async () => navigationRef.navigate('Tabs', params));
+  await go({tab: 'profile', at: 1});
+  expect(openTab()).toBe('Profile');
+  await go({tab: 'daily', at: 2});
+  expect(openTab()).toBe('Home');
+  await go({addCode: 'ABC123'});
+  expect(openTab()).toBe('Profile');
 });
 
 test('every other page has an arrow that leads back', async () => {

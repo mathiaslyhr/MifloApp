@@ -10,7 +10,7 @@ import {duelRecord, type DuelGame, type DuelRecord} from './duelRecord';
 
 export type Rival = {name: string; photo: string | null; record: DuelRecord};
 
-const KEY = 'start.rival';
+const KEY = 'rival';
 /** Each friend costs one call, so a very long list only looks at the first ones. */
 const MAX_FRIENDS = 20;
 
@@ -32,7 +32,7 @@ export async function fetchDuels(friendId: string): Promise<DuelGame[]> {
   }));
 }
 
-/** What the start screen showed last time, so it is there at once and offline. */
+/** The answer from last time, so a page has it at once and offline. */
 export async function cachedRival(): Promise<Rival | null> {
   try {
     const saved = await AsyncStorage.getItem(KEY);

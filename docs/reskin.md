@@ -37,10 +37,13 @@ To show results: `Form` (last games as W, D, L), `Shootout` (penalties: in, miss
 still to come) and `SplitBar` (two sides of one whole).
 
 **Loading** (`src/core/ui/boot`): the ball drops out of the island, bounces and
-becomes the logo on the start screen. Opened from an invite link, it only fades.
+fades away. If a page shows the logo and reports its `spot`, the ball lands there.
 
-**Start screen** (`src/screens/StartScreen.tsx`): how it stands against the friend
-you played last, from `src/core/stats/rival.ts`. Only games with two players count.
+**Nav bar** (`TabBar`, `src/screens/TabsScreen.tsx`): Home, Play and Profile. Home
+and Play are still empty. Profile holds dark and light.
+
+`src/core/stats/rival.ts` knows how it stands against the friend you played last.
+Only games with two players count. No page uses it yet.
 
 `src/core/navigation/RootNavigator.tsx` lists the pages that are still blank.
 Take a route off that list when its screen is built.
