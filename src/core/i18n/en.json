@@ -58,6 +58,27 @@
     "clear": "Clear search",
     "close": "Close search"
   },
+  "start": {
+    "you": "You",
+    "lead": "You lead {{name}}",
+    "trail": "{{name}} leads",
+    "level": "All square with {{name}}",
+    "games": "{{count}} game",
+    "games_plural": "{{count}} games",
+    "lastFive": "Last five",
+    "emptyTitle": "Ready for kick-off",
+    "emptyBody": "Your first five games land here",
+    "play": "Play a mate",
+    "join": "Join with a code"
+  },
+  "form": {
+    "win": "Won",
+    "draw": "Draw",
+    "loss": "Lost",
+    "winShort": "W",
+    "drawShort": "D",
+    "lossShort": "L"
+  },
   "home": {
     "greetingMorning": "Good morning",
     "greetingAfternoon": "Good afternoon",

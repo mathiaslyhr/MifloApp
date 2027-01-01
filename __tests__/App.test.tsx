@@ -27,8 +27,8 @@ afterEach(async () => act(async () => tree.unmount()));
 const pressable = (match: (props: Record<string, unknown>) => boolean) =>
   tree.root.findAll(n => !!n.props.onPress && match(n.props));
 
-test('the front page opens', () => {
-  expect(JSON.stringify(tree.toJSON())).toContain('Miflo');
+test('the start screen opens', () => {
+  expect(JSON.stringify(tree.toJSON())).toContain('Play a mate');
 });
 
 test('every other page has an arrow that leads back', async () => {

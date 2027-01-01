@@ -16,6 +16,11 @@ const web = {
     b.onResolve({filter: /^react-native-safe-area-context$/}, () => ({path: join(here, 'safe-area.jsx')}));
     // One copy of React, whoever asks.
     b.onResolve({filter: /^(react|react-dom)(\/.*)?$/}, a => ({path: require.resolve(a.path)}));
+    // Never the real server from here.
+    b.onResolve({filter: /supabase\/client$/}, a => ({path: a.path, namespace: 'offline'}));
+    b.onLoad({filter: /.*/, namespace: 'offline'}, () => ({
+      contents: 'export const supabase = null; export const ensureSession = async () => null; export const clearSession = async () => {};',
+    }));
     // Native modules answer everything with nothing.
     b.onResolve({filter: NATIVE}, a => ({path: a.path, namespace: 'native'}));
     b.onLoad({filter: /.*/, namespace: 'native'}, () => ({

@@ -1,7 +1,7 @@
 # Preview in the browser
 
-Draws the app's own code in a browser, so a change can be seen on any phone
-without Xcode. Full screen on a phone, in an iPhone frame on a computer.
+Draws the app's own code in a browser, to check a page where there is no Mac.
+To see the app on your phone, use `npm run phone` instead.
 
 ```bash
 cd tools/preview && npm install && npm run build

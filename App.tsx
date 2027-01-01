@@ -20,7 +20,7 @@ import {
   initFootballDataSync,
   maybeApplyPending,
 } from './src/data/football/remote/datasetSync';
-import {ErrorBoundary, ToastHost, initReduceMotion} from './src/core/ui';
+import {BootSplash, ErrorBoundary, ToastHost, initReduceMotion} from './src/core/ui';
 import {loadAppearance, useScheme} from './src/theme';
 import {UpdateGate} from './src/core/version';
 import {ensureSession} from './src/core/supabase/client';
@@ -171,6 +171,7 @@ function AppBody(): React.JSX.Element | null {
           <RootNavigator />
         </NavigationContainer>
       </UpdateGate>
+      <BootSplash />
       <ToastHost />
       {/* Old-phone approval prompt for a profile move: global, so it pops
           wherever the owner is when their new phone asks. */}

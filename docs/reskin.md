@@ -30,6 +30,17 @@ Copied from mathiaslyhr.dk. Only the brand colour differs: purple, not orange.
 
 `src/core/ui`: `Screen`, `Header` (the arrow back, on every page that is not a
 tab), `Text`, `Button`, `IconButton`, `Segments`, `Gradient`, `PressableScale`, toasts.
+`Card`, `Face` (photo or first letter), `Arrive` (fades in, one after the other) and
+`Count` (a number that counts).
+
+To show results: `Form` (last games as W, D, L), `Shootout` (penalties: in, missed,
+still to come) and `SplitBar` (two sides of one whole).
+
+**Loading** (`src/core/ui/boot`): the ball drops out of the island, bounces and
+becomes the logo on the start screen. Opened from an invite link, it only fades.
+
+**Start screen** (`src/screens/StartScreen.tsx`): how it stands against the friend
+you played last, from `src/core/stats/rival.ts`. Only games with two players count.
 
 `src/core/navigation/RootNavigator.tsx` lists the pages that are still blank.
 Take a route off that list when its screen is built.
@@ -62,7 +73,6 @@ git show 71bbf50:src/screens/LobbyScreen.tsx
 
 | New page | Read |
 | --- | --- |
-| Front page | `src/screens/tabs/HomeTab.tsx`, `PlayTab.tsx` |
 | First launch, making a profile | `src/screens/onboarding/` |
 | Join with a code | `src/screens/JoinScreen.tsx` |
 | Lobby, invite sheet | `src/screens/LobbyScreen.tsx`, `src/screens/lobby/` |

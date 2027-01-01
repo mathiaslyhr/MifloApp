@@ -58,6 +58,27 @@
     "clear": "Ryd søgning",
     "close": "Luk søgning"
   },
+  "start": {
+    "you": "Dig",
+    "lead": "Du fører over {{name}}",
+    "trail": "{{name}} fører",
+    "level": "Lige med {{name}}",
+    "games": "{{count}} kamp",
+    "games_plural": "{{count}} kampe",
+    "lastFive": "Sidste fem",
+    "emptyTitle": "Klar til kick-off",
+    "emptyBody": "Jeres første fem kampe lander her",
+    "play": "Spil mod en ven",
+    "join": "Deltag med en kode"
+  },
+  "form": {
+    "win": "Vundet",
+    "draw": "Uafgjort",
+    "loss": "Tabt",
+    "winShort": "V",
+    "drawShort": "U",
+    "lossShort": "T"
+  },
   "home": {
     "greetingMorning": "Godmorgen",
     "greetingAfternoon": "God eftermiddag",
