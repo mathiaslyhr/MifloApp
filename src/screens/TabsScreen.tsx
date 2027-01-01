@@ -7,24 +7,24 @@ import type {RootStackParamList} from '../core/navigation';
 import {
   Arrive,
   Mark,
+  PitchIcon,
+  PressableScale,
   Screen,
   TabBar,
   TAB_BAR_SPACE,
-  TAB_ICON,
   Text,
-  useBootStore,
 } from '../core/ui';
+import {haptics} from '../core/haptics';
 import {spacing} from '../theme';
 import {AppearancePicker} from './AppearancePicker';
 
 const TABS = [
-  {
-    value: 'home',
-    icon: (on: boolean, color: string) => <Mark size={TAB_ICON} off={on ? undefined : color} />,
-  },
-  {value: 'play', icon: (_: boolean, color: string) => <Rocket size={TAB_ICON} strokeWidth={2} color={color} />},
-  {value: 'profile', icon: (_: boolean, color: string) => <CircleUserRound size={TAB_ICON} strokeWidth={2} color={color} />},
+  {value: 'home', icon: PitchIcon},
+  {value: 'play', icon: Rocket},
+  {value: 'profile', icon: CircleUserRound},
 ] as const;
+
+const LOGO = 168;
 
 type Tab = (typeof TABS)[number]['value'];
 
@@ -33,7 +33,6 @@ export function TabsScreen() {
   const {t} = useTranslation();
   const {params} = useRoute<RouteProp<RootStackParamList, 'Tabs'>>();
   const [tab, setTab] = useState<Tab>('home');
-  const landed = useBootStore(s => s.phase) !== 'play';
 
   // A tapped push or link asks for a page. Friends live on Profile.
   useEffect(() => {
@@ -55,14 +54,26 @@ export function TabsScreen() {
           </Arrive>
         )}
       </Screen>
+      {tab === 'home' ? (
+        // The middle of the whole screen, where the loading ball started.
+        <View style={styles.middle} pointerEvents="box-none">
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={t('tabs.play')}
+            onPress={() => {
+              haptics.tap();
+              setTab('play');
+            }}>
+            <Mark size={LOGO} />
+          </PressableScale>
+        </View>
+      ) : null}
       <View style={styles.dock} pointerEvents="box-none">
-        <Arrive when={landed}>
-          <TabBar
-            tabs={TABS.map(x => ({...x, label: t(`tabs.${x.value}`)}))}
-            value={tab}
-            onChange={setTab}
-          />
-        </Arrive>
+        <TabBar
+          tabs={TABS.map(x => ({...x, label: t(`tabs.${x.value}`)}))}
+          value={tab}
+          onChange={setTab}
+        />
       </View>
     </View>
   );
@@ -72,5 +83,6 @@ const styles = StyleSheet.create({
   root: {flex: 1},
   page: {paddingBottom: TAB_BAR_SPACE},
   title: {paddingTop: spacing.md},
+  middle: {...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center'},
   dock: {position: 'absolute', left: 0, right: 0, bottom: 0},
 });

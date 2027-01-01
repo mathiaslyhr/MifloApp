@@ -43,11 +43,13 @@ has no arrow (`<Header over>`): a purple `Done` at the bottom leads back instead
 To show results: `Form` (last games as W, D, L), `Shootout` (penalties: in, missed,
 still to come) and `SplitBar` (two sides of one whole).
 
-**Loading** (`src/core/ui/boot`): the ball drops out of the island, bounces and
-fades away. If a page shows the logo and reports its `spot`, the ball lands there.
+**Loading** (`BootSplash`): the ball starts in the middle and grows in one even
+movement, without a pause, until you go through it and the page is there.
 
-**Nav bar** (`TabBar`, `src/screens/TabsScreen.tsx`): Home (the ball), Play
-(a rocket) and Profile. Home and Play are still empty. Profile holds dark and light.
+**Nav bar** (`TabBar`, `src/screens/TabsScreen.tsx`): Home (a pitch: your home
+ground), Play
+(a rocket) and Profile. Home is only the logo in
+the middle, a button that leads to Play. Play is still empty. Profile holds dark and light.
 
 `src/core/stats/rival.ts` knows how it stands against the friend you played last.
 Only games with two players count. No page uses it yet.

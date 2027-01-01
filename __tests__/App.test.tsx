@@ -43,6 +43,12 @@ test('the nav bar goes between Home, Play and Profile', async () => {
   expect(JSON.stringify(tree.toJSON())).not.toContain('Appearance');
 });
 
+test('the logo on Home is a button that leads to Play', async () => {
+  const [logo] = pressable(p => p.accessibilityRole === 'button' && p.accessibilityLabel === 'Play');
+  await act(async () => (logo.props.onPress as () => void)());
+  expect(openTab()).toBe('Play');
+});
+
 test('a tapped push or friend link opens the right page', async () => {
   const go = (params: object) => act(async () => navigationRef.navigate('Tabs', params));
   await go({tab: 'profile', at: 1});

@@ -1,8 +1,7 @@
 /** Shared building blocks. `import {Screen, Button, Text} from '../core/ui';` */
 export {showChoiceSheet} from './actionSheet';
 export {Arrive} from './Arrive';
-export {BootSplash} from './boot/BootSplash';
-export {useBootStore} from './boot/bootStore';
+export {BootSplash} from './BootSplash';
 export {Button} from './Button';
 export {Card} from './Card';
 export {Count} from './Count';
@@ -14,13 +13,14 @@ export {Gradient} from './Gradient';
 export {Header} from './Header';
 export {IconButton} from './IconButton';
 export {Mark} from './Mark';
+export {PitchIcon} from './PitchIcon';
 export {PressableScale} from './PressableScale';
 export {getReduceMotion, initReduceMotion, useReduceMotion} from './reduceMotion';
 export {Screen} from './Screen';
 export {Segments} from './Segments';
 export {Shootout} from './Shootout';
 export {SplitBar} from './SplitBar';
-export {TabBar, TAB_BAR_SPACE, TAB_ICON} from './TabBar';
+export {TabBar, TAB_BAR_SPACE} from './TabBar';
 export {Text} from './Text';
 export {ToastHost} from './toast/ToastHost';
 export {toast, useToast, useToastStore} from './toast/toastStore';
