@@ -87,11 +87,11 @@ export const subscribeRoom = (id, call, closed) =>
   watch(id, r => r.room, call, () => closed?.({selfIsHost: all()[id]?.room.hostId === me}));
 export const subscribePlayers = (id, call) => watch(id, r => r.players, call);
 
-export function subscribeSpots(id, userId, call) {
-  const stop = watch(id, r => r.spots ?? [], call);
+export function subscribeSpots(id, userId, call, topic = 'spots') {
+  const stop = watch(id, r => r[topic] ?? [], call);
   const pick = spot =>
     change(id, r => {
-      r.spots = [...(r.spots ?? []).filter(p => p.userId !== userId), {userId, spot, at: Date.now()}];
+      r[topic] = [...(r[topic] ?? []).filter(p => p.userId !== userId), {userId, spot, at: Date.now()}];
     });
   return {pick, stop};
 }

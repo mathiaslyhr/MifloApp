@@ -22,6 +22,8 @@ const mockServer = {
   named: true,
   spots: [] as any[],
   onSpots: new Set<(p: any[]) => void>(),
+  onLooks: new Set<(p: any[]) => void>(),
+  looked: [] as number[],
 };
 const mockRoom = (status = 'lobby', gameType = 'unset') => ({
   id: 'r1', code: 'K7QX', hostId: 'host', status, gameType,
@@ -76,7 +78,11 @@ jest.mock('../src/core/rooms/roomService', () => ({
   recordGameResults: async () => {},
   returnToLobby: async () => mockPush(mockRoom()),
   leaveRoom: (...a: []) => mockServer.leave(...a),
-  subscribeSpots: (_: string, userId: string, cb: any) => {
+  subscribeSpots: (_: string, userId: string, cb: any, topic?: string) => {
+    if (topic === 'looking') {
+      mockServer.onLooks.add(cb);
+      return {pick: (spot: number) => mockServer.looked.push(spot), stop: () => mockServer.onLooks.delete(cb)};
+    }
     mockServer.onSpots.add(cb);
     cb(mockServer.spots);
     return {
@@ -123,7 +129,7 @@ const toJoin = () =>
   );
 
 beforeEach(async () => {
-  Object.assign(mockServer, {me: 'host', players: [host], named: true, spots: []});
+  Object.assign(mockServer, {me: 'host', players: [host], named: true, spots: [], looked: []});
   mockServer.leave.mockClear();
   useToastStore.setState({toasts: []});
   await open();
@@ -190,6 +196,13 @@ test('Hattrick: a right answer takes the box, a wrong one passes the turn, three
   });
   expect(shown()).toContain("Jonas's turn");
   expect(boxes()).toHaveLength(0);
+  // You can follow which box Jonas has open.
+  const look = (spot: number) =>
+    act(async () => mockServer.onLooks.forEach(f => f([{userId: 'guest', spot, at: Date.now()}])));
+  await look(5);
+  expect(shown()).toContain('Real Madrid + Portugal');
+  await look(-1);
+  expect(shown()).not.toContain('Real Madrid + Portugal');
 
   await set({turnUserId: 'host'});
   expect(shown()).toContain('Your turn');
@@ -197,9 +210,11 @@ test('Hattrick: a right answer takes the box, a wrong one passes the turn, three
   await answer(0, 'Ronaldo, Cristiano');
   expect(game().board[0]).toBeNull();
   expect(game().turnUserId).toBe('guest');
+  // The others saw the box open and close.
+  expect(mockServer.looked).toEqual([0, -1]);
   // Everyone sees what was answered, and where.
   expect(tree.root.findByType(Board).props.verdict).toMatchObject({cell: 0, right: false});
-  expect(shown()).toContain('Wrong');
+  expect(shown()).toMatch(/Off the post|Over the bar|Saved!|Wide!|Off the bar/);
 
   for (const [cell, id] of [[0, 'Messi, Lionel'], [1, 'Henry, Thierry'], [2, 'Deco']] as const) {
     await set({turnUserId: 'host'});

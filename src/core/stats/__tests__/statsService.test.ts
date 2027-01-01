@@ -17,6 +17,7 @@ function result(over: Partial<GameResult>): GameResult {
     topicIds: ['all'],
     questionCount: 10,
     playedAt: '2026-06-29T12:00:00.000Z',
+    stats: null,
     ...over,
   };
 }

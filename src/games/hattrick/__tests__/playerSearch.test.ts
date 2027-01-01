@@ -54,4 +54,28 @@ describe('scoreFootballer / searchPlayers ranking', () => {
     expect(searchPlayers(POOL, 'g', ['Gavi'])).not.toContain(gavi);
     expect(searchPlayers(POOL, '   ')).toEqual([]);
   });
+
+  it('counts first names and surnames the same', () => {
+    const eriksen = player('Eriksen, Christian', 'Christian Eriksen');
+    const bailly = player('Bailly, Eric', 'Eric Bailly');
+    const cantona = player('Cantona, Eric', 'Eric Cantona');
+    expect(searchPlayers([cantona, bailly, eriksen], 'er')).toEqual([eriksen, bailly, cantona]);
+  });
+
+  it('takes the words in any order, and a surname of more than one word', () => {
+    const thiago = player('Silva, Thiago', 'Thiago Silva');
+    const dijk = player('van Dijk, Virgil', 'Virgil van Dijk');
+    expect(searchPlayers([thiago, dijk], 'silva th')).toEqual([thiago]);
+    expect(searchPlayers([thiago, dijk], 'van di')).toEqual([dijk]);
+    expect(searchPlayers([thiago, dijk], 'dijk')).toEqual([dijk]);
+  });
+
+  it('forgives a spelling slip when nobody is called that', () => {
+    const schmeichel = player('Schmeichel, Peter', 'Peter Schmeichel');
+    const zlatan = player('Ibrahimović, Zlatan', 'Zlatan Ibrahimović');
+    const pool = [...POOL, schmeichel, zlatan];
+    expect(searchPlayers(pool, 'schmeichal')).toEqual([schmeichel]);
+    expect(searchPlayers(pool, 'ibrahimowich')).toEqual([zlatan]);
+    expect(searchPlayers(pool, 'griesman')).toEqual([griezmann]);
+  });
 });

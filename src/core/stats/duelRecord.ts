@@ -1,8 +1,19 @@
 /** Adds up the games between two people. No backend, so it is easy to test. */
 
+import type {GameStats} from './totals';
+
 export type Outcome = 'win' | 'draw' | 'loss';
 
-export type DuelGame = {playedAt: string; players: number; won: boolean; lost: boolean};
+export type DuelGame = {
+  playedAt: string;
+  players: number;
+  won: boolean;
+  lost: boolean;
+  gameType?: string;
+  /** What the game saved about each of you. Add them up with `addStats`. */
+  mine?: GameStats | null;
+  theirs?: GameStats | null;
+};
 
 export type DuelRecord = {
   games: number;

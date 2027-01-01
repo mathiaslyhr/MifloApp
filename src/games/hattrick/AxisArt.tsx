@@ -45,7 +45,7 @@ export function AxisArt({criterion, size, full}: Props) {
           />
         )}
       </View>
-      <Text variant="small" color="soft" align="center" numberOfLines={1} maxFontSizeMultiplier={1}>
+      <Text variant="small" color="soft" align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1} style={full ? styles.small : null}>
         {name}
       </Text>
     </View>
@@ -58,5 +58,7 @@ const surname = (playerId: string) => (getById(playerId) ? playerId.split(',')[0
 const styles = StyleSheet.create({
   axis: {alignItems: 'center', gap: spacing.xs, maxWidth: '100%'},
   art: {alignItems: 'center', justifyContent: 'center'},
+  // Room for "Manchester United" twice on one line.
+  small: {fontSize: 12, lineHeight: 16},
   disc: {backgroundColor: '#F2F2F3', borderRadius: radii.pill},
 });

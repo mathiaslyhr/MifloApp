@@ -14,7 +14,6 @@ export type SearchableFootballer = {
   name: string;
   fullName?: string;
   nicknames?: readonly string[];
-  tags?: readonly string[];
 };
 
 /** Strip accents and lowercase, so "João"/"Müller" match plain ASCII input.
@@ -57,71 +56,133 @@ export function foldSearch(s: string): string {
   return fold(s).replace(/[ıøłßđðþæœħŋə]/g, c => ATOMIC_LETTERS[c] ?? c);
 }
 
+/** A name cut into what people search for. Folding 14,000 names takes time, so it is kept. */
+type Parts = {
+  of: string;
+  name: string;
+  first: string;
+  last: string;
+  words: string[];
+  nicks: string[];
+  full: string;
+};
+const known = new WeakMap<SearchableFootballer, Parts>();
+
+function partsOf(f: SearchableFootballer): Parts {
+  const before = known.get(f);
+  if (before?.of === f.name) {
+    return before;
+  }
+  const name = foldSearch(f.name);
+  const words = name.split(/[\s-]+/);
+  // The id ('van Dijk, Virgil') knows where the surname starts.
+  const filed = foldSearch(f.id.split(',')[0]);
+  const last = name.endsWith(` ${filed}`) ? filed : words[words.length - 1];
+  const parts = {
+    of: f.name,
+    name,
+    first: name === last ? '' : name.slice(0, -last.length).trim(),
+    last,
+    words,
+    nicks: (f.nicknames ?? []).map(foldSearch),
+    full: f.fullName ? foldSearch(f.fullName) : '',
+  };
+  known.set(f, parts);
+  return parts;
+}
+
 /**
  * Relevance of a footballer to a folded query, higher = better. 0 = no match.
- *  5 exact name / nickname · 4 full-name prefix · 3 name-token or nickname prefix
- *  2 full-name-token prefix · 1 substring anywhere.
+ *  5 the first name, the surname, the whole name or a nickname is just that
+ *  4 one of them starts with it
+ *  3 every word typed starts a word of the name, in any order ("silva th")
+ *  2 the same in the full name · 1 somewhere inside.
+ * First names and surnames count the same.
  */
 export function scoreFootballer(f: SearchableFootballer, q: string): number {
   if (!q) {
     return 0;
   }
-  const name = foldSearch(f.name);
-  const nameTokens = name.split(/\s+/);
-  const full = f.fullName ? foldSearch(f.fullName) : '';
-  const fullTokens = full ? full.split(/\s+/) : [];
-  const nicks = (f.nicknames ?? []).map(foldSearch);
-
-  if (name === q || nicks.includes(q)) {
+  const {name, first, last, words, nicks, full} = partsOf(f);
+  const whole = [name, first, last, ...nicks];
+  if (whole.includes(q)) {
     return 5;
   }
-  if (name.startsWith(q)) {
+  if (whole.some(part => part.startsWith(q))) {
     return 4;
   }
-  if (nameTokens.some(t => t.startsWith(q)) || nicks.some(n => n.startsWith(q))) {
+  const typed = q.split(/[\s-]+/);
+  const starts = (among: string[]) => typed.every(t => among.some(w => w.startsWith(t)));
+  if (starts(words)) {
     return 3;
   }
-  if (full.startsWith(q) || fullTokens.some(t => t.startsWith(q))) {
+  if (full && starts(full.split(/[\s-]+/))) {
     return 2;
   }
-  if (name.includes(q) || full.includes(q) || nicks.some(n => n.includes(q))) {
-    return 1;
-  }
-  return 0;
+  return name.includes(q) || full.includes(q) || nicks.some(n => n.includes(q)) ? 1 : 0;
 }
 
+/** Whether a word starts with what was typed, give or take `slips` wrong letters. */
+function nearly(typed: string, word: string, slips: number): boolean {
+  let row = Array.from({length: word.length + 1}, (_, i) => i);
+  for (let i = 1; i <= typed.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= word.length; j++) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (typed[i - 1] === word[j - 1] ? 0 : 1));
+    }
+    if (Math.min(...next) > slips) {
+      return false;
+    }
+    row = next;
+  }
+  return Math.min(...row) <= slips;
+}
+
+/** Spelling slips are only looked for when hardly anybody matches. */
+const FEW = 3;
+/** One slip in a short word, two in a long one. */
+const slipsIn = (word: string) => (word.length >= 8 ? 2 : word.length >= 4 ? 1 : 0);
+
 /**
- * Ranked, deduped search over `pool`, excluding `usedIds`. Ties go to
- * known players over deep cuts (typing "silva" must not bury Bernardo under a
- * dozen reserves), then alphabetically by display name. Returns at most `limit` entries.
+ * Ranked, deduped search over `pool`, excluding `usedIds`. The best fit comes
+ * first. Among equally good ones, those whose surname fits and those whose first
+ * name does take turns, each in alphabetical order, so "er" shows both Eriksen and
+ * Eric. With hardly any hits it also takes names spelled nearly like it. Nothing
+ * is said about who is famous. Returns at most `limit` entries.
  */
 export function searchPlayers<T extends SearchableFootballer>(
   pool: readonly T[],
   rawQuery: string,
   usedIds: readonly string[] = [],
-  limit = 40,
+  limit = 60,
 ): T[] {
   const q = foldSearch(rawQuery);
   if (!q) {
     return [];
   }
   const used = new Set(usedIds);
-  const scored: {f: T; score: number}[] = [];
-  for (const f of pool) {
-    if (used.has(f.id)) {
-      continue;
-    }
-    const score = scoreFootballer(f, q);
-    if (score > 0) {
-      scored.push({f, score});
+  const free = pool.filter(f => !used.has(f.id));
+  const byName = (a: T, b: T) =>
+    partsOf(a).last.localeCompare(partsOf(b).last) || partsOf(a).first.localeCompare(partsOf(b).first);
+
+  const tiers: T[][] = [[], [], [], [], [], []];
+  free.forEach(f => tiers[scoreFootballer(f, q)].push(f));
+  const out: T[] = [];
+  for (let score = 5; score > 0 && out.length < limit; score--) {
+    const tier = tiers[score].sort(byName);
+    const surname = tier.filter(f => partsOf(f).last.startsWith(q));
+    const others = tier.filter(f => !partsOf(f).last.startsWith(q));
+    for (let i = 0; i < Math.max(surname.length, others.length); i++) {
+      out.push(...surname.slice(i, i + 1), ...others.slice(i, i + 1));
     }
   }
-  const deep = (f: T) => ((f.tags ?? []).includes('deep-cut') ? 1 : 0);
-  scored.sort(
-    (a, b) =>
-      b.score - a.score ||
-      deep(a.f) - deep(b.f) ||
-      a.f.name.localeCompare(b.f.name),
-  );
-  return scored.slice(0, limit).map(s => s.f);
+
+  const typed = q.split(/[\s-]+/);
+  if (out.length < FEW && typed.some(t => slipsIn(t) > 0)) {
+    const near = tiers[0].filter(f =>
+      typed.every(t => partsOf(f).words.some(w => nearly(t, w, slipsIn(t)))),
+    );
+    out.push(...near.sort(byName));
+  }
+  return out.slice(0, limit);
 }

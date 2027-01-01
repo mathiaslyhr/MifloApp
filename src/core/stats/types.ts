@@ -4,6 +4,8 @@
  * src/core/rooms/types.ts and src/data/football).
  */
 
+import type {GameStats} from './totals';
+
 /** One finished game, from the local player's point of view. */
 export type GameResult = {
   id: string;
@@ -18,6 +20,8 @@ export type GameResult = {
   topicIds: string[];
   questionCount: number | null;
   playedAt: string;
+  /** What the game saved about you. Null for games from before it did. */
+  stats: GameStats | null;
 };
 
 /** Aggregated career stats across all of this device's games. */
@@ -37,4 +41,5 @@ export type ResultEntry = {
   score: number;
   rank: number;
   is_winner: boolean;
+  stats?: GameStats;
 };

@@ -29,6 +29,9 @@ export async function fetchDuels(friendId: string): Promise<DuelGame[]> {
     players: row.total_players,
     won: row.mine.is_winner,
     lost: row.theirs.is_winner,
+    gameType: row.game_type,
+    mine: row.mine.stats ?? null,
+    theirs: row.theirs.stats ?? null,
   }));
 }
 

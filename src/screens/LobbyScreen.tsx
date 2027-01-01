@@ -2,8 +2,8 @@ import React, {useEffect, useRef, useState} from 'react';
 import {Alert, Share, StyleSheet, View} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Lock, LockOpen, UsersRound} from 'lucide-react-native';
-import {Button, Header, PressableScale, Rule, Screen, Text, toast} from '../core/ui';
+import {Gamepad2, Lock, LockOpen, Play, UsersRound} from 'lucide-react-native';
+import {FloatBar, Header, PressableScale, Rule, Screen, Text, toast} from '../core/ui';
 import {JOIN_URL_BASE} from '../core/config';
 import {haptics} from '../core/haptics';
 import type {RootStackParamList} from '../core/navigation';
@@ -161,21 +161,21 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
         </>
       }
       foot={
-        <View style={styles.foot}>
-          {running ? (
-            <Button look="main" label={t('lobby.rejoin')} onPress={() => navigation.navigate(running, {roomId})} />
-          ) : isHost ? (
-            <Button
-              look="main"
-              label={t('lobby.pickGame')}
-              onPress={() => navigation.navigate('GamePicker', {roomId})}
-            />
-          ) : room && myId ? (
-            <Text color="soft" align="center" style={styles.waiting}>
-              {t('lobby.waiting')}
-            </Text>
-          ) : null}
-        </View>
+        running ? (
+          <FloatBar
+            key="rejoin"
+            actions={[{label: t('lobby.rejoin'), icon: Play, main: true, onPress: () => navigation.navigate(running, {roomId})}]}
+          />
+        ) : isHost ? (
+          <FloatBar
+            key="pick"
+            actions={[
+              {label: t('lobby.pickGame'), icon: Gamepad2, main: true, onPress: () => navigation.navigate('GamePicker', {roomId})},
+            ]}
+          />
+        ) : room && myId ? (
+          <FloatBar key="wait" text={t('lobby.waiting')} />
+        ) : null
       }>
       {room && myId && players.length > 0 ? (
         <>
@@ -215,6 +215,4 @@ const styles = StyleSheet.create({
   fact: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
   letters: {letterSpacing: 2},
   bench: {paddingVertical: spacing.lg, gap: spacing.md},
-  foot: {minHeight: 64, justifyContent: 'flex-end', paddingTop: spacing.md, paddingBottom: spacing.sm},
-  waiting: {height: 48, lineHeight: 48},
 });

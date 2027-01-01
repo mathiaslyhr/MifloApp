@@ -23,6 +23,7 @@ export {Row, ROW_INDENT, Rule, Tag} from './Row';
 export {Screen} from './Screen';
 export {FreeSeat, Seat} from './Seat';
 export {Segments} from './Segments';
+export {FloatBar, type FloatAction} from './FloatBar';
 export {Shootout} from './Shootout';
 export {SplitBar} from './SplitBar';
 export {TabBar, TAB_BAR_SPACE} from './TabBar';

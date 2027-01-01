@@ -770,10 +770,18 @@
     "accuracy": "Træfsikkerhed",
     "perTurn": "Tid pr. tur",
     "ofRight": "{{right}} af {{all}} rigtige",
-    "correct": "Rigtigt",
-    "notRight": "Forkert",
     "right": "Rigtige",
-    "wrong": "Forkerte"
+    "wrong": "Forkerte",
+    "goal1": "Mål!",
+    "miss1": "På stolpen",
+    "goal2": "Helt oppe i hjørnet!",
+    "miss2": "Over mål",
+    "goal3": "Lige i nettet!",
+    "miss3": "Reddet!",
+    "goal4": "Iskoldt!",
+    "miss4": "Forbi!",
+    "goal5": "Drømmemål!",
+    "miss5": "På overliggeren"
   },
   "redCard": {
     "title": "Red Card",

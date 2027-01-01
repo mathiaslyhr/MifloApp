@@ -770,10 +770,18 @@
     "accuracy": "Accuracy",
     "perTurn": "Time per turn",
     "ofRight": "{{right}} of {{all}} right",
-    "correct": "Correct",
-    "notRight": "Wrong",
     "right": "Right",
-    "wrong": "Wrong"
+    "wrong": "Wrong",
+    "goal1": "Goal!",
+    "miss1": "Off the post",
+    "goal2": "Top corner!",
+    "miss2": "Over the bar",
+    "goal3": "Back of the net!",
+    "miss3": "Saved!",
+    "goal4": "Clinical!",
+    "miss4": "Wide!",
+    "goal5": "Worldie!",
+    "miss5": "Off the bar"
   },
   "redCard": {
     "title": "Red Card",

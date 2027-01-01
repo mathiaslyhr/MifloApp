@@ -1,5 +1,6 @@
 import React, {useDeferredValue, useEffect, useMemo, useRef, useState} from 'react';
 import {Image, Modal, StyleSheet, TextInput, View} from 'react-native';
+import {Link2} from 'lucide-react-native';
 import {useTranslation} from 'react-i18next';
 import type {Criterion} from '../../data/football';
 import {Header, PressableScale, Screen, Text} from '../../core/ui';
@@ -9,15 +10,12 @@ import {AxisArt} from './AxisArt';
 import {criterionLabel} from './grid';
 import {NameLines} from './NameLines';
 
-/** Long enough to see the tile turn green or red. */
-const SEEN = 550;
-
 type Props = {
   /** What the player has to fit. Nothing chosen means it is closed. */
   asks: {row: Criterion; col: Criterion} | null;
   used: readonly string[];
-  /** Your answer. Says whether it was right. */
-  onPick: (playerId: string) => boolean;
+  /** Your answer. The board shows whether it was right. */
+  onPick: (playerId: string) => void;
   onClose: () => void;
 };
 
@@ -26,28 +24,25 @@ export function PlayerPicker({asks, used, onPick, onClose}: Props) {
   const {t} = useTranslation();
   const colors = useColors();
   const [text, setText] = useState('');
-  const [answer, setAnswer] = useState<{id: string; right: boolean} | null>(null);
   const wanted = useDeferredValue(text).trim();
   const found = useMemo(
     () => (wanted.length < 2 ? [] : (playerSource(used).search(wanted) as SearchItem[])),
-    // An answer must not take its own tile away before you have seen the colour.
+    // The list stands still while the page slides away with your answer on it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [wanted],
   );
   const open = asks !== null;
   useEffect(() => {
-    setText('');
-    setAnswer(null);
-  }, [open]);
-
-  const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(closing.current), []);
-  function pick(id: string) {
-    if (!answer) {
-      setAnswer({id, right: onPick(id)});
-      closing.current = setTimeout(onClose, SEEN);
+    if (open) {
+      setText('');
     }
-  }
+  }, [open]);
+  // Still shown while it slides away.
+  const last = useRef(asks);
+  useEffect(() => {
+    last.current = asks ?? last.current;
+  }, [asks]);
+  const shown = asks ?? last.current;
 
   return (
     <Modal visible={open} animationType="slide" onRequestClose={onClose}>
@@ -55,16 +50,19 @@ export function PlayerPicker({asks, used, onPick, onClose}: Props) {
         top={
           <View style={styles.top}>
             <Header
-              title={asks ? `${criterionLabel(asks.row)}, ${criterionLabel(asks.col)}` : ''}
+              title={shown ? `${criterionLabel(shown.row)}, ${criterionLabel(shown.col)}` : ''}
               onBack={onClose}
               center={
-                asks ? (
+                shown ? (
                   <View style={styles.asks}>
                     <View style={styles.ask}>
-                      <AxisArt criterion={asks.row} size={30} full />
+                      <AxisArt criterion={shown.row} size={30} full />
+                    </View>
+                    <View style={[styles.link, {backgroundColor: colors.up, borderColor: colors.edge}]}>
+                      <Link2 size={14} strokeWidth={2} color={colors.soft} />
                     </View>
                     <View style={styles.ask}>
-                      <AxisArt criterion={asks.col} size={30} full />
+                      <AxisArt criterion={shown.col} size={30} full />
                     </View>
                   </View>
                 ) : undefined
@@ -90,32 +88,24 @@ export function PlayerPicker({asks, used, onPick, onClose}: Props) {
           </View>
         }
         style={styles.tiles}>
-        {found.map(player => {
-          const chosen = answer?.id === player.id;
-          const verdict = answer?.right ? colors.plus : colors.minus;
-          return (
+        {found.map(player => (
             <PressableScale
               key={player.id}
               accessibilityRole="button"
               accessibilityLabel={player.label}
-              onPress={() => pick(player.id)}
+              onPress={() => onPick(player.id)}
               containerStyle={styles.third}
               style={[
                 styles.tile,
-                {
-                  backgroundColor: chosen ? verdict : colors.up,
-                  borderColor: chosen ? verdict : colors.frame,
-                },
+                {backgroundColor: colors.up, borderColor: colors.frame},
               ]}>
               {player.image ? <Image source={player.image} resizeMode="contain" style={styles.art} /> : null}
               <NameLines
                 player={{id: player.id, name: player.label}}
                 width={NAME_WIDTH}
-                ink={chosen ? colors.page : undefined}
               />
             </PressableScale>
-          );
-        })}
+        ))}
         {wanted.length >= 2 && found.length === 0 ? (
           <Text color="soft" align="center" style={styles.none}>
             {t('hattrick.noPlayers')}
@@ -132,8 +122,16 @@ const NAME_WIDTH = 92;
 
 const styles = StyleSheet.create({
   top: {gap: spacing.md, paddingBottom: spacing.md},
-  asks: {flexDirection: 'row'},
-  ask: {width: 124, alignItems: 'center'},
+  asks: {flexDirection: 'row', alignItems: 'center'},
+  ask: {width: 112, alignItems: 'center'},
+  link: {
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderRadius: radii.pill,
+  },
   field: {height: 48, paddingHorizontal: spacing.xl, paddingVertical: 0, borderWidth: 1, borderRadius: radii.pill},
   // Three in a row; the gap is padding on each, so the widths always add up.
   tiles: {flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -GAP / 2},

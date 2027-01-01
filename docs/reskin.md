@@ -94,11 +94,30 @@ a row or, after a tie, with the most right answers. Points are worked out from t
 (`matchScores`), so an agreed tie on the server counts too. `stats` on the state holds right,
 wrong and thinking time for the match stats under the grid.
 
-Every player has one colour (`playerColors`), used for their points, the ring around their
-boxes and their stats. Four colours always mean the same: green right, red wrong, orange look
-here, blue just so you know. The header (`TurnInfo`) says all the game has to say, with the
-latest guesses of whoever is on turn. Toasts are only for the network and for players who
-come and go. Names stand on two lines and never break inside a word (`NameLines`).
+Calm is the rule here: a name stands in one place, and colour is only used where it says
+something. Every player has one colour (`playerColors`, painted with `usePlayerLook`): the first
+white, or black in light mode, the second pink. It is on their boxes, in the time bar and as a
+dot by their name, nowhere else. Green is right, red wrong, orange look here, blue just so you
+know. The clock glides from plain to orange to red.
+
+The header has one line with what the game has to say. Under it the scoreboard (`Standing`):
+each player's name, guesses and points, with the ones who wait dimmed. Only whoever is on turn
+has a dashed ring, for the next guess. `LOOK` in `HattrickScreen` switches
+to the other idea, `MatchHeader`: the score in the header and the guessed names where goalscorers
+usually stand. One of the two goes when it is decided. While someone else has a box open you see which
+(`useLooking`, live between the phones, never saved, never what they type). Toasts are only for
+the network and for players who come and go. Names stand on two lines and never break inside a
+word (`NameLines`). Searching (`playerSearch.ts`) counts first names and surnames the same,
+forgives small slips, and says nothing about who is famous.
+
+What you can do at the bottom of a page floats like the nav bar: `FloatBar` in the `foot` of a
+`Screen`.
+
+Each finished board is saved per player with its own numbers (`boardStats`: right, wrong,
+turns, ms, points) in `game_results.stats`. **This needs `supabase/migrations/0053_result_stats.sql`
+run in the Supabase SQL editor.** Until then everything works, but the numbers are not kept.
+`fetchMyResults` + `totalsByGame` give your own per game, `fetchDuels` + `addStats` you against
+one friend. No page shows them yet.
 
 `src/core/stats/rival.ts` knows how it stands against the friend you played last.
 Only games with two players count. Not shown yet: it does not belong on Home.

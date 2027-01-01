@@ -3,24 +3,33 @@ import {Animated, StyleSheet, View} from 'react-native';
 import {useTranslation} from 'react-i18next';
 import {getById, type Criterion} from '../../data/football';
 import {getReduceMotion, PressableScale} from '../../core/ui';
-import {curve, motion, radii, useColors} from '../../theme';
+import {curve, motion, radii, tones, useColors, usePlayerLook} from '../../theme';
 import {AxisArt} from './AxisArt';
 import {cellCriteria} from './engine';
 import {criterionLabel} from './grid';
 import {NameLines} from './NameLines';
 import type {GridState} from './types';
 
-/** An answer that just came in, shown in green or red for a moment. */
-export type Verdict = {cell: number; right: boolean; footballerId: string; seq: string};
+/** An answer that just came in: a right one pops in, a wrong one shows in red and goes again. */
+export type Verdict = {
+  cell: number;
+  right: boolean;
+  footballerId: string;
+  seq: string;
+  /** Milliseconds to wait, for the one who answered and still has the search in front. */
+  delay: number;
+};
 
-/** How long the green or the red stays, before it fades to how the board is now. */
-export const HOLD = 1300;
+/** How long everyone gets to see how it went. */
+export const HOLD = 1900;
 
 type Props = {
   state: GridState;
   verdict: Verdict | null;
   /** Names to show in grey in the boxes nobody took. */
   examples: ReadonlyMap<number, {id: string; name: string}>;
+  /** The box the player on turn has open on their own phone. */
+  open?: {cell: number; color: string};
   /** What stands in the corner. */
   corner: React.ReactNode;
   /** Someone wants to read what a row or a column is. */
@@ -30,8 +39,9 @@ type Props = {
 };
 
 /** One grid, four by four: what the rows and columns ask for, and the nine boxes. */
-export function Board({state, verdict, examples, corner, onAsk, onPick}: Props) {
+export function Board({state, verdict, examples, open, corner, onAsk, onPick}: Props) {
   const colors = useColors();
+  const lookOf = usePlayerLook();
   const right = {borderRightWidth: 1, borderColor: colors.frame};
   return (
     <View style={[styles.board, {borderColor: colors.frame, backgroundColor: colors.up}]}>
@@ -52,8 +62,17 @@ export function Board({state, verdict, examples, corner, onAsk, onPick}: Props) 
             const cell = row * 3 + col;
             return (
               <View key={col} style={[styles.cell, col < 2 ? right : null]}>
-                <Box state={state} cell={cell} example={examples.get(cell)} onPick={onPick} />
-                {verdict?.cell === cell ? <Flash key={verdict.seq} verdict={verdict} /> : null}
+                <Box
+                  state={state}
+                  cell={cell}
+                  pop={verdict?.right && verdict.cell === cell ? verdict.delay : undefined}
+                  example={examples.get(cell)}
+                  onPick={onPick}
+                />
+                {open?.cell === cell ? (
+                  <View pointerEvents="none" style={[styles.open, {borderColor: lookOf(open.color).fill}]} />
+                ) : null}
+                {verdict?.cell === cell && !verdict.right ? <Flash key={verdict.seq} verdict={verdict} /> : null}
               </View>
             );
           })}
@@ -81,15 +100,19 @@ function Axis({criterion, onAsk}: {criterion: Criterion; onAsk: (label: string) 
 function Box({
   state,
   cell,
+  pop,
   example,
   onPick,
 }: {
   state: GridState;
   cell: number;
+  /** Just taken: fill it while they watch, after this many milliseconds. */
+  pop?: number;
   example?: {id: string; name: string};
   onPick?: (cell: number) => void;
 }) {
   const {t} = useTranslation();
+  const lookOf = usePlayerLook();
   const taken = state.board[cell];
   const owner = taken ? state.sides.find(s => s.id === taken.sideId) : undefined;
   const player = taken ? getById(taken.footballerId) : example;
@@ -103,27 +126,61 @@ function Box({
       onPress={() => onPick?.(cell)}
       containerStyle={styles.fill}
       style={styles.middle}>
-      {/* The ring has the colour of whoever took the box. */}
-      {owner ? <View style={[styles.ring, {borderColor: owner.color}]} /> : null}
-      {player ? <NameLines player={player} width={NAME_WIDTH} color={taken ? 'text' : 'faint'} /> : null}
+      {owner && player ? (
+        <Taken key={pop === undefined ? 'still' : 'new'} color={lookOf(owner.color).fill} pop={pop}>
+          <NameLines player={player} width={NAME_WIDTH} ink={lookOf(owner.color).ink} />
+        </Taken>
+      ) : player ? (
+        <NameLines player={player} width={NAME_WIDTH} color="faint" />
+      ) : null}
     </PressableScale>
+  );
+}
+
+/** The whole box in the colour of whoever took it. */
+function Taken({color, pop, children}: {color: string; pop?: number; children: React.ReactNode}) {
+  const at = useRef(new Animated.Value(pop === undefined ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(at, {
+      toValue: 1,
+      delay: pop ?? 0,
+      duration: getReduceMotion() ? 0 : motion.duration.slow,
+      easing: motion.easing.spring,
+      useNativeDriver: true,
+    }).start();
+  }, [at, pop]);
+  return (
+    <Animated.View
+      style={[
+        styles.flash,
+        {
+          backgroundColor: color,
+          opacity: at,
+          transform: [{scale: at.interpolate({inputRange: [0, 1], outputRange: [0.5, 1]})}],
+        },
+      ]}>
+      {children}
+    </Animated.View>
   );
 }
 
 function Flash({verdict}: {verdict: Verdict}) {
   const colors = useColors();
   const player = getById(verdict.footballerId);
-  const shown = useRef(new Animated.Value(1)).current;
+  const shown = useRef(new Animated.Value(0)).current;
   const shake = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(shown, {
-      toValue: 0,
-      delay: HOLD,
-      duration: motion.duration.slow,
-      useNativeDriver: true,
-    }).start();
-    if (!verdict.right && !getReduceMotion()) {
-      Animated.timing(shake, {toValue: 1, duration: motion.duration.slow, useNativeDriver: true}).start();
+    const {delay} = verdict;
+    const fade = (toValue: number, wait: number) =>
+      Animated.timing(shown, {toValue, delay: wait, duration: motion.duration.fast, useNativeDriver: true});
+    Animated.sequence([fade(1, delay), fade(0, HOLD - delay - 2 * motion.duration.fast)]).start();
+    if (!getReduceMotion()) {
+      Animated.timing(shake, {
+        toValue: 1,
+        delay,
+        duration: motion.duration.slow,
+        useNativeDriver: true,
+      }).start();
     }
   }, [shown, shake, verdict]);
   return (
@@ -132,7 +189,7 @@ function Flash({verdict}: {verdict: Verdict}) {
       style={[
         styles.flash,
         {
-          backgroundColor: verdict.right ? colors.plus : colors.minus,
+          backgroundColor: colors.minus,
           opacity: shown,
           transform: [
             {
@@ -144,12 +201,12 @@ function Flash({verdict}: {verdict: Verdict}) {
           ],
         },
       ]}>
-      {player ? <NameLines player={player} width={NAME_WIDTH} ink={colors.page} /> : null}
+      {player ? <NameLines player={player} width={NAME_WIDTH} ink={tones.ink} /> : null}
     </Animated.View>
   );
 }
 
-/** Clear of the ring, and what a name has left of the narrowest box. */
+/** Clear of the edge, and what a name has left of the narrowest box. */
 const INSET = 9;
 const NAME_WIDTH = 66;
 
@@ -160,6 +217,6 @@ const styles = StyleSheet.create({
   cell: {flex: 1, aspectRatio: 1},
   fill: {flex: 1},
   middle: {flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: INSET},
-  ring: {position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderWidth: 2.5, borderRadius: radii.card, ...curve},
+  open: {...StyleSheet.absoluteFill, borderWidth: 2},
   flash: {...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: INSET},
 });

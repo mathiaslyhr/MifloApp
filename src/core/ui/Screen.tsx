@@ -9,8 +9,8 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import {Edge, SafeAreaView} from 'react-native-safe-area-context';
-import {screenPadding, tones, useColors} from '../../theme';
+import {Edge, SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
+import {screenPadding, spacing, tones, useColors} from '../../theme';
 import {haptics} from '../haptics';
 import {refreshAll} from '../refresh';
 
@@ -18,7 +18,7 @@ type Props = {
   children?: React.ReactNode;
   /** Stays when you scroll, and comes along when you pull down: the `Header`, usually. */
   top?: React.ReactNode;
-  /** Stays put below it: the page's one button. */
+  /** Floats at the bottom, over what scrolls: a `FloatBar`. */
   foot?: React.ReactNode;
   /** Pulling down always refreshes the app's own things. This is what the page adds. */
   onRefresh?: () => unknown;
@@ -65,14 +65,19 @@ export function Screen({
   };
   const [height, setHeight] = useState(0);
   const [topHeight, setTopHeight] = useState(0);
+  const touchStart = useRef({x: 0, y: 0, at: 0});
+  const insets = useSafeAreaInsets();
+  const [footHeight, setFootHeight] = useState(0);
+  // Pages run all the way down behind the home bar; the end of them stays clear of it.
+  const footUp = Math.max(insets.bottom - 10, 12);
+  const below = foot ? footUp + footHeight + spacing.lg : edges.includes('bottom') ? insets.bottom : 0;
   useEffect(() => {
     if (height > 0 && (!top || topHeight > 0)) {
-      onSpace?.(height - topHeight);
+      onSpace?.(height - topHeight - below);
     }
     // Only when a size changes; `top` and `onSpace` are new on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [height, topHeight]);
-  const touchStart = useRef({x: 0, y: 0, at: 0});
+  }, [height, topHeight, below]);
   const side = padded ? {paddingHorizontal: screenPadding} : null;
   return (
     <View
@@ -109,7 +114,7 @@ export function Screen({
       }}>
       <View style={[StyleSheet.absoluteFill, {backgroundColor: colors.page}]} />
       <SafeAreaView
-        edges={edges}
+        edges={edges.filter(edge => edge !== 'bottom')}
         style={styles.safe}>
         <ScrollView
           alwaysBounceVertical
@@ -130,6 +135,7 @@ export function Screen({
           // title. Scrolling the other way it stays.
           stickyHeaderIndices={top ? [0] : undefined}
           onLayout={e => setHeight(e.nativeEvent.layout.height)}
+          contentContainerStyle={{paddingBottom: below}}
           style={styles.scroll}>
           {top ? (
             <View
@@ -140,8 +146,15 @@ export function Screen({
           ) : null}
           <View style={[side, style]}>{children}</View>
         </ScrollView>
-        {foot ? <View style={side}>{foot}</View> : null}
       </SafeAreaView>
+      {foot ? (
+        <View
+          pointerEvents="box-none"
+          onLayout={e => setFootHeight(e.nativeEvent.layout.height)}
+          style={[styles.foot, side, {bottom: footUp}]}>
+          {foot}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -150,4 +163,5 @@ const styles = StyleSheet.create({
   root: {flex: 1},
   safe: {flex: 1},
   scroll: {flex: 1},
+  foot: {position: 'absolute', left: 0, right: 0},
 });

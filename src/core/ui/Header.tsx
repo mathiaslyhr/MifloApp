@@ -24,25 +24,30 @@ export function Header({title, onBack, center, over}: Props) {
   return (
     <View style={styles.row}>
       {over ? null : (
-        <IconButton icon={ChevronLeft} label={t('common.back')} onPress={onBack ?? navigation.goBack} />
+        <View style={styles.line}>
+          <IconButton icon={ChevronLeft} label={t('common.back')} onPress={onBack ?? navigation.goBack} />
+        </View>
       )}
       {center ? (
         <View accessible accessibilityRole="header" accessibilityLabel={title} style={styles.center}>
           {center}
         </View>
       ) : (
-        <Text variant="heading" accessibilityRole="header" numberOfLines={1} style={styles.title}>
-          {title}
-        </Text>
+        <View style={[styles.line, styles.title]}>
+          <Text variant="heading" accessibilityRole="header" numberOfLines={1}>
+            {title}
+          </Text>
+        </View>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // The height is fixed, so the title stays put when the arrow goes.
-  row: {height: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.md},
+  // The first line always has the same height, so the arrow never moves, whatever `center` takes.
+  row: {flexDirection: 'row', gap: spacing.md},
+  line: {height: 56, justifyContent: 'center'},
   title: {flex: 1},
   // As much room to the right as the arrow takes, so the middle is the middle of the page.
-  center: {flex: 1, alignItems: 'center', marginRight: DISC + spacing.md},
+  center: {flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', marginRight: DISC + spacing.md},
 });

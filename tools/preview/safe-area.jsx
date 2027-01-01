@@ -6,4 +6,4 @@ export const SafeAreaInsetsContext=React.createContext(I()),SafeAreaFrameContext
 export const initialWindowMetrics={insets:I(),frame:F()};
 export const SafeAreaProvider=({children})=><View style={{flex:1}}>{children}</View>;
 export const useSafeAreaInsets=I,useSafeAreaFrame=F;
-export const SafeAreaView=({edges,style,...p})=><View {...p} style={[style,{paddingTop:I().top,paddingBottom:I().bottom}]}/>;
+export const SafeAreaView=({edges,style,...p})=><View {...p} style={[style,{paddingTop:I().top,paddingBottom:!edges||edges.includes('bottom')?I().bottom:0}]}/>;

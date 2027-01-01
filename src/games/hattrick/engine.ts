@@ -5,8 +5,9 @@
  */
 import {getById, matches} from '../../data/football';
 import {playerColors} from '../../theme/colors';
+import type {GameStats} from '../../core/stats/totals';
 import {generateGrid, gridSignature, type Grid} from './grid';
-import type {Beat, Cell, GridState, Side, SideStats} from './types';
+import type {Beat, Cell, GridState, Guess, Side, SideStats} from './types';
 
 /** Seconds each player gets to make a move before their turn passes. */
 export const TURN_SECONDS = 120;
@@ -56,16 +57,29 @@ export function matchScores(state: GridState): Record<string, number> {
   );
 }
 
-/** How many of the latest guesses are kept to show. */
-export const LATEST = 5;
+/** How many guesses are kept to show. */
+const LATEST = 30;
 
 const NO_STATS: SideStats = {right: 0, wrong: 0, latest: [], turns: 0, ms: 0};
 
 export const statsOf = (state: GridState, sideId: string): SideStats =>
   state.stats?.[sideId] ?? NO_STATS;
 
+/** What is saved about a side when a board is over: this board only, so they can be added up. */
+export function boardStats(state: GridState, sideId: string): GameStats {
+  const now = statsOf(state, sideId);
+  const before = state.statsBefore?.[sideId] ?? NO_STATS;
+  return {
+    right: now.right - before.right,
+    wrong: now.wrong - before.wrong,
+    turns: now.turns - before.turns,
+    ms: now.ms - before.ms,
+    points: matchScores(state)[sideId] - (state.scores?.[sideId] ?? 0),
+  };
+}
+
 /** The stats with the turn that just ended counted in. */
-function countTurn(state: GridState, userId: string, answer?: 'right' | 'wrong'): GridState['stats'] {
+function countTurn(state: GridState, userId: string, guess?: Guess): GridState['stats'] {
   const side = sideOfUser(state, userId);
   if (!side) {
     return state.stats;
@@ -75,9 +89,9 @@ function countTurn(state: GridState, userId: string, answer?: 'right' | 'wrong')
   return {
     ...state.stats,
     [side.id]: {
-      right: was.right + (answer === 'right' ? 1 : 0),
-      wrong: was.wrong + (answer === 'wrong' ? 1 : 0),
-      latest: answer ? [...was.latest, answer === 'right'].slice(-LATEST) : was.latest,
+      right: was.right + (guess?.right ? 1 : 0),
+      wrong: was.wrong + (guess && !guess.right ? 1 : 0),
+      latest: guess ? [...was.latest, guess].slice(-LATEST) : was.latest,
       turns: was.turns + 1,
       ms: was.ms + Math.min(TURN_MS, Math.max(0, spent)),
     },
@@ -166,6 +180,7 @@ export function createNextBoardState(state: GridState): GridState {
     ...createRematchState(state),
     scores: matchScores(state),
     stats: state.stats,
+    statsBefore: state.stats,
     boardNumber: boardNumberOf(state) + 1,
     beat: state.beat ?? null,
   };
@@ -268,7 +283,7 @@ export function applyMove(
     board,
     usedFootballerIds: [...state.usedFootballerIds, footballerId],
     winner,
-    stats: countTurn(state, userId, 'right'),
+    stats: countTurn(state, userId, {id: footballerId, right: true}),
     beat: winner && winner !== 'tie' ? nextBeat(state, {kind: 'goal', sideId: winner}) : state.beat ?? null,
     turnUserId: winner ? state.turnUserId : nextTurn(state.order, userId),
     turnDeadline: winner ? state.turnDeadline : Date.now() + TURN_MS,
@@ -292,7 +307,11 @@ export function passTurn(
   }
   return {
     ...state,
-    stats: countTurn(state, userId, reason === 'missed' ? 'wrong' : undefined),
+    stats: countTurn(
+      state,
+      userId,
+      reason === 'missed' ? {id: guess?.footballerId ?? '', right: false} : undefined,
+    ),
     turnUserId: nextTurn(state.order, userId),
     turnDeadline: Date.now() + TURN_MS,
     beat: reason

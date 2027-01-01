@@ -21,12 +21,15 @@ export type Side = {
   memberUserIds: string[];
 };
 
+/** A footballer's id, and whether they fit. */
+export type Guess = {id: string; right: boolean};
+
 /** How a side has done since the game began, over all its boards. */
 export type SideStats = {
   right: number;
   wrong: number;
-  /** The latest guesses, newest last: right or not. */
-  latest: boolean[];
+  /** The latest guesses, newest last. */
+  latest: Guess[];
   /** Turns finished, and the time they took in all. */
   turns: number;
   ms: number;
@@ -56,6 +59,8 @@ export type GridState = {
   /** Points brought along from earlier boards. Read the standing with `matchScores()`. */
   scores?: Record<string, number>;
   stats?: Record<string, SideStats>;
+  /** The same as it stood when this board began. */
+  statsBefore?: Record<string, SideStats>;
   /** 1-based board number. Friendlies are open-ended — it just keeps climbing. */
   boardNumber?: number;
   /**

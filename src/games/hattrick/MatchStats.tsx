@@ -2,7 +2,7 @@ import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useTranslation} from 'react-i18next';
 import {Card, Text} from '../../core/ui';
-import {radii, spacing, tones, useColors} from '../../theme';
+import {radii, spacing, usePlayerLook} from '../../theme';
 import {clockLabel} from '../shared/format';
 import {statsOf} from './engine';
 import type {GridState, SideStats} from './types';
@@ -43,33 +43,44 @@ export function shares(values: readonly number[]): number[] {
   });
 }
 
-/** Side by side, like after a football match. The best at something has it in their colour. */
+/** Side by side, like after a football match. The best at something stands out, the rest is grey. */
 export function MatchStats({state}: {state: GridState}) {
   const {t} = useTranslation();
-  const colors = useColors();
+  const lookOf = usePlayerLook();
   const all = state.sides.map(side => ({side, stats: statsOf(state, side.id)}));
   const time = shares(all.map(({stats}) => stats.ms));
-  const two = all.length === 2;
+  const played = time.some(Boolean);
 
-  const cells = (line: Line) => {
-    const values = all.map(({stats}) => line.value(stats));
-    const known = values.filter((v): v is number => v !== null);
-    const best = line.lowIsBest ? Math.min(...known) : Math.max(...known);
-    // Level, or only one of them has anything to show: nobody is best.
-    const decided = known.length > 1 && known.some(v => v !== best);
-    return all.map(({side}, i) => {
-      const value = values[i];
-      const wins = decided && value === best;
-      return (
-        <View
-          key={side.id}
-          style={[styles.value, two ? null : styles.narrow, wins ? {backgroundColor: side.color} : null]}>
-          <Text variant="label" maxFontSizeMultiplier={1.2} style={wins ? styles.ink : null}>
-            {value === null ? '–' : line.show?.(value) ?? value}
-          </Text>
-        </View>
-      );
-    });
+  const row = (label: string, values: {text: string; best: boolean}[]) => {
+    const cells = values.map(({text, best}, i) => (
+      <Text
+        key={i}
+        variant="label"
+        color={best ? 'text' : 'soft'}
+        align={all.length > 2 ? 'center' : i === 0 ? 'left' : 'right'}
+        maxFontSizeMultiplier={1.2}
+        style={styles.value}>
+        {text}
+      </Text>
+    ));
+    const name = (
+      <Text color="soft" align="center" numberOfLines={1} style={styles.label}>
+        {t(`hattrick.${label}`)}
+      </Text>
+    );
+    // More than two: the name above, and a number each in the order they have on top.
+    return all.length === 2 ? (
+      <View style={styles.line}>
+        {cells[0]}
+        {name}
+        {cells[1]}
+      </View>
+    ) : (
+      <View style={styles.group}>
+        {name}
+        <View style={styles.line}>{cells}</View>
+      </View>
+    );
   };
 
   return (
@@ -78,74 +89,41 @@ export function MatchStats({state}: {state: GridState}) {
         {t('hattrick.stats')}
       </Text>
       <View style={styles.time}>
-        <Text align="center">{t('hattrick.thinking')}</Text>
+        {row('thinking', time.map(share => ({text: played ? `${share}%` : '–', best: played})))}
         <View style={styles.bar}>
           {all.map(({side}, i) => (
             <View
               key={side.id}
-              accessible
-              accessibilityLabel={`${side.name}, ${time[i]}%`}
-              style={[
-                styles.part,
-                i === 0 ? styles.first : null,
-                i === all.length - 1 ? styles.last : null,
-                two && i === 1 ? styles.toTheRight : null,
-                // Before anyone has played, everyone has the same.
-                {flexGrow: time.some(Boolean) ? time[i] : 1, backgroundColor: side.color},
-              ]}>
-              {time[i] >= 12 ? (
-                <Text variant="label" maxFontSizeMultiplier={1} style={styles.ink}>
-                  {time[i]}%
-                </Text>
-              ) : null}
-            </View>
+              // Before anyone has played, everyone has the same.
+              style={[styles.part, {flexGrow: played ? time[i] : 1, backgroundColor: lookOf(side.color).fill}]}
+            />
           ))}
         </View>
       </View>
-      {two ? (
-        LINES.map(line => {
-          const [left, right] = cells(line);
-          return (
-            <View key={line.label} style={styles.line}>
-              {left}
-              <Text align="center" numberOfLines={1} style={styles.label}>
-                {t(`hattrick.${line.label}`)}
-              </Text>
-              {right}
-            </View>
-          );
-        })
-      ) : (
-        // More than two: a column for each, in the order and colour they have on top.
-        <View style={styles.many}>
-          {LINES.map(line => (
-            <View key={line.label} style={styles.group}>
-              <Text align="center" style={{color: colors.soft}}>
-                {t(`hattrick.${line.label}`)}
-              </Text>
-              <View style={styles.spread}>{cells(line)}</View>
-            </View>
-          ))}
-        </View>
-      )}
+      {LINES.map(line => {
+        const values = all.map(({stats}) => line.value(stats));
+        const known = values.filter((v): v is number => v !== null);
+        const best = line.lowIsBest ? Math.min(...known) : Math.max(...known);
+        return (
+          <React.Fragment key={line.label}>
+            {row(
+              line.label,
+              values.map(v => ({text: v === null ? '–' : line.show?.(v) ?? `${v}`, best: v !== null && v === best})),
+            )}
+          </React.Fragment>
+        );
+      })}
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {gap: spacing.md, paddingHorizontal: spacing.lg},
-  time: {gap: spacing.sm, paddingBottom: spacing.xs},
-  bar: {height: 32, flexDirection: 'row', gap: 3},
-  part: {flexBasis: 0, minWidth: 16, justifyContent: 'center', paddingHorizontal: spacing.md, overflow: 'hidden'},
-  first: {borderTopLeftRadius: radii.pill, borderBottomLeftRadius: radii.pill},
-  last: {borderTopRightRadius: radii.pill, borderBottomRightRadius: radii.pill},
-  toTheRight: {alignItems: 'flex-end'},
-  ink: {color: tones.ink},
+  card: {gap: spacing.lg, paddingHorizontal: spacing.xl},
+  time: {gap: spacing.sm},
+  bar: {height: 8, flexDirection: 'row', gap: 3, borderRadius: radii.pill, overflow: 'hidden'},
+  part: {flexBasis: 0, minWidth: 8},
   line: {flexDirection: 'row', alignItems: 'center'},
-  label: {flex: 1},
-  value: {minWidth: 56, height: 32, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radii.pill},
-  narrow: {minWidth: 48, paddingHorizontal: spacing.sm},
-  many: {gap: spacing.md},
+  label: {flex: 2},
+  value: {flex: 1},
   group: {gap: spacing.xs},
-  spread: {flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.xs},
 });

@@ -10,6 +10,7 @@ import type {GameResult} from './types';
 
 // Re-export the pure aggregation so callers have one stats entry point.
 export {computeCareerStats} from './careerStats';
+export {totalsByGame} from './totals';
 
 // Supabase returns snake_case rows; map them to our camelCase domain types.
 function mapResult(row: any): GameResult {
@@ -25,6 +26,7 @@ function mapResult(row: any): GameResult {
     topicIds: row.topic_ids ?? [],
     questionCount: row.question_count ?? null,
     playedAt: row.played_at,
+    stats: row.stats ?? null,
   };
 }
 

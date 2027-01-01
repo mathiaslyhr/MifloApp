@@ -831,13 +831,15 @@ export function subscribeSpots(
   roomId: string,
   userId: string,
   cb: (picks: Pick[]) => void,
+  /** Or something else everyone may see for as long as it lasts, such as the box you have open. */
+  topic: 'spots' | 'looking' = 'spots',
 ): {pick: (spot: number) => void; stop: () => void} {
   if (!supabase) {
     return {pick: () => {}, stop: () => {}};
   }
   let mine: {spot: number; at: number} | null = null;
   let open = false;
-  const channel = supabase.channel(`spots:${roomId}`, {config: {presence: {key: userId}}});
+  const channel = supabase.channel(`${topic}:${roomId}`, {config: {presence: {key: userId}}});
   const send = () => {
     if (open && mine) {
       channel.track(mine).catch(() => {});

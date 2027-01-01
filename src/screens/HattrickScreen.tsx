@@ -1,8 +1,9 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
+import {Handshake, Play, SkipForward} from 'lucide-react-native';
 import {useTranslation} from 'react-i18next';
-import {Button, Header, Screen, Text, toast} from '../core/ui';
+import {FloatBar, Header, Screen, Text, toast} from '../core/ui';
 import {haptics} from '../core/haptics';
 import type {RootStackParamList} from '../core/navigation';
 import {
@@ -20,25 +21,37 @@ import {Board, HOLD, type Verdict} from '../games/hattrick/Board';
 import {
   advanceBoard,
   applyMove,
+  boardStats,
   boardWinner,
   cellCriteria,
+  matchScores,
   passTurn,
   sideOfUser,
   validatePick,
 } from '../games/hattrick/engine';
 import {Clock} from '../games/hattrick/Clock';
+import {criterionLabel} from '../games/hattrick/grid';
+import {MatchHeader} from '../games/hattrick/MatchHeader';
 import {MatchStats} from '../games/hattrick/MatchStats';
 import {PlayerPicker} from '../games/hattrick/PlayerPicker';
 import {Standing} from '../games/hattrick/Standing';
 import {tieExampleAnswers} from '../games/hattrick/tieExamples';
-import {TurnInfo, type Tone} from '../games/hattrick/TurnInfo';
+import {useLooking} from '../games/hattrick/useLooking';
 import type {GridState} from '../games/hattrick/types';
 import {spacing} from '../theme';
 
 /** How long the host waits for a phone that has gone quiet before passing its turn. */
 const QUIET_MS = 5000;
 
-type Notice = {text: string; tone: Tone; sideId?: string; answered?: boolean};
+type Tone = 'text' | 'plus' | 'minus' | 'warn' | 'info';
+type Notice = {text: string; tone: Tone; sideId?: string};
+
+/** The search is still sliding away in front of the one who answered. */
+const SLIDE = 380;
+/** Two ideas for the top. The one that is not chosen goes. */
+const LOOK = 'match' as 'match' | 'board';
+/** What is said about an answer. Everyone reads the same one. */
+const WORDS = 5;
 
 /** Hattrick in a room. The rules are in engine.ts; this is the page and the traffic. */
 export function HattrickScreen({route}: NativeStackScreenProps<RootStackParamList, 'Hattrick'>) {
@@ -74,6 +87,7 @@ export function HattrickScreen({route}: NativeStackScreenProps<RootStackParamLis
   const deal = (next: GridState) => applyOptimistic(next, () => restartBoardGame(roomId, next)).catch(offline);
 
   const over = !!state?.winner;
+  const looks = useLooking(roomId, myId, cell);
   const myTurn = !!state && !over && state.turnUserId === myId;
   const mySide = state && myId ? sideOfUser(state, myId)?.id : undefined;
 
@@ -102,8 +116,9 @@ export function HattrickScreen({route}: NativeStackScreenProps<RootStackParamLis
   }, [now, state, players, myTurn, isHost, over]);
 
   // Show what just happened on every phone, once, and never what happened before you came.
+  // Before it is painted, or the header would jump to the next player and back.
   const seen = useRef<GridState | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const was = seen.current;
     seen.current = state;
     if (!state || !was || !myId || was.signature !== state.signature) {
@@ -112,15 +127,17 @@ export function HattrickScreen({route}: NativeStackScreenProps<RootStackParamLis
     const mine = was.turnUserId === myId;
     const sideId = sideOfUser(was, was.turnUserId)?.id;
     const cell = state.board.findIndex((taken, i) => taken && !was.board[i]);
+    const delay = mine ? SLIDE : 0;
+    const word = 1 + ((state.stats?.[sideId ?? '']?.turns ?? 0) + state.sides.findIndex(x => x.id === sideId)) % WORDS;
     const beat = state.beat && state.beat.seq !== was.beat?.seq ? state.beat : null;
     if (cell >= 0) {
       const {footballerId} = state.board[cell]!;
-      setVerdict({cell, right: true, footballerId, seq: footballerId});
-      setNotice({text: t('hattrick.correct'), tone: 'plus', sideId, answered: true});
+      setVerdict({cell, right: true, footballerId, seq: footballerId, delay});
+      setNotice({text: t(`hattrick.goal${word}`), tone: 'plus', sideId});
       (mine ? haptics.success : haptics.tap)();
     } else if (beat?.kind === 'missed' && beat.cell !== undefined && beat.footballerId) {
-      setVerdict({cell: beat.cell, right: false, footballerId: beat.footballerId, seq: `${beat.seq}`});
-      setNotice({text: t('hattrick.notRight'), tone: 'minus', sideId, answered: true});
+      setVerdict({cell: beat.cell, right: false, footballerId: beat.footballerId, seq: `${beat.seq}`, delay});
+      setNotice({text: t(`hattrick.miss${word}`), tone: 'minus', sideId});
       (mine ? haptics.error : haptics.tap)();
     } else if (beat?.kind === 'timeout') {
       setNotice({text: t('hattrick.lateYou'), tone: 'warn', sideId});
@@ -140,24 +157,25 @@ export function HattrickScreen({route}: NativeStackScreenProps<RootStackParamLis
     if (recorded.current !== match) {
       recorded.current = match;
       const board = state.sides.map(s => ({userId: s.id, name: s.name, score: boardWinner(state) === s.id ? 1 : 0}));
-      recordGameResults(match, roomId, entriesFromStandings(board), 'hattrick').catch(() => {});
+      const results = entriesFromStandings(board).map(x => ({...x, stats: boardStats(state, x.user_id)}));
+      recordGameResults(match, roomId, results, 'hattrick').catch(() => {});
     }
   }, [isHost, state, roomId]);
 
   const examples = useMemo(() => (state ? tieExampleAnswers(state) : new Map()), [state]);
 
-  /** Plays it at once. The search closes itself when you have seen whether it was right. */
+  /** Plays it at once and closes the search. The board shows how it went. */
   function answer(playerId: string) {
     if (!state || !myId || !myTurn || cell === null) {
-      return false;
+      return;
     }
+    setCell(null);
     const right = validatePick(state, cell, playerId);
     play(
       right
         ? applyMove(state, cell, playerId, myId)
         : passTurn(state, myId, 'missed', {cell, footballerId: playerId}),
     );
-    return right;
   }
 
   if (!state || !myId) {
@@ -169,6 +187,10 @@ export function HattrickScreen({route}: NativeStackScreenProps<RootStackParamLis
   const nameOf = (side?: string) => state.sides.find(s => s.id === side)?.name ?? '';
   const winner = boardWinner(state);
   const byPoints = state.winner === 'tie';
+  // Whoever is on turn has a box open: everyone can see which, as it changes.
+  const look = over || myTurn ? undefined : looks.find(x => x.userId === state.turnUserId)?.spot;
+  const open = look !== undefined && look >= 0 && !state.board[look] ? cellCriteria(state, look) : null;
+  const turnColor = sideOfUser(state, state.turnUserId)?.color ?? '';
   // The one line that says what is going on.
   const status =
     winner === 'tie'
@@ -181,11 +203,29 @@ export function HattrickScreen({route}: NativeStackScreenProps<RootStackParamLis
           ? t('hattrick.theyOffer', {name: nameOf(offer.by)})
           : myTurn
             ? t('hattrick.yourTurn')
-            : t('hattrick.othersTurn', {name: nameOf(state.turnUserId)});
+            : open
+              ? `${criterionLabel(open.row)} + ${criterionLabel(open.col)}`
+              : t('hattrick.othersTurn', {name: nameOf(state.turnUserId)});
   const tone: Tone = winner === 'tie' || (offer && !answered && !over) ? 'warn' : winner === mySide ? 'plus' : 'text';
 
   // Stays with whoever answered until everyone has seen how it went.
   const shown = notice?.sideId ?? sideOfUser(state, state.turnUserId)?.id;
+
+  const scores = matchScores(state);
+  const message = (variant: 'heading' | 'label') => (
+    <Text
+      variant={variant}
+      color={notice?.tone ?? (variant === 'label' && tone === 'text' ? 'soft' : tone)}
+      align="center"
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.8}
+      accessibilityLiveRegion="polite">
+      {notice?.text ?? status}
+    </Text>
+  );
+  const who = over ? (winner === 'tie' ? undefined : winner ?? undefined) : shown;
+  const guessing = !over && !notice?.sideId;
 
   return (
     <Screen
@@ -195,71 +235,73 @@ export function HattrickScreen({route}: NativeStackScreenProps<RootStackParamLis
           title={status}
           onBack={leave}
           center={
-            shown ? (
-              <TurnInfo
-                state={state}
-                sideId={shown}
-                answered={!!notice?.answered || over}
-                text={notice?.text ?? status}
-                tone={notice?.tone ?? tone}
-              />
-            ) : undefined
+            LOOK === 'match' ? (
+              <>
+                <Text variant="title" maxFontSizeMultiplier={1}>
+                  {state.sides.map(side => scores[side.id]).join(' – ')}
+                </Text>
+                {message('label')}
+              </>
+            ) : (
+              message('heading')
+            )
           }
         />
       }
       foot={
-        <View style={styles.foot}>
-          {over ? (
-            isHost ? (
-              <Button
-                look="main"
-                label={t('hattrick.nextBoard')}
-                onPress={() => deal(advanceBoard(state))}
-                style={styles.grow}
-              />
-            ) : (
-              <Text color="soft" align="center" style={styles.waiting}>
-                {t('lobby.waiting')}
-              </Text>
-            )
-          ) : offer && !answered && mySide ? (
-            <>
-              <Button
-                label={t('hattrick.playOn')}
-                onPress={() => respondTie(roomId, false).catch(offline)}
-                style={styles.grow}
-              />
-              <Button
-                look="main"
-                label={t('hattrick.acceptDraw')}
-                onPress={() => respondTie(roomId, true).catch(offline)}
-                style={styles.grow}
-              />
-            </>
-          ) : mySide ? (
-            <>
-              <Button
-                label={offer ? t('hattrick.drawOffered') : t('hattrick.offerDraw')}
-                disabled={!!offer}
-                onPress={() => proposeTie(roomId).catch(offline)}
-                style={styles.grow}
-              />
-              <Button
-                label={t('hattrick.skip')}
-                disabled={!myTurn}
-                onPress={() => play(passTurn(state, myId))}
-                style={styles.grow}
-              />
-            </>
-          ) : null}
-        </View>
+        over ? (
+          isHost ? (
+            <FloatBar
+              key="next"
+              actions={[{label: t('hattrick.nextBoard'), icon: Play, main: true, onPress: () => deal(advanceBoard(state))}]}
+            />
+          ) : (
+            <FloatBar key="wait" text={t('lobby.waiting')} />
+          )
+        ) : offer && !answered && mySide ? (
+          <FloatBar
+            key="asked"
+            actions={[
+              {label: t('hattrick.playOn'), icon: Play, onPress: () => respondTie(roomId, false).catch(offline)},
+              {
+                label: t('hattrick.acceptDraw'),
+                icon: Handshake,
+                main: true,
+                onPress: () => respondTie(roomId, true).catch(offline),
+              },
+            ]}
+          />
+        ) : mySide ? (
+          <FloatBar
+            key="play"
+            actions={[
+              {
+                label: t(offer ? 'hattrick.drawOffered' : 'hattrick.offerDraw'),
+                icon: Handshake,
+                disabled: !!offer,
+                onPress: () => proposeTie(roomId).catch(offline),
+              },
+              {
+                label: t('hattrick.skip'),
+                icon: SkipForward,
+                disabled: !myTurn,
+                onPress: () => play(passTurn(state, myId)),
+              },
+            ]}
+          />
+        ) : null
       }>
       <View style={styles.middle}>
-        <Standing state={state} turn={over ? winner ?? undefined : shown} />
+        {LOOK === 'match' ? (
+          <MatchHeader state={state} turn={who} guessing={guessing} />
+        ) : (
+          <Standing state={state} turn={who} guessing={guessing} mySide={mySide} slide={SLIDE} />
+        )}
         <Board
           state={state}
           verdict={verdict}
           examples={examples}
+          open={open && look !== undefined ? {cell: look, color: turnColor} : undefined}
           onAsk={text => setNotice({text, tone: 'info'})}
           onPick={myTurn ? setCell : undefined}
           corner={over ? null : <Clock ms={state.turnDeadline - now} />}
@@ -278,7 +320,4 @@ export function HattrickScreen({route}: NativeStackScreenProps<RootStackParamLis
 
 const styles = StyleSheet.create({
   middle: {gap: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.lg},
-  foot: {minHeight: 64, flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md, paddingVertical: spacing.sm},
-  grow: {flex: 1},
-  waiting: {flex: 1, height: 48, lineHeight: 48},
 });

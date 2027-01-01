@@ -27,13 +27,13 @@ export const tones = {
 } as const;
 
 /**
- * One colour per player in a game, in the order they joined. They stay clear of
- * the four that mean something (`plus`, `minus`, `warn`, `info`), and carry the
- * ink of the ramp on top, dark and light.
+ * One colour per player in a game, in the order they joined. The first is white,
+ * or black in light mode (see `usePlayerLook`), the second pink. Never green or
+ * red: those say right and wrong.
  */
 export const playerColors = [
-  '#9C82FB', '#F06AD8', '#3CCFC4', '#C9CBD3', '#C69A6D', '#D9B8FF',
-  '#8E9BB8', '#C2D45A', '#B46BE0', '#A7E3DD', '#E8C9B5',
+  '#FFFFFF', '#FF85C8', '#C69A6D', '#8E9BB8', '#E8C9B5', '#6FA3B8',
+  '#B8B06A', '#C9CBD3', '#A98E9F', '#A7E3DD', '#9A9AA0',
 ] as const;
 
 /** Gradient stops as [offset, colour]. */
@@ -114,7 +114,7 @@ export const dark: Palette = {
   plus: '#4ADE80',
   minus: '#F87171',
   warn: '#FFB23E',
-  info: '#5AB4FF',
+  info: '#8FB4FF',
   scrim: '#00000099',
   shadow: '#000000',
 };
@@ -137,9 +137,9 @@ export const light: Palette = {
   text2: '#3E3E43',
   soft: '#62626A',
   faint: '#6E6E76',
-  plus: '#15803D',
-  minus: '#C8241F',
-  warn: '#A85A00',
+  plus: '#1FAF57',
+  minus: '#E5484D',
+  warn: '#D97A06',
   info: '#0B6BCB',
   scrim: '#00000059',
   shadow: '#000000',

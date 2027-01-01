@@ -3,6 +3,7 @@ import {
   applyMove,
   createNextBoardState,
   createRematchState,
+  boardStats,
   boardWinner,
   matchScores,
   statsOf,
@@ -237,9 +238,13 @@ describe('stats', () => {
     s = passTurn(s, 'B', 'missed');
     now.mockReturnValue(1_045_000);
     s = passTurn(s, 'A');
-    expect(statsOf(s, 'A')).toEqual({right: 1, wrong: 0, latest: [true], turns: 2, ms: 15_000});
-    expect(statsOf(s, 'B')).toEqual({right: 0, wrong: 1, latest: [false], turns: 1, ms: 30_000});
-    expect(createNextBoardState(s).stats).toEqual(s.stats);
+    expect(statsOf(s, 'A')).toEqual({right: 1, wrong: 0, latest: [{id: 'f1', right: true}], turns: 2, ms: 15_000});
+    expect(statsOf(s, 'B')).toEqual({right: 0, wrong: 1, latest: [{id: '', right: false}], turns: 1, ms: 30_000});
+    expect(boardStats(s, 'A')).toEqual({right: 1, wrong: 0, turns: 2, ms: 15_000, points: 1});
+    // The next board goes on counting, but only its own part is saved with it.
+    const next = createNextBoardState(s);
+    expect(next.stats).toEqual(s.stats);
+    expect(boardStats(next, 'A')).toEqual({right: 0, wrong: 0, turns: 0, ms: 0, points: 0});
     // Nobody can spend more than a whole turn, however late the phone noticed.
     now.mockReturnValue(9_000_000);
     expect(statsOf(passTurn(fresh, 'A', 'timeout'), 'A').ms).toBe(TURN_SECONDS * 1000);
