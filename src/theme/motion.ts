@@ -37,7 +37,7 @@ export const motion = {
     inOut: Easing.inOut(Easing.ease),
   },
   /** The press zoom's resting targets. */
-  press: {scale: 0.96, opacity: 0.9},
+  press: {scale: 0.97, opacity: 0.9},
   /** Stagger: `step` per item, capped at `maxItems` so a long list can't crawl. */
   stagger: {step: 40, maxItems: 6},
 } as const;

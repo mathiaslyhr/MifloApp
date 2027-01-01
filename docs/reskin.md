@@ -16,7 +16,9 @@ Copied from mathiaslyhr.dk. Only the brand colour differs: purple, not orange.
 - **Shape**: anything you can press is fully round. Cards use a superellipse
   (`curve`) and a one pixel line around them.
 - **Motion** (`src/theme/motion.ts`): RN's `Animated` on the native driver, no
-  animation library. Everything respects Reduce Motion.
+  animation library. Things give a little when pressed, glide, arrive softly and
+  count, as on mathiaslyhr.dk. An icon you press never moves. Everything respects
+  Reduce Motion.
 - **Words**: English, in `src/core/i18n/en.json` with its twin in `da.json`.
 - **Size**: made for a 393 pt wide iPhone with a Dynamic Island. `Screen` keeps
   content clear of the island and the home bar.
@@ -27,7 +29,7 @@ Copied from mathiaslyhr.dk. Only the brand colour differs: purple, not orange.
 ## The parts so far
 
 `src/core/ui`: `Screen`, `Header` (the arrow back, on every page that is not a
-tab), `Text`, `Button`, `Segments`, `Gradient`, `PressableScale`, toasts.
+tab), `Text`, `Button`, `IconButton`, `Segments`, `Gradient`, `PressableScale`, toasts.
 
 `src/core/navigation/RootNavigator.tsx` lists the pages that are still blank.
 Take a route off that list when its screen is built.

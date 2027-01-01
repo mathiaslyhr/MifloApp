@@ -91,3 +91,7 @@ sentry.properties
 
 # Publishing secrets (SUPABASE_SERVICE_ROLE_KEY for data:publish) — never commit
 .env
+
+# Browser preview
+tools/preview/out/
+tools/preview/package-lock.json

@@ -7,7 +7,7 @@ import {getReduceMotion} from './reduceMotion';
  * The one interaction language shared by every control (buttons, tiles, chips,
  * rows, tabs) — a springy press.
  *
- * Press-in: scale → 0.96 & opacity → 0.9. Press-out: back to 1. Timing and
+ * Press-in: scale → 0.97 & opacity → 0.9. Press-out: back to 1. Timing and
  * easing come from `motion` (src/theme/motion.ts); the bezier's >1 control
  * point gives the springy settle. Touch has no hover, so there's no hover swell.
  *
