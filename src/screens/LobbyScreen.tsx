@@ -177,7 +177,7 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
           ) : null}
         </View>
       }>
-      {room && myId && players.length > 0 && space > 0 ? (
+      {room && myId && players.length > 0 ? (
         <>
           <Lineup
             spots={spots}

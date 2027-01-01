@@ -35,7 +35,8 @@ Copied from mathiaslyhr.dk. Only the brand colour differs: purple, not orange.
 **Every page is a `Screen`**, which always scrolls and refreshes when you pull down.
 Give it `top` (the `Header`), `foot` (the button) and the rest inside. `onRefresh` adds
 what the page itself should fetch to what the whole app does (`src/core/refresh.ts`).
-Never put a `ScrollView` in a page yourself.
+The header is part of what you pull,
+so the spinner comes out at the very top, under the island. Never put a `ScrollView` in a page yourself.
 
 `src/core/ui`: `Header` (the arrow back, on every page that is not a
 tab), `Text`, `Button`, `IconButton`, `Segments`, `Gradient`, `PressableScale`, toasts.
@@ -59,8 +60,7 @@ movement, without a pause, until you go through it and the page is there.
 **Nav bar** (`TabBar`, `src/screens/TabsScreen.tsx`): Home (a pitch: your home
 ground), Play
 (a rocket) and Profile. Home is one switch:
-Start shows you as number one and the
-free seats, Join has four boxes for the code. Nobody joins before pressing Join. Above
+Start is only the button, Join has four boxes for the code. Nobody joins before pressing Join. Above
 it friends and notifications, both still blank. Play is still empty. Profile holds dark and light.
 
 **Words**: say game, code, friends. No football talk (kick-off, match, line-up) in the

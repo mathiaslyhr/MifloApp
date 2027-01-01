@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   Keyboard,
   RefreshControl,
@@ -16,13 +16,13 @@ import {refreshAll} from '../refresh';
 
 type Props = {
   children?: React.ReactNode;
-  /** Stays put above what scrolls: the `Header`, usually. */
+  /** Stays when you scroll, and comes along when you pull down: the `Header`, usually. */
   top?: React.ReactNode;
   /** Stays put below it: the page's one button. */
   foot?: React.ReactNode;
   /** Pulling down always refreshes the app's own things. This is what the page adds. */
   onRefresh?: () => unknown;
-  /** How high the part that scrolls is, for a page that wants to fill it. */
+  /** The height between `top` and `foot`, for a page that wants to fill it. */
   onSpace?: (height: number) => void;
   /** Which safe-area edges to inset (defaults to all). */
   edges?: readonly Edge[];
@@ -63,6 +63,15 @@ export function Screen({
     setRefreshing(true);
     refreshAll(onRefresh).finally(() => setRefreshing(false));
   };
+  const [height, setHeight] = useState(0);
+  const [topHeight, setTopHeight] = useState(0);
+  useEffect(() => {
+    if (height > 0 && (!top || topHeight > 0)) {
+      onSpace?.(height - topHeight);
+    }
+    // Only when a size changes; `top` and `onSpace` are new on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [height, topHeight]);
   const touchStart = useRef({x: 0, y: 0, at: 0});
   const side = padded ? {paddingHorizontal: screenPadding} : null;
   return (
@@ -101,10 +110,7 @@ export function Screen({
       <View style={[StyleSheet.absoluteFill, {backgroundColor: colors.page}]} />
       <SafeAreaView
         edges={edges}
-        style={[
-          styles.safe,
-        ]}>
-        {top ? <View style={side}>{top}</View> : null}
+        style={styles.safe}>
         <ScrollView
           alwaysBounceVertical
           automaticallyAdjustKeyboardInsets
@@ -119,10 +125,20 @@ export function Screen({
               progressBackgroundColor={colors.up}
             />
           }
-          onLayout={e => onSpace?.(e.nativeEvent.layout.height)}
-          style={styles.scroll}
-          contentContainerStyle={[side, style]}>
-          {children}
+          // The top is part of what you pull, so the spinner comes out right under
+          // the island and everything moves with it, as on Apple's pages with a large
+          // title. Scrolling the other way it stays.
+          stickyHeaderIndices={top ? [0] : undefined}
+          onLayout={e => setHeight(e.nativeEvent.layout.height)}
+          style={styles.scroll}>
+          {top ? (
+            <View
+              onLayout={e => setTopHeight(e.nativeEvent.layout.height)}
+              style={[side, {backgroundColor: colors.page}]}>
+              {top}
+            </View>
+          ) : null}
+          <View style={[side, style]}>{children}</View>
         </ScrollView>
         {foot ? <View style={side}>{foot}</View> : null}
       </SafeAreaView>
