@@ -3,7 +3,7 @@ import {Pressable, StyleSheet} from 'react-native';
 import type {LucideIcon} from 'lucide-react-native';
 import {radii, useColors} from '../../theme';
 
-const SIZE = 40;
+export const DISC = 40;
 
 type Props = {icon: LucideIcon; label: string; onPress: () => void};
 
@@ -28,8 +28,8 @@ export function IconButton({icon: Icon, label, onPress}: Props) {
 
 const styles = StyleSheet.create({
   disc: {
-    width: SIZE,
-    height: SIZE,
+    width: DISC,
+    height: DISC,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.pill,

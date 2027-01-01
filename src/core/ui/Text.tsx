@@ -5,7 +5,7 @@ import {tones, type TypeVariant, type as scale, useColors} from '../../theme';
 type Props = TextProps & {
   variant?: TypeVariant;
   /** `onTone` is for text on top of the purple gradient. */
-  color?: 'text' | 'soft' | 'faint' | 'minus' | 'onTone';
+  color?: 'text' | 'soft' | 'faint' | 'plus' | 'minus' | 'warn' | 'info' | 'onTone';
   align?: TextStyle['textAlign'];
 };
 

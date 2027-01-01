@@ -3,7 +3,11 @@ import {
   applyMove,
   createNextBoardState,
   createRematchState,
+  boardWinner,
   matchScores,
+  statsOf,
+  TURN_SECONDS,
+  WIN_POINTS,
   passTurn,
   proposeTie,
   respondTie,
@@ -166,64 +170,39 @@ function winBoard(s: GridState): GridState {
 }
 
 describe('match scores + commentary beats', () => {
-  it('a won board scores a goal and announces GOAL for the scorer', () => {
-    const s = winBoard(twoPlayerState());
-    expect(matchScores(s)).toEqual({A: 1, B: 0});
-    expect(s.beat).toEqual({kind: 'goal', sideId: 'A', seq: 1});
-    expect(s.matchWinner ?? null).toBeNull();
+  it('gives a point per right answer, and more for three in a row', () => {
+    const on = applyMove(twoPlayerState(), 0, 'f1', 'A');
+    expect(matchScores(on)).toEqual({A: 1, B: 0});
+    const won = winBoard(twoPlayerState());
+    expect(won.winner).toBe('A');
+    expect(matchScores(won)).toEqual({A: 3 + WIN_POINTS, B: 2});
+    expect(won.beat).toEqual({kind: 'goal', sideId: 'A', seq: 1});
   });
 
-  it('a goal that pulls the scores level announces LEVEL', () => {
-    const s = winBoard(
-      twoPlayerState({scores: {A: 0, B: 1}, boardNumber: 2}),
-    );
-    expect(matchScores(s)).toEqual({A: 1, B: 1});
-    expect(s.beat?.kind).toBe('level');
-    expect(s.beat?.sideId).toBe('A');
-  });
-
-  it('never crowns a match winner — friendlies are open-ended', () => {
-    // A board win at a high board number is still just a GOAL, not a WINNER:
-    // the tally climbs and the match keeps going.
-    const s = winBoard(
-      twoPlayerState({scores: {A: 1, B: 1}, boardNumber: 5}),
-    );
-    expect(matchScores(s)).toEqual({A: 2, B: 1});
-    expect(s.matchWinner ?? null).toBeNull();
-    expect(s.beat?.kind).toBe('goal');
-    expect(s.beat?.sideId).toBe('A');
-  });
-
-  it('a levelling goal at any board number is a LEVEL, never a DRAW-decided match', () => {
-    const s = winBoard(
-      twoPlayerState({scores: {A: 0, B: 1}, boardNumber: 5}),
-    );
-    expect(matchScores(s)).toEqual({A: 1, B: 1});
-    expect(s.matchWinner ?? null).toBeNull();
-    expect(s.beat?.kind).toBe('level');
-  });
-
-  it('an agreed tie at any board number settles the board, never the match', () => {
-    let s = twoPlayerState({scores: {A: 2, B: 0}, boardNumber: 5});
-    s = proposeTie(s, 'A');
-    s = respondTie(s, 'B', true);
+  it('a tie goes to whoever has most right', () => {
+    let s = applyMove(twoPlayerState({scores: {A: 2, B: 5}}), 0, 'f1', 'A');
+    s = applyMove(s, 1, 'f2', 'B');
+    s = applyMove(s, 4, 'f3', 'A');
+    s = respondTie(proposeTie(s, 'B'), 'A', true);
     expect(s.winner).toBe('tie');
-    expect(s.matchWinner ?? null).toBeNull();
-    expect(matchScores(s)).toEqual({A: 2, B: 0});
+    expect(boardWinner(s)).toBe('A');
+    expect(matchScores(s)).toEqual({A: 2 + 2 + WIN_POINTS, B: 5 + 1});
   });
 
-  it('a mid-match board tie scores nobody and stays quiet', () => {
-    let s = twoPlayerState({scores: {A: 1, B: 0}, boardNumber: 2});
-    s = proposeTie(s, 'A');
-    s = respondTie(s, 'B', true);
-    expect(matchScores(s)).toEqual({A: 1, B: 0});
-    expect(s.matchWinner ?? null).toBeNull();
-    expect(s.beat ?? null).toBeNull();
+  it('a tie with as many right each is nobody\'s', () => {
+    let s = applyMove(twoPlayerState(), 0, 'f1', 'A');
+    s = applyMove(s, 1, 'f2', 'B');
+    s = respondTie(proposeTie(s, 'B'), 'A', true);
+    expect(boardWinner(s)).toBe('tie');
+    expect(matchScores(s)).toEqual({A: 1, B: 1});
   });
 
   it('a wrong answer announces MISSED and a timeout OUT OF TIME', () => {
     const missed = passTurn(twoPlayerState(), 'A', 'missed');
     expect(missed.beat).toEqual({kind: 'missed', sideId: 'A', seq: 1});
+    expect(passTurn(twoPlayerState(), 'A', 'missed', {cell: 4, footballerId: 'f9'}).beat).toEqual({
+      kind: 'missed', sideId: 'A', seq: 1, cell: 4, footballerId: 'f9',
+    });
     const timedOut = passTurn(missed, 'B', 'timeout');
     expect(timedOut.beat).toEqual({kind: 'timeout', sideId: 'B', seq: 2});
     // A deliberate skip stays quiet (keeps the last beat, no replay: same seq).
@@ -234,7 +213,7 @@ describe('match scores + commentary beats', () => {
   it('the next board carries the scoreline and beat seq; advanceBoard always advances', () => {
     const done = winBoard(twoPlayerState({scores: {A: 0, B: 2}, boardNumber: 3}));
     const next = createNextBoardState(done);
-    expect(matchScores(next)).toEqual({A: 1, B: 2});
+    expect(matchScores(next)).toEqual(matchScores(done));
     expect(next.boardNumber).toBe(4);
     expect(next.winner).toBeNull();
     // The finished board's beat rides along unchanged — clients de-dupe on seq.
@@ -244,7 +223,27 @@ describe('match scores + commentary beats', () => {
     // tally — there is no match end to reset to.
     const advanced = advanceBoard(done);
     expect(advanced.boardNumber).toBe(4);
-    expect(matchScores(advanced)).toEqual({A: 1, B: 2});
+    expect(matchScores(advanced)).toEqual(matchScores(done));
+  });
+});
+
+describe('stats', () => {
+  it('count right, wrong and time, and go on to the next board', () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    const fresh = twoPlayerState({turnDeadline: 1_000_000 + TURN_SECONDS * 1000});
+    now.mockReturnValue(1_010_000);
+    let s = applyMove(fresh, 0, 'f1', 'A');
+    now.mockReturnValue(1_040_000);
+    s = passTurn(s, 'B', 'missed');
+    now.mockReturnValue(1_045_000);
+    s = passTurn(s, 'A');
+    expect(statsOf(s, 'A')).toEqual({right: 1, wrong: 0, latest: [true], turns: 2, ms: 15_000});
+    expect(statsOf(s, 'B')).toEqual({right: 0, wrong: 1, latest: [false], turns: 1, ms: 30_000});
+    expect(createNextBoardState(s).stats).toEqual(s.stats);
+    // Nobody can spend more than a whole turn, however late the phone noticed.
+    now.mockReturnValue(9_000_000);
+    expect(statsOf(passTurn(fresh, 'A', 'timeout'), 'A').ms).toBe(TURN_SECONDS * 1000);
+    now.mockRestore();
   });
 });
 
@@ -273,12 +272,6 @@ describe('surrender', () => {
     const next = surrender(twoPlayerState({turnUserId: 'A'}), 'A');
     expect(next.winner).toBe('B'); // the other side takes the board
     expect(next.endReason).toBe('surrender');
-  });
-
-  it('does not move the score (a concession is not a played goal)', () => {
-    const s = twoPlayerState({scores: {A: 2, B: 1}});
-    const next = surrender(s, 'A');
-    expect(matchScores(next)).toEqual({A: 2, B: 1});
   });
 
   it('is a no-op once the board is already decided', () => {

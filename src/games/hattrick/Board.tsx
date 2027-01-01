@@ -1,74 +1,79 @@
-import React from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {useEffect, useRef} from 'react';
+import {Animated, StyleSheet, View} from 'react-native';
 import {useTranslation} from 'react-i18next';
 import {getById, type Criterion} from '../../data/football';
-import {PressableScale, Seat, Text, toast} from '../../core/ui';
-import {curve, radii, spacing, tones, useColors} from '../../theme';
-import {ArtIcon} from './assets/ArtIcon';
-import {criterionIcon, criterionImage} from './criterionIcon';
+import {getReduceMotion, PressableScale} from '../../core/ui';
+import {curve, motion, radii, useColors} from '../../theme';
+import {AxisArt} from './AxisArt';
 import {cellCriteria} from './engine';
-import {criterionLabel, criterionShortLabel} from './grid';
+import {criterionLabel} from './grid';
+import {NameLines} from './NameLines';
 import type {GridState} from './types';
+
+/** An answer that just came in, shown in green or red for a moment. */
+export type Verdict = {cell: number; right: boolean; footballerId: string; seq: string};
+
+/** How long the green or the red stays, before it fades to how the board is now. */
+export const HOLD = 1300;
 
 type Props = {
   state: GridState;
-  mySide?: string;
+  verdict: Verdict | null;
   /** Names to show in grey in the boxes nobody took. */
-  examples: ReadonlyMap<number, {name: string}>;
+  examples: ReadonlyMap<number, {id: string; name: string}>;
+  /** What stands in the corner. */
+  corner: React.ReactNode;
+  /** Someone wants to read what a row or a column is. */
+  onAsk: (label: string) => void;
   /** Left out when it is not your turn. */
   onPick?: (cell: number) => void;
 };
 
-/** Three rows, three columns and the nine boxes between them. */
-export function Board({state, mySide, examples, onPick}: Props) {
+/** One grid, four by four: what the rows and columns ask for, and the nine boxes. */
+export function Board({state, verdict, examples, corner, onAsk, onPick}: Props) {
+  const colors = useColors();
+  const right = {borderRightWidth: 1, borderColor: colors.frame};
   return (
-    <View style={styles.board}>
-      <View style={styles.row}>
-        <View style={styles.side} />
+    <View style={[styles.board, {borderColor: colors.frame, backgroundColor: colors.up}]}>
+      <View style={[styles.row, styles.under, {borderColor: colors.frame, backgroundColor: colors.page}]}>
+        <View style={[styles.cell, right]}>{corner}</View>
         {state.cols.map((c, i) => (
-          <Axis key={i} criterion={c} />
+          <View key={i} style={[styles.cell, i < 2 ? right : null]}>
+            <Axis criterion={c} onAsk={onAsk} />
+          </View>
         ))}
       </View>
       {state.rows.map((r, row) => (
-        <View key={row} style={styles.row}>
-          <Axis criterion={r} side />
-          {state.cols.map((_, col) => (
-            <Box
-              key={col}
-              state={state}
-              cell={row * 3 + col}
-              mySide={mySide}
-              example={examples.get(row * 3 + col)?.name}
-              onPick={onPick}
-            />
-          ))}
+        <View key={row} style={[styles.row, row < 2 ? styles.under : null, {borderColor: colors.frame}]}>
+          <View style={[styles.cell, right, {backgroundColor: colors.page}]}>
+            <Axis criterion={r} onAsk={onAsk} />
+          </View>
+          {state.cols.map((_, col) => {
+            const cell = row * 3 + col;
+            return (
+              <View key={col} style={[styles.cell, col < 2 ? right : null]}>
+                <Box state={state} cell={cell} example={examples.get(cell)} onPick={onPick} />
+                {verdict?.cell === cell ? <Flash key={verdict.seq} verdict={verdict} /> : null}
+              </View>
+            );
+          })}
         </View>
       ))}
     </View>
   );
 }
 
-/** What a row or a column asks for. Tap it to read it in full. */
-function Axis({criterion, side}: {criterion: Criterion; side?: boolean}) {
+/** Tap it to read it in full. */
+function Axis({criterion, onAsk}: {criterion: Criterion; onAsk: (label: string) => void}) {
   const label = criterionLabel(criterion);
-  const number = criterion.kind === 'shirtNumber';
   return (
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={() => toast.neutral(label)}
-      containerStyle={side ? styles.side : styles.cell}
-      style={[styles.axis, side ? styles.axisSide : null]}>
-      {number ? (
-        <Text variant="heading" maxFontSizeMultiplier={1}>
-          {criterion.number}
-        </Text>
-      ) : (
-        <ArtIcon image={criterionImage(criterion)} emoji={criterionIcon(criterion)} imageStyle={styles.art} />
-      )}
-      <Text variant="small" color="soft" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1}>
-        {number ? 'No.' : criterionShortLabel(criterion)}
-      </Text>
+      onPress={() => onAsk(label)}
+      containerStyle={styles.fill}
+      style={styles.middle}>
+      <AxisArt criterion={criterion} size={36} />
     </PressableScale>
   );
 }
@@ -76,70 +81,85 @@ function Axis({criterion, side}: {criterion: Criterion; side?: boolean}) {
 function Box({
   state,
   cell,
-  mySide,
   example,
   onPick,
 }: {
   state: GridState;
   cell: number;
-  mySide?: string;
-  example?: string;
+  example?: {id: string; name: string};
   onPick?: (cell: number) => void;
 }) {
   const {t} = useTranslation();
-  const colors = useColors();
   const taken = state.board[cell];
-  const owner = taken ? state.sides.findIndex(s => s.id === taken.sideId) : -1;
-  const mine = owner >= 0 && state.sides[owner].id === mySide;
-  const name = taken ? getById(taken.footballerId)?.name ?? '' : example;
+  const owner = taken ? state.sides.find(s => s.id === taken.sideId) : undefined;
+  const player = taken ? getById(taken.footballerId) : example;
   const {row, col} = cellCriteria(state, cell);
   const asks = `${criterionLabel(row)}, ${criterionLabel(col)}`;
-  const open = !taken && !!onPick;
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={taken ? `${asks}: ${name}, ${state.sides[owner]?.name}` : `${t('hattrick.pick')} ${asks}`}
-      disabled={!open}
+      accessibilityLabel={taken ? `${asks}: ${player?.name ?? ''}, ${owner?.name}` : `${t('hattrick.pick')} ${asks}`}
+      disabled={!!taken || !onPick}
       onPress={() => onPick?.(cell)}
-      containerStyle={styles.cell}
-      style={[
-        styles.box,
-        {backgroundColor: colors.up, borderColor: mine ? tones.t5 : open ? colors.edge : colors.frame},
-      ]}>
-      {owner >= 0 ? <Seat size={32} name={state.sides[owner].name} number={owner + 1} mine={mine} /> : null}
-      {name ? (
-        <Text
-          variant="small"
-          color={taken ? 'text' : 'faint'}
-          align="center"
-          numberOfLines={2}
-          adjustsFontSizeToFit
-          maxFontSizeMultiplier={1}>
-          {name}
-        </Text>
-      ) : null}
+      containerStyle={styles.fill}
+      style={styles.middle}>
+      {/* The ring has the colour of whoever took the box. */}
+      {owner ? <View style={[styles.ring, {borderColor: owner.color}]} /> : null}
+      {player ? <NameLines player={player} width={NAME_WIDTH} color={taken ? 'text' : 'faint'} /> : null}
     </PressableScale>
   );
 }
 
-const HEIGHT = 92;
+function Flash({verdict}: {verdict: Verdict}) {
+  const colors = useColors();
+  const player = getById(verdict.footballerId);
+  const shown = useRef(new Animated.Value(1)).current;
+  const shake = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(shown, {
+      toValue: 0,
+      delay: HOLD,
+      duration: motion.duration.slow,
+      useNativeDriver: true,
+    }).start();
+    if (!verdict.right && !getReduceMotion()) {
+      Animated.timing(shake, {toValue: 1, duration: motion.duration.slow, useNativeDriver: true}).start();
+    }
+  }, [shown, shake, verdict]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.flash,
+        {
+          backgroundColor: verdict.right ? colors.plus : colors.minus,
+          opacity: shown,
+          transform: [
+            {
+              translateX: shake.interpolate({
+                inputRange: [0, 0.2, 0.4, 0.6, 0.8, 1],
+                outputRange: [0, -6, 6, -5, 3, 0],
+              }),
+            },
+          ],
+        },
+      ]}>
+      {player ? <NameLines player={player} width={NAME_WIDTH} ink={colors.page} /> : null}
+    </Animated.View>
+  );
+}
+
+/** Clear of the ring, and what a name has left of the narrowest box. */
+const INSET = 9;
+const NAME_WIDTH = 66;
 
 const styles = StyleSheet.create({
-  board: {gap: spacing.sm},
-  row: {flexDirection: 'row', gap: spacing.sm},
-  side: {width: 64},
-  cell: {flex: 1},
-  axis: {height: 64, alignItems: 'center', justifyContent: 'center', gap: spacing.xs},
-  axisSide: {height: HEIGHT},
-  art: {width: 32, height: 32},
-  box: {
-    height: HEIGHT,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    padding: spacing.xs,
-    borderWidth: 1,
-    borderRadius: radii.card,
-    ...curve,
-  },
+  board: {borderWidth: 1, borderRadius: radii.tile, overflow: 'hidden', ...curve},
+  row: {flexDirection: 'row'},
+  under: {borderBottomWidth: 1},
+  cell: {flex: 1, aspectRatio: 1},
+  fill: {flex: 1},
+  middle: {flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: INSET},
+  ring: {position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderWidth: 2.5, borderRadius: radii.card, ...curve},
+  flash: {...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: INSET},
 });

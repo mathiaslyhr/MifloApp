@@ -1,7 +1,7 @@
 /** Design tokens. `import {useColors, spacing, type} from '../theme';` */
 export {APPEARANCES, loadAppearance, setAppearance, useAppearanceStore} from './appearance';
 export type {AppearanceMode} from './appearance';
-export {dark, gradients, light, palettes, tones} from './colors';
+export {dark, gradients, light, palettes, playerColors, tones} from './colors';
 export type {GradientStops, Palette, Scheme} from './colors';
 export {onRim} from './geometry';
 export {motion} from './motion';

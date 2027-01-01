@@ -26,6 +26,16 @@ export const tones = {
   ink: '#140A33',
 } as const;
 
+/**
+ * One colour per player in a game, in the order they joined. They stay clear of
+ * the four that mean something (`plus`, `minus`, `warn`, `info`), and carry the
+ * ink of the ramp on top, dark and light.
+ */
+export const playerColors = [
+  '#9C82FB', '#F06AD8', '#3CCFC4', '#C9CBD3', '#C69A6D', '#D9B8FF',
+  '#8E9BB8', '#C2D45A', '#B46BE0', '#A7E3DD', '#E8C9B5',
+] as const;
+
 /** Gradient stops as [offset, colour]. */
 export type GradientStops = readonly (readonly [number, string])[];
 
@@ -71,8 +81,14 @@ export type Palette = {
   text2: string;
   soft: string;
   faint: string;
+  /** Right. */
   plus: string;
+  /** Wrong, or nearly out of time. */
   minus: string;
+  /** Look here: someone asks something, or time is running. */
+  warn: string;
+  /** Just so you know. */
+  info: string;
   scrim: string;
   shadow: string;
 };
@@ -97,6 +113,8 @@ export const dark: Palette = {
   faint: '#8F8F94',
   plus: '#4ADE80',
   minus: '#F87171',
+  warn: '#FFB23E',
+  info: '#5AB4FF',
   scrim: '#00000099',
   shadow: '#000000',
 };
@@ -121,6 +139,8 @@ export const light: Palette = {
   faint: '#6E6E76',
   plus: '#15803D',
   minus: '#C8241F',
+  warn: '#A85A00',
+  info: '#0B6BCB',
   scrim: '#00000059',
   shadow: '#000000',
 };

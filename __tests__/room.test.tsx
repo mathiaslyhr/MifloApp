@@ -159,7 +159,7 @@ test('the host starts a match, a friend joins, and everyone goes in and out toge
   expect(page()).toBe('GamePicker');
 
   await roster(host, guest);
-  expect(useToastStore.getState().toasts.map(x => x.message)).toEqual(['Jonas is in']);
+  expect(useToastStore.getState().toasts.map(x => x.message)).toEqual(['Jonas joined']);
   await press('Hattrick');
   expect(page()).toBe('Hattrick');
 
@@ -197,17 +197,20 @@ test('Hattrick: a right answer takes the box, a wrong one passes the turn, three
   await answer(0, 'Ronaldo, Cristiano');
   expect(game().board[0]).toBeNull();
   expect(game().turnUserId).toBe('guest');
-  expect(useToastStore.getState().toasts.pop()?.message).toBe('Wrong. Your turn is over');
+  // Everyone sees what was answered, and where.
+  expect(tree.root.findByType(Board).props.verdict).toMatchObject({cell: 0, right: false});
+  expect(shown()).toContain('Wrong');
 
   for (const [cell, id] of [[0, 'Messi, Lionel'], [1, 'Henry, Thierry'], [2, 'Deco']] as const) {
     await set({turnUserId: 'host'});
     await answer(cell, id);
     expect(game().board[cell]).toEqual({sideId: 'host', footballerId: id});
+    expect(tree.root.findByType(Board).props.verdict).toMatchObject({cell, right: true});
   }
   expect(shown()).toContain('You won');
   await press('Next board');
   expect(game().boardNumber).toBe(2);
-  expect(game().scores).toEqual({host: 1, guest: 0});
+  expect(game().scores).toEqual({host: 6, guest: 0});
 });
 
 test('Hattrick: time runs out, and the host passes for someone who is gone', async () => {

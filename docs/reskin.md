@@ -87,7 +87,18 @@ them (one per board at most), nations with enough known players, World Cup, Cham
 Europa League, shirt numbers and teammates. No domestic cups or league titles. Every box has three
 known answers (`isKnown`) and one nearly everybody knows (`isFamous`); all the other players
 still count as an answer. `grid.ts` picks the board, `engine.ts` has the turns. If someone's
-phone goes quiet, the host's phone passes the turn for them. The look is not decided yet.
+phone goes quiet, the host's phone passes the turn for them.
+
+One point per right answer and three more for winning the board (`WIN_POINTS`), with three in
+a row or, after a tie, with the most right answers. Points are worked out from the board
+(`matchScores`), so an agreed tie on the server counts too. `stats` on the state holds right,
+wrong and thinking time for the match stats under the grid.
+
+Every player has one colour (`playerColors`), used for their points, the ring around their
+boxes and their stats. Four colours always mean the same: green right, red wrong, orange look
+here, blue just so you know. The header (`TurnInfo`) says all the game has to say, with the
+latest guesses of whoever is on turn. Toasts are only for the network and for players who
+come and go. Names stand on two lines and never break inside a word (`NameLines`).
 
 `src/core/stats/rival.ts` knows how it stands against the friend you played last.
 Only games with two players count. Not shown yet: it does not belong on Home.

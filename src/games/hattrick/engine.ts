@@ -4,32 +4,84 @@
  * via `play_move`; the server only checks it's their turn).
  */
 import {getById, matches} from '../../data/football';
+import {playerColors} from '../../theme/colors';
 import {generateGrid, gridSignature, type Grid} from './grid';
-import type {Beat, Cell, GridState, Side} from './types';
-
-/** Distinct side colours (individual mode uses one per player). */
-export const PALETTE = [
-  '#6260F6', // brand purple
-  '#F0544A', // red
-  '#32C36C', // green
-  '#F2913D', // orange
-  '#3DA5F2', // blue
-  '#B45AF2', // violet
-  '#F25AA8', // pink
-  '#F5C451', // amber
-];
+import type {Beat, Cell, GridState, Side, SideStats} from './types';
 
 /** Seconds each player gets to make a move before their turn passes. */
 export const TURN_SECONDS = 120;
 const TURN_MS = TURN_SECONDS * 1000;
 
-/** The match scoreline, with every side present (0 for pre-match states). */
-export function matchScores(state: GridState): Record<string, number> {
-  const scores: Record<string, number> = {};
-  for (const s of state.sides) {
-    scores[s.id] = state.scores?.[s.id] ?? 0;
+/** What winning a board is worth, on top of one point for every right answer. */
+export const WIN_POINTS = 3;
+
+/** Right answers per side on this board. */
+function rightAnswers(state: GridState): Record<string, number> {
+  const right = Object.fromEntries(state.sides.map(s => [s.id, 0]));
+  state.board.forEach(cell => {
+    if (cell) {
+      right[cell.sideId] = (right[cell.sideId] ?? 0) + 1;
+    }
+  });
+  return right;
+}
+
+/**
+ * Who the board goes to: three in a row, or the most right answers when nobody
+ * got a line. 'tie' when that is level too, null while it is still on.
+ */
+export function boardWinner(state: GridState): string | 'tie' | null {
+  if (state.winner !== 'tie') {
+    return state.winner;
   }
-  return scores;
+  const right = rightAnswers(state);
+  const most = Math.max(...Object.values(right));
+  const best = state.sides.filter(s => right[s.id] === most);
+  return best.length === 1 ? best[0].id : 'tie';
+}
+
+/**
+ * Points so far: those brought along from earlier boards, one per right answer
+ * on this one, and `WIN_POINTS` for winning it. Worked out from the board, so it
+ * also holds when the server ends it with an agreed tie.
+ */
+export function matchScores(state: GridState): Record<string, number> {
+  const right = rightAnswers(state);
+  const winner = boardWinner(state);
+  return Object.fromEntries(
+    state.sides.map(s => [
+      s.id,
+      (state.scores?.[s.id] ?? 0) + right[s.id] + (winner === s.id ? WIN_POINTS : 0),
+    ]),
+  );
+}
+
+/** How many of the latest guesses are kept to show. */
+export const LATEST = 5;
+
+const NO_STATS: SideStats = {right: 0, wrong: 0, latest: [], turns: 0, ms: 0};
+
+export const statsOf = (state: GridState, sideId: string): SideStats =>
+  state.stats?.[sideId] ?? NO_STATS;
+
+/** The stats with the turn that just ended counted in. */
+function countTurn(state: GridState, userId: string, answer?: 'right' | 'wrong'): GridState['stats'] {
+  const side = sideOfUser(state, userId);
+  if (!side) {
+    return state.stats;
+  }
+  const was = statsOf(state, side.id);
+  const spent = Date.now() - (state.turnDeadline - TURN_MS);
+  return {
+    ...state.stats,
+    [side.id]: {
+      right: was.right + (answer === 'right' ? 1 : 0),
+      wrong: was.wrong + (answer === 'wrong' ? 1 : 0),
+      latest: answer ? [...was.latest, answer === 'right'].slice(-LATEST) : was.latest,
+      turns: was.turns + 1,
+      ms: was.ms + Math.min(TURN_MS, Math.max(0, spent)),
+    },
+  };
 }
 
 /** 1-based board number (states from before matches count as board 1). */
@@ -39,36 +91,6 @@ export function boardNumberOf(state: GridState): number {
 
 function nextBeat(state: GridState, beat: Omit<Beat, 'seq'>): Beat {
   return {...beat, seq: (state.beat?.seq ?? 0) + 1};
-}
-
-/**
- * Settle a finished board into match terms: bump the scorer's goal tally and
- * pick the commentary beat for the moment. Friendlies are open-ended — the
- * match is never auto-decided, so the running tally just climbs board after
- * board until the players stop. `matchWinner` therefore stays null here (the
- * field survives only so a stale cross-version state still renders sanely).
- */
-function settleBoard(
-  state: GridState,
-  boardWinner: string | 'tie',
-): Pick<GridState, 'scores' | 'matchWinner' | 'beat'> {
-  const scores = matchScores(state);
-  if (boardWinner !== 'tie') {
-    scores[boardWinner] = (scores[boardWinner] ?? 0) + 1;
-  }
-  if (boardWinner === 'tie') {
-    return {scores, matchWinner: null, beat: state.beat ?? null};
-  }
-  // An equaliser is the goal that pulls the scorer level with the best rival.
-  const rivals = state.sides
-    .filter(s => s.id !== boardWinner)
-    .map(s => scores[s.id] ?? 0);
-  const level = rivals.length > 0 && scores[boardWinner] === Math.max(...rivals);
-  return {
-    scores,
-    matchWinner: null,
-    beat: nextBeat(state, {kind: level ? 'level' : 'goal', sideId: boardWinner}),
-  };
 }
 
 /** Fisher–Yates shuffle (used to randomise who starts). */
@@ -110,7 +132,7 @@ export function createIndividualState(
   }
   const sides: Side[] = roster.map((p, i) => ({
     id: p.userId,
-    color: PALETTE[i % PALETTE.length],
+    color: playerColors[i % playerColors.length],
     name: p.name,
     memberUserIds: [p.userId],
   }));
@@ -143,6 +165,7 @@ export function createNextBoardState(state: GridState): GridState {
   return {
     ...createRematchState(state),
     scores: matchScores(state),
+    stats: state.stats,
     boardNumber: boardNumberOf(state) + 1,
     beat: state.beat ?? null,
   };
@@ -245,8 +268,8 @@ export function applyMove(
     board,
     usedFootballerIds: [...state.usedFootballerIds, footballerId],
     winner,
-    // A decided board scores a goal and may decide the match (final board).
-    ...(winner ? settleBoard(state, winner) : null),
+    stats: countTurn(state, userId, 'right'),
+    beat: winner && winner !== 'tie' ? nextBeat(state, {kind: 'goal', sideId: winner}) : state.beat ?? null,
     turnUserId: winner ? state.turnUserId : nextTurn(state.order, userId),
     turnDeadline: winner ? state.turnDeadline : Date.now() + TURN_MS,
   };
@@ -256,21 +279,24 @@ export function applyMove(
  * A wrong guess, a timeout or a deliberate skip: no claim, the turn passes.
  * `reason` announces the moment to every device ("MISSED!" / "OUT OF TIME");
  * a plain skip stays quiet.
+ * `guess` is the wrong answer, so every phone can show it.
  */
 export function passTurn(
   state: GridState,
   userId: string,
   reason?: 'missed' | 'timeout',
+  guess?: {cell: number; footballerId: string},
 ): GridState {
   if (state.winner) {
     return state;
   }
   return {
     ...state,
+    stats: countTurn(state, userId, reason === 'missed' ? 'wrong' : undefined),
     turnUserId: nextTurn(state.order, userId),
     turnDeadline: Date.now() + TURN_MS,
     beat: reason
-      ? nextBeat(state, {kind: reason, sideId: sideOfUser(state, userId)?.id})
+      ? nextBeat(state, {kind: reason, sideId: sideOfUser(state, userId)?.id, ...guess})
       : state.beat ?? null,
   };
 }
@@ -278,8 +304,7 @@ export function passTurn(
 /**
  * Concede the current board (solo vs AI): it ends at once, the other side takes
  * it, and `endReason: 'surrender'` tells the view to reveal "what could have
- * been" in the empty cells. A concession isn't a played goal, so scores don't
- * move — it just ends the board. No-op once the board is decided.
+ * been" in the empty cells. No-op once the board is decided.
  */
 export function surrender(state: GridState, userId: string): GridState {
   if (state.winner) {
@@ -345,9 +370,7 @@ export function respondTie(
 function finalizeTie(state: GridState, offer: NonNullable<GridState['tieOffer']>): GridState {
   const everyoneAccepted = state.sides.every(s => offer.accepted.includes(s.id));
   if (everyoneAccepted) {
-    // An agreed tie still settles the board — on the final board it decides
-    // the match exactly like a played-out tie would.
-    return {...state, winner: 'tie', tieOffer: null, ...settleBoard(state, 'tie')};
+    return {...state, winner: 'tie', tieOffer: null};
   }
   return {...state, tieOffer: offer};
 }

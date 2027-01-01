@@ -21,6 +21,17 @@ export type Side = {
   memberUserIds: string[];
 };
 
+/** How a side has done since the game began, over all its boards. */
+export type SideStats = {
+  right: number;
+  wrong: number;
+  /** The latest guesses, newest last: right or not. */
+  latest: boolean[];
+  /** Turns finished, and the time they took in all. */
+  turns: number;
+  ms: number;
+};
+
 /** A claimed cell, or null if empty. */
 export type Cell = {sideId: string; footballerId: string} | null;
 
@@ -42,11 +53,9 @@ export type GridState = {
   usedFootballerIds: string[];
   /** Winning sideId, 'tie', or null while in progress — for THIS board. */
   winner: string | 'tie' | null;
-  /**
-   * Goals per sideId across the match (a won board = a goal). Absent on
-   * states written before matches existed — read via `matchScores()`.
-   */
+  /** Points brought along from earlier boards. Read the standing with `matchScores()`. */
   scores?: Record<string, number>;
+  stats?: Record<string, SideStats>;
   /** 1-based board number. Friendlies are open-ended — it just keeps climbing. */
   boardNumber?: number;
   /**
@@ -101,6 +110,9 @@ export type Beat = {
   kind: BeatKind;
   /** The side the beat is about (name/color lookups); absent for neutral beats. */
   sideId?: string;
+  /** The wrong answer and where it was given, on `missed`. */
+  cell?: number;
+  footballerId?: string;
   /** Monotonic-enough counter; clients replay a beat only when seq changes. */
   seq: number;
 };
