@@ -10,12 +10,14 @@ type Props<T extends string> = {
   options: readonly {value: T; label: string}[];
   value: T;
   onChange: (value: T) => void;
+  /** In a card the track is a hole down to the page, or it would not show. */
+  inCard?: boolean;
 };
 
 const PAD = 4;
 
 /** The one switch in the app: pick one of a few. The thumb slides to the choice. */
-export function Segments<T extends string>({label, options, value, onChange}: Props<T>) {
+export function Segments<T extends string>({label, options, value, onChange, inCard}: Props<T>) {
   const colors = useColors();
   const [width, setWidth] = useState(0);
   const at = Math.max(0, options.findIndex(o => o.value === value));
@@ -36,7 +38,7 @@ export function Segments<T extends string>({label, options, value, onChange}: Pr
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
       onLayout={e => setWidth(e.nativeEvent.layout.width)}
-      style={[styles.track, {backgroundColor: colors.track}]}>
+      style={[styles.track, {backgroundColor: inCard ? colors.page : colors.track}]}>
       {width > 0 ? (
         <Animated.View
           style={[

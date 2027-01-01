@@ -16,8 +16,9 @@ export type RootStackParamList = {
    * params so the effect refires. `addCode` arrives via the miflo.dk/add/CODE
    * deep link and opens Profile → Friends, which auto-sends the request. */
   Tabs: {tab?: TabId; at?: number; addCode?: string} | undefined;
-  /** `code` arrives via the miflo.dk/join/CODE deep link → auto-join. */
-  Join: {code?: string} | undefined;
+  /** `code` arrives via the miflo.dk/join/CODE link and fills the boxes; you press Join.
+   * `now` is for someone who already did and only had to pick a name. */
+  Join: {code?: string; now?: boolean} | undefined;
   /** First time only: pick a name, then start a match or join the one with `code`. */
   Name: {code?: string} | undefined;
   /** `invitedFriendId` pre-marks that friend as invited in the invite sheet

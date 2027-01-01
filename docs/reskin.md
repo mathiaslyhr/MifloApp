@@ -32,7 +32,12 @@ Copied from mathiaslyhr.dk. Only the brand colour differs: purple, not orange.
 
 ## The parts so far
 
-`src/core/ui`: `Screen`, `Header` (the arrow back, on every page that is not a
+**Every page is a `Screen`**, which always scrolls and refreshes when you pull down.
+Give it `top` (the `Header`), `foot` (the button) and the rest inside. `onRefresh` adds
+what the page itself should fetch to what the whole app does (`src/core/refresh.ts`).
+Never put a `ScrollView` in a page yourself.
+
+`src/core/ui`: `Header` (the arrow back, on every page that is not a
 tab), `Text`, `Button`, `IconButton`, `Segments`, `Gradient`, `PressableScale`, toasts.
 The arrow back sits in the same spot on every page (`Header`). A game that is over
 has no arrow (`<Header over>`): a purple `Done` at the bottom leads back instead.
@@ -43,7 +48,7 @@ has no arrow (`<Header over>`): a purple `Done` at the bottom leads back instead
 **The card** is what pages are built from: a heading, a few calm `Row`s with the
 answer to the right, a `Rule` between the parts and one button at the bottom. `Tag`
 says who, `Meter` is a share with its number on the end. Made after the Vatzilla
-cards on mathiaslyhr.dk. A switch (`Segments`) stands above the card, not in it.
+cards on mathiaslyhr.dk. The switch (`Segments`) on Home is in the card.
 
 To show results: `Form` (last games as W, D, L), `Shootout` (penalties: in, missed,
 still to come) and `SplitBar` (two sides of one whole).
@@ -54,7 +59,9 @@ movement, without a pause, until you go through it and the page is there.
 **Nav bar** (`TabBar`, `src/screens/TabsScreen.tsx`): Home (a pitch: your home
 ground), Play
 (a rocket) and Profile. Home is one switch:
-Start makes a code, Join has four boxes for the code and a button. Play is still empty. Profile holds dark and light.
+Start shows you as number one and the
+free seats, Join has four boxes for the code. Nobody joins before pressing Join. Above
+it friends and notifications, both still blank. Play is still empty. Profile holds dark and light.
 
 **Words**: say game, code, friends. No football talk (kick-off, match, line-up) in the
 text; the pitch in the lobby is enough.
@@ -70,7 +77,7 @@ picks the game (`GamePickerScreen`, `startGame`); everyone else waits for captai
 Spots live in the channel's presence (`subscribeSpots`, `useLineup`), not in the
 database. The page stays under the match and follows the room, so the host starting
 or ending it moves every phone. A wrong code stays in the boxes: tap a letter to
-change it. A link joins by itself (`JoinScreen`).
+change it. A link fills the boxes (`JoinScreen`), and you press Join.
 Without a profile you first pick a name (`NameScreen`). `MatchScreen` is where the
 game itself goes; it only shows who is playing so far.
 

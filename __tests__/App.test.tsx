@@ -45,9 +45,9 @@ test('the nav bar goes between Home, Play and Profile', async () => {
   expect(openTab()).toBe('Play');
   await press('Profile');
   expect(openTab()).toBe('Profile');
-  expect(JSON.stringify(tree.toJSON())).toContain('Appearance');
+  expect(JSON.stringify(tree.toJSON(), (key, value) => (key === 'refreshControl' ? undefined : value))).toContain('Appearance');
   await press('Home');
-  expect(JSON.stringify(tree.toJSON())).not.toContain('Appearance');
+  expect(JSON.stringify(tree.toJSON(), (key, value) => (key === 'refreshControl' ? undefined : value))).not.toContain('Appearance');
 });
 
 test('a tapped push or friend link opens the right page', async () => {

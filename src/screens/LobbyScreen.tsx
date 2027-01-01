@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Alert, ScrollView, Share, StyleSheet, View} from 'react-native';
+import {Alert, Share, StyleSheet, View} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
 import {Lock, LockOpen, UsersRound} from 'lucide-react-native';
@@ -35,7 +35,7 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
   const {t} = useTranslation();
   const colors = useColors();
   const gone = useRef(false);
-  const {room, players, myId, isHost} = useRoom(roomId, selfIsHost => {
+  const {room, players, myId, isHost, refresh} = useRoom(roomId, selfIsHost => {
     if (!gone.current) {
       gone.current = true;
       notifyPartyClosed(selfIsHost);
@@ -125,82 +125,84 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
 
   const Door = running ? Lock : LockOpen;
   return (
-    <Screen>
-      <Header
-        title={
-          !room || !host ? t('lobby.title') : isHost ? t('lobby.yours') : t('lobby.theirs', {name: host.name})
-        }
-        onBack={leave}
-      />
-      <View style={styles.facts}>
-        {room && myId ? (
-          <>
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel={`${t('lobby.shareCode')}, ${room.code}`}
-              onPress={invite}
-              hitSlop={12}
-              style={styles.fact}>
-              {/* Open while friends can come in, locked once a game is on. */}
-              <Door size={16} strokeWidth={1.75} color={colors.soft} />
-              <Text style={styles.letters}>{room.code}</Text>
-            </PressableScale>
-            <View style={styles.fact}>
-              <UsersRound size={16} strokeWidth={1.75} color={colors.soft} />
-              <Text color="soft">{t('lobby.playing', {count: players.length})}</Text>
-            </View>
-          </>
-        ) : null}
-      </View>
-      <Rule />
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        style={styles.middle}
-        contentContainerStyle={styles.page}
-        onLayout={e => setSpace(e.nativeEvent.layout.height)}>
-        {room && myId && players.length > 0 && space > 0 ? (
-          <>
-            <Lineup
-              spots={spots}
-              numberOf={numberOf}
-              myId={myId}
-              // The bench peeks out below, so you can see there is more.
-              height={Math.max(PITCH, space - spacing.md - PEEK)}
-              onTake={take}
-            />
-            <View style={styles.bench}>
-              <Text variant="heading">{t('lobby.bench')}</Text>
-              {seats.map((seat, i) => (
-                <React.Fragment key={seat.id}>
-                  {i > 0 ? <Rule /> : null}
-                  <Person name={seat.name} number={seat.number} tag={seat.mine ? t('lobby.you') : undefined} />
-                </React.Fragment>
-              ))}
-            </View>
-          </>
-        ) : null}
-      </ScrollView>
-      <View style={styles.foot}>
-        {running ? (
-          <Button look="main" label={t('lobby.rejoin')} onPress={() => navigation.navigate(running, {roomId})} />
-        ) : isHost ? (
-          <Button
-            look="main"
-            label={t('lobby.pickGame')}
-            onPress={() => navigation.navigate('GamePicker', {roomId})}
+    <Screen
+      style={styles.page}
+      onRefresh={refresh}
+      onSpace={setSpace}
+      top={
+        <>
+          <Header
+            title={
+              !room || !host ? t('lobby.title') : isHost ? t('lobby.yours') : t('lobby.theirs', {name: host.name})
+            }
+            onBack={leave}
           />
-        ) : room && myId ? (
-          <Text color="soft" align="center" style={styles.waiting}>
-            {t('lobby.waiting')}
-          </Text>
-        ) : null}
-      </View>
+          <View style={styles.facts}>
+            {room && myId ? (
+              <>
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t('lobby.shareCode')}, ${room.code}`}
+                  onPress={invite}
+                  hitSlop={12}
+                  style={styles.fact}>
+                  {/* Open while friends can come in, locked once a game is on. */}
+                  <Door size={16} strokeWidth={1.75} color={colors.soft} />
+                  <Text color="soft" style={styles.letters}>{room.code}</Text>
+                </PressableScale>
+                <View style={styles.fact}>
+                  <UsersRound size={16} strokeWidth={1.75} color={colors.soft} />
+                  <Text color="soft">{t('lobby.playing', {count: players.length})}</Text>
+                </View>
+              </>
+            ) : null}
+          </View>
+          <Rule />
+        </>
+      }
+      foot={
+        <View style={styles.foot}>
+          {running ? (
+            <Button look="main" label={t('lobby.rejoin')} onPress={() => navigation.navigate(running, {roomId})} />
+          ) : isHost ? (
+            <Button
+              look="main"
+              label={t('lobby.pickGame')}
+              onPress={() => navigation.navigate('GamePicker', {roomId})}
+            />
+          ) : room && myId ? (
+            <Text color="soft" align="center" style={styles.waiting}>
+              {t('lobby.waiting')}
+            </Text>
+          ) : null}
+        </View>
+      }>
+      {room && myId && players.length > 0 && space > 0 ? (
+        <>
+          <Lineup
+            spots={spots}
+            numberOf={numberOf}
+            myId={myId}
+            // The bench peeks out below, so you can see there is more.
+            height={Math.max(PITCH, space - spacing.md - PEEK)}
+            onTake={take}
+          />
+          <View style={styles.bench}>
+            <Text variant="heading">{t('lobby.bench')}</Text>
+            {seats.map((seat, i) => (
+              <React.Fragment key={seat.id}>
+                {i > 0 ? <Rule /> : null}
+                <Person name={seat.name} number={seat.number} tag={seat.mine ? t('lobby.you') : undefined} />
+              </React.Fragment>
+            ))}
+          </View>
+        </>
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  middle: {flex: 1},
   facts: {
     height: 40,
     paddingBottom: spacing.sm,

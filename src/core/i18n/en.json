@@ -101,7 +101,6 @@
   },
   "join": {
     "title": "Join a game",
-    "prompt": "Type the code",
     "codePlaceholder": "CODE",
     "codeLabel": "Code",
     "joining": "Joining…",
@@ -239,9 +238,7 @@
     "way": "Start or join a game",
     "start": "Start",
     "join": "Join",
-    "startMatch": "Start a game",
-    "startBody": "You get a code to send to your friends.",
-    "newGame": "New game"
+    "startMatch": "Start a game"
   },
   "rankedHattrick": {
     "finding": "Finding a match…",

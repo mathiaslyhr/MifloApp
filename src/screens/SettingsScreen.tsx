@@ -7,8 +7,7 @@ import {AppearancePicker} from './AppearancePicker';
 export function SettingsScreen() {
   const {t} = useTranslation();
   return (
-    <Screen>
-      <Header title={t('settings.title')} />
+    <Screen top={<Header title={t('settings.title')} />}>
       <AppearancePicker />
     </Screen>
   );

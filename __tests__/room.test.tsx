@@ -100,7 +100,7 @@ const roster = (...players: any[]) =>
 
 let tree: ReactTestRenderer.ReactTestRenderer;
 const page = () => navigationRef.getCurrentRoute()?.name;
-const shown = () => JSON.stringify(tree.toJSON());
+const shown = () => JSON.stringify(tree.toJSON(), (key, value) => (key === 'refreshControl' ? undefined : value));
 const button = (label: string) =>
   tree.root.findAll(
     n => !!n.props.onPress && !n.props.disabled && (n.props.label === label || n.props.accessibilityLabel === label),
@@ -224,14 +224,18 @@ test('a friend types the code on Home and follows the host', async () => {
 test('opening the link to the match you are in keeps you in it', async () => {
   await press('Start a game');
   await act(async () => navigationRef.navigate('Join', {code: 'K7QX'}));
+  expect(page()).toBe('Join');
+  await press('Join');
   expect(page()).toBe('Lobby');
   expect(navigationRef.getRootState().routes.map(r => r.name)).toEqual(['Tabs', 'Lobby']);
   expect(mockServer.leave).not.toHaveBeenCalled();
 });
 
-test('a link joins by itself, and someone new picks a name on the way', async () => {
+test('a link fills in the code, and someone new picks a name on the way', async () => {
   Object.assign(mockServer, {me: 'guest', players: [host, guest], named: false});
   await act(async () => navigationRef.navigate('Join', {code: 'K7QX'}));
+  expect(page()).toBe('Join');
+  await press('Join');
   expect(page()).toBe('Name');
   await type('Jonas');
   await press('Continue');
@@ -241,8 +245,39 @@ test('a link joins by itself, and someone new picks a name on the way', async ()
 test('a removed player goes back to the front', async () => {
   Object.assign(mockServer, {me: 'guest', players: [host, guest]});
   await act(async () => navigationRef.navigate('Join', {code: 'K7QX'}));
+  expect(page()).toBe('Join');
+  await press('Join');
   await roster(host);
   expect(page()).toBe('Tabs');
+});
+
+test('pulling down listens to the room anew', async () => {
+  await press('Start a game');
+  const fresh = [host, guest];
+  mockServer.players = fresh;
+  expect(shown()).toContain('1 joined');
+  jest.useFakeTimers();
+  const pull = () => tree.root.findAll(n => !!n.props.refreshControl).pop()!.props.refreshControl.props;
+  await act(async () => pull().onRefresh());
+  expect(pull().refreshing).toBe(true);
+  expect(shown()).toContain('2 joined');
+  await act(async () => jest.advanceTimersByTimeAsync(10_000));
+  expect(pull().refreshing).toBe(false);
+  jest.useRealTimers();
+});
+
+test('every page scrolls and refreshes through Screen', () => {
+  // The app has no Node types, and this is the only place that needs them.
+  const {readdirSync, readFileSync} = jest.requireActual<{
+    readdirSync: (path: string) => string[];
+    readFileSync: (path: string, encoding: string) => string;
+  }>('fs');
+  const pages = readdirSync('src/screens').filter(f => /(Screen|Tab)\.tsx$/.test(f));
+  expect(pages.length).toBeGreaterThan(7);
+  pages.forEach(file => {
+    const code = readFileSync(`src/screens/${file}`, 'utf8');
+    expect([file, /<Screen\b/.test(code), /ScrollView|FlatList/.test(code)]).toEqual([file, true, false]);
+  });
 });
 
 test('a code is read from what you type or paste', () => {

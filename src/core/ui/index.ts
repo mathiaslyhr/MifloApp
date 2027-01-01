@@ -21,6 +21,7 @@ export {PressableScale} from './PressableScale';
 export {getReduceMotion, initReduceMotion, useReduceMotion} from './reduceMotion';
 export {Row, ROW_INDENT, Rule, Tag} from './Row';
 export {Screen} from './Screen';
+export {FreeSeat, Seat} from './Seat';
 export {Segments} from './Segments';
 export {Shootout} from './Shootout';
 export {SplitBar} from './SplitBar';

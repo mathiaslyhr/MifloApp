@@ -40,18 +40,18 @@ export function TabsScreen() {
 
   return (
     <View style={styles.root}>
-      <Screen style={tab === 'home' ? undefined : styles.page}>
-        {tab === 'home' ? (
-          <HomeTab />
-        ) : (
-          <Arrive key={tab}>
+      {tab === 'home' ? (
+        <HomeTab />
+      ) : (
+        <Screen key={tab} style={styles.page}>
+          <Arrive>
             <Text variant="title" accessibilityRole="header" style={styles.title}>
               {t(`tabs.${tab}`)}
             </Text>
             {tab === 'profile' ? <AppearancePicker /> : null}
           </Arrive>
-        )}
-      </Screen>
+        </Screen>
+      )}
       <View style={styles.dock} pointerEvents="box-none">
         <TabBar
           tabs={TABS.map(x => ({...x, label: t(`tabs.${x.value}`)}))}

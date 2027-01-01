@@ -101,7 +101,6 @@
   },
   "join": {
     "title": "Vær med",
-    "prompt": "Skriv koden",
     "codePlaceholder": "KODE",
     "codeLabel": "Kode",
     "joining": "Deltager…",
@@ -239,9 +238,7 @@
     "way": "Start et spil eller vær med",
     "start": "Start",
     "join": "Deltag",
-    "startMatch": "Start et spil",
-    "startBody": "Du får en kode, du kan sende til dine venner.",
-    "newGame": "Nyt spil"
+    "startMatch": "Start et spil"
   },
   "rankedHattrick": {
     "finding": "Finder en kamp…",

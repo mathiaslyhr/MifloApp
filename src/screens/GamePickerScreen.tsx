@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
 import {Card, Header, Rule, Screen, Tag, Text, toast} from '../core/ui';
@@ -43,9 +43,7 @@ export function GamePickerScreen({route}: NativeStackScreenProps<RootStackParamL
   }
 
   return (
-    <Screen>
-      <Header title={t('lobby.pickGame')} />
-      <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
+    <Screen top={<Header title={t('lobby.pickGame')} />} style={styles.page}>
         <Card style={styles.card}>
           {ONLINE.map((game, i) => (
             <React.Fragment key={game.gameType}>
@@ -59,7 +57,6 @@ export function GamePickerScreen({route}: NativeStackScreenProps<RootStackParamL
             </React.Fragment>
           ))}
         </Card>
-      </ScrollView>
     </Screen>
   );
 }

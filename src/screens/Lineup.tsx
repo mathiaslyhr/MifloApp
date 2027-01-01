@@ -1,15 +1,14 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Animated, Pressable, StyleSheet, View} from 'react-native';
 import {useTranslation} from 'react-i18next';
-import {Face, getReduceMotion, PitchLines, Text} from '../core/ui';
+import {FreeSeat, getReduceMotion, PitchLines, Seat, Text} from '../core/ui';
 import {haptics} from '../core/haptics';
 import {SPOTS, type Spot} from '../core/rooms/lineup';
 import type {RoomPlayer} from '../core/rooms/types';
-import {curve, motion, onRim, radii, tones, useColors} from '../theme';
+import {curve, motion, radii, useColors} from '../theme';
 
 const SIZE = 54;
 const NAME = 92;
-const BADGE = 20;
 
 type Props = {
   spots: readonly (RoomPlayer | null)[];
@@ -45,18 +44,8 @@ export function Lineup({spots, numberOf, myId, height, onTake}: Props) {
                   onTake(i);
                 }}
                 hitSlop={6}
-                style={({pressed}) => [
-                  styles.free,
-                  {
-                    left: x - SIZE / 2,
-                    top: y - SIZE / 2,
-                    borderColor: pressed ? tones.t5 : colors.faint,
-                    backgroundColor: colors.up,
-                  },
-                ]}>
-                <Text variant="small" color="soft" maxFontSizeMultiplier={1}>
-                  {spot.name}
-                </Text>
+                style={[styles.free, {left: x - SIZE / 2, top: y - SIZE / 2}]}>
+                {({pressed}) => <FreeSeat size={SIZE} label={spot.name} pressed={pressed} />}
               </Pressable>
             );
           })}
@@ -75,7 +64,6 @@ type StandingProps = {player: RoomPlayer; number: number; mine: boolean; x: numb
 
 function Standing({player, number, mine, x, y}: StandingProps) {
   const {t} = useTranslation();
-  const colors = useColors();
   const place = useRef(new Animated.ValueXY({x, y})).current;
   const shown = useRef(new Animated.Value(0)).current;
 
@@ -112,17 +100,7 @@ function Standing({player, number, mine, x, y}: StandingProps) {
           ],
         },
       ]}>
-      <View>
-        <Face name={player.name} number={number} size={SIZE} />
-        {mine ? <View style={styles.ring} /> : null}
-        {player.isHost ? (
-          <View style={[styles.captain, {backgroundColor: colors.text, borderColor: colors.up}]}>
-            <Text variant="label" maxFontSizeMultiplier={1} style={[styles.c, {color: colors.page}]}>
-              C
-            </Text>
-          </View>
-        ) : null}
-      </View>
+      <Seat size={SIZE} name={player.name} number={number} mine={mine} captain={player.isHost} />
       <Text variant="label" align="center" numberOfLines={1} maxFontSizeMultiplier={1.15} style={styles.name}>
         {player.name}
       </Text>
@@ -132,30 +110,8 @@ function Standing({player, number, mine, x, y}: StandingProps) {
 
 const styles = StyleSheet.create({
   pitch: {borderRadius: radii.tile, borderWidth: 1, overflow: 'hidden', ...curve},
-  free: {
-    position: 'absolute',
-    width: SIZE,
-    height: SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.pill,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-  },
+  free: {position: 'absolute'},
   // The circle's centre sits on the spot; the name hangs below it.
   standing: {position: 'absolute', left: -NAME / 2, top: -SIZE / 2, width: NAME, alignItems: 'center'},
-  ring: {...StyleSheet.absoluteFill, borderRadius: radii.pill, borderWidth: 2.5, borderColor: tones.t5},
-  captain: {
-    position: 'absolute',
-    top: onRim(SIZE, BADGE),
-    right: onRim(SIZE, BADGE),
-    width: BADGE,
-    height: BADGE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.pill,
-    borderWidth: 2,
-  },
-  c: {fontSize: 11, lineHeight: 14},
   name: {fontSize: 13, lineHeight: 18, marginTop: 2, width: '100%'},
 });

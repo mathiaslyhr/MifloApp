@@ -16,13 +16,13 @@ import {Person} from './Person';
  */
 export function MatchScreen() {
   const {roomId} = useRoute<RouteProp<RootStackParamList, 'Hattrick'>>().params ?? {};
-  return roomId ? <Match roomId={roomId} /> : <Screen><Header title="" /></Screen>;
+  return roomId ? <Match roomId={roomId} /> : <Screen top={<Header title="" />} />;
 }
 
 function Match({roomId}: {roomId: string}) {
   const {t} = useTranslation();
   const navigation = useNavigation();
-  const {players, myId, isHost} = useRoom(roomId);
+  const {players, myId, isHost, refresh} = useRoom(roomId);
   const [leaving, setLeaving] = useState(false);
 
   async function back() {
@@ -40,8 +40,7 @@ function Match({roomId}: {roomId: string}) {
   }
 
   return (
-    <Screen>
-      <Header title={t('match.title')} onBack={back} />
+    <Screen top={<Header title={t('match.title')} onBack={back} />} onRefresh={refresh}>
       {players.length > 0 ? (
         <Arrive style={styles.body}>
           <Card style={styles.card}>

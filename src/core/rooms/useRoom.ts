@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {ensureSession} from '../supabase/client';
 import {createConnectionNotifier} from './connectionStatus';
 import {subscribePlayers, subscribeRoom} from './roomService';
@@ -9,6 +9,7 @@ export function useRoom(roomId: string, onClosed?: (selfIsHost?: boolean) => voi
   const [room, setRoom] = useState<Room | null>(null);
   const [players, setPlayers] = useState<RoomPlayer[]>([]);
   const [myId, setMyId] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
   const closed = useRef(onClosed);
   closed.current = onClosed;
 
@@ -29,7 +30,10 @@ export function useRoom(roomId: string, onClosed?: (selfIsHost?: boolean) => voi
       stopPlayers();
       stopRoom();
     };
-  }, [roomId]);
+  }, [roomId, round]);
 
-  return {room, players, myId, isHost: !!myId && room?.hostId === myId};
+  /** Listen anew, which starts with how things are right now. */
+  const refresh = useCallback(() => setRound(n => n + 1), []);
+
+  return {room, players, myId, isHost: !!myId && room?.hostId === myId, refresh};
 }

@@ -27,7 +27,7 @@ export function NameScreen({navigation, route}: NativeStackScreenProps<RootStack
       await createProfile(name.trim());
       const code = route.params?.code;
       if (code) {
-        navigation.replace('Join', {code});
+        navigation.replace('Join', {code, now: true});
         return;
       }
       await createParty(undefined, {replace: true});
@@ -39,8 +39,7 @@ export function NameScreen({navigation, route}: NativeStackScreenProps<RootStack
   }
 
   return (
-    <Screen>
-      <Header title={t('setup.nameTitle')} />
+    <Screen top={<Header title={t('setup.nameTitle')} />}>
       <View style={styles.body}>
         <Text color="soft">{t('setup.nameSubtitle')}</Text>
         <TextInput

@@ -9,8 +9,15 @@ import {BackendUnavailableError, isNetworkError, joinRoom} from '../core/rooms/r
 import {myPlayerName, NoProfileError} from '../core/social/socialService';
 import {motion, spacing} from '../theme';
 
+type Props = {
+  /** The code from a link. */
+  linked?: string;
+  /** Join with it at once. */
+  now?: boolean;
+};
+
 /** Four boxes and a button. Wrong code? It stays, and you tap the letter you want to change. */
-export function JoinCode({linked = ''}: {/** The code from a link, which joins by itself. */ linked?: string}) {
+export function JoinCode({linked = '', now}: Props) {
   const {t} = useTranslation();
   const navigation = useAppNavigation();
   const [code, setCode] = useState('');
@@ -24,11 +31,13 @@ export function JoinCode({linked = ''}: {/** The code from a link, which joins b
   useEffect(() => {
     if (linked.length === CODE_LENGTH) {
       setCode(linked);
-      join(linked);
+      if (now) {
+        join(linked);
+      }
     }
-    // A link joins once; `join` is new on every render.
+    // Once per link; `join` is new on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [linked]);
+  }, [linked, now]);
 
   async function join(wanted: string) {
     setBusy(true);
@@ -140,6 +149,6 @@ export function JoinCode({linked = ''}: {/** The code from a link, which joins b
 }
 
 const styles = StyleSheet.create({
-  join: {gap: spacing.lg},
+  join: {gap: spacing.xl},
   field: {...StyleSheet.absoluteFill, opacity: 0},
 });

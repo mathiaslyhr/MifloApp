@@ -10,8 +10,6 @@ import {Header, Screen} from '../core/ui';
 export function BlankScreen() {
   const {name} = useRoute();
   return (
-    <Screen>
-      <Header title={name.replace(/([a-z])([A-Z])/g, '$1 $2')} />
-    </Screen>
+    <Screen top={<Header title={name.replace(/([a-z])([A-Z])/g, '$1 $2')} />} />
   );
 }

@@ -1,6 +1,8 @@
-import React, {useRef} from 'react';
+import React, {useRef, useState} from 'react';
 import {
   Keyboard,
+  RefreshControl,
+  ScrollView,
   StyleProp,
   StyleSheet,
   TextInput,
@@ -8,14 +10,25 @@ import {
   ViewStyle,
 } from 'react-native';
 import {Edge, SafeAreaView} from 'react-native-safe-area-context';
-import {screenPadding, useColors} from '../../theme';
+import {screenPadding, tones, useColors} from '../../theme';
+import {haptics} from '../haptics';
+import {refreshAll} from '../refresh';
 
 type Props = {
-  children: React.ReactNode;
+  children?: React.ReactNode;
+  /** Stays put above what scrolls: the `Header`, usually. */
+  top?: React.ReactNode;
+  /** Stays put below it: the page's one button. */
+  foot?: React.ReactNode;
+  /** Pulling down always refreshes the app's own things. This is what the page adds. */
+  onRefresh?: () => unknown;
+  /** How high the part that scrolls is, for a page that wants to fill it. */
+  onSpace?: (height: number) => void;
   /** Which safe-area edges to inset (defaults to all). */
   edges?: readonly Edge[];
   /** Apply default 16pt side padding (defaults true). */
   padded?: boolean;
+  /** For what scrolls. */
   style?: StyleProp<ViewStyle>;
 };
 
@@ -24,8 +37,9 @@ const TAP_SLOP = 8;
 const TAP_MS = 300;
 
 /**
- * Base screen wrapper: safe-area inset (the island at the top, the home bar at
- * the bottom), page colour, default side padding, and tap-anywhere keyboard dismissal.
+ * Every page in the app. It keeps clear of the island and the home bar, always
+ * scrolls, and refreshes when you pull down, so no page has to think about it:
+ * put the header in `top`, the button in `foot` and the rest inside.
  *
  * The dismissal listens to the bubbled touch events only — it never enters
  * responder negotiation (a wrapping Touchable steals the gesture and kills
@@ -34,12 +48,23 @@ const TAP_MS = 300;
  */
 export function Screen({
   children,
+  top,
+  foot,
+  onRefresh,
+  onSpace,
   edges = ['top', 'left', 'right', 'bottom'],
   padded = true,
   style,
 }: Props) {
   const colors = useColors();
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = () => {
+    haptics.tap();
+    setRefreshing(true);
+    refreshAll(onRefresh).finally(() => setRefreshing(false));
+  };
   const touchStart = useRef({x: 0, y: 0, at: 0});
+  const side = padded ? {paddingHorizontal: screenPadding} : null;
   return (
     <View
       style={styles.root}
@@ -78,10 +103,28 @@ export function Screen({
         edges={edges}
         style={[
           styles.safe,
-          padded && {paddingHorizontal: screenPadding},
-          style,
         ]}>
-        {children}
+        {top ? <View style={side}>{top}</View> : null}
+        <ScrollView
+          alwaysBounceVertical
+          automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={refresh}
+              tintColor={tones.t5}
+              colors={[tones.t5]}
+              progressBackgroundColor={colors.up}
+            />
+          }
+          onLayout={e => onSpace?.(e.nativeEvent.layout.height)}
+          style={styles.scroll}
+          contentContainerStyle={[side, style]}>
+          {children}
+        </ScrollView>
+        {foot ? <View style={side}>{foot}</View> : null}
       </SafeAreaView>
     </View>
   );
@@ -90,4 +133,5 @@ export function Screen({
 const styles = StyleSheet.create({
   root: {flex: 1},
   safe: {flex: 1},
+  scroll: {flex: 1},
 });
