@@ -2,9 +2,8 @@ import React, {useEffect, useRef, useState} from 'react';
 import {Alert, ScrollView, Share, StyleSheet, View} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Hourglass, Send} from 'lucide-react-native';
-import {Arrive, Button, Card, Code, Header, PressableScale, Row, Rule, Screen, Text, toast} from '../core/ui';
-import {Person} from './Person';
+import {Send} from 'lucide-react-native';
+import {Button, Header, PressableScale, Rule, Screen, Text, toast} from '../core/ui';
 import {JOIN_URL_BASE} from '../core/config';
 import {haptics} from '../core/haptics';
 import type {RootStackParamList} from '../core/navigation';
@@ -12,10 +11,16 @@ import {notifyPartyClosed} from '../core/rooms/connectionStatus';
 import {gameRoute} from '../core/rooms/gameRoutes';
 import {leaveRoom, startBoardGame} from '../core/rooms/roomService';
 import type {RoomPlayer} from '../core/rooms/types';
+import {useLineup} from '../core/rooms/useLineup';
 import {useRoom} from '../core/rooms/useRoom';
 import {createIndividualState} from '../games/hattrick/engine';
 import {generateGrid} from '../games/hattrick/grid';
 import {spacing} from '../theme';
+import {Lineup} from './Lineup';
+import {Person} from './Person';
+
+/** Any lower and the names run into the row below. */
+const PITCH = 440;
 
 /**
  * Where a match gathers, for the one who started it and for everyone who joins.
@@ -35,6 +40,8 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
     }
   });
   const [starting, setStarting] = useState(false);
+  const {spots, bench, take} = useLineup(roomId, players, myId);
+  const [space, setSpace] = useState(0);
   const host = players.find(p => p.isHost);
   const running = room?.status === 'in_progress' ? gameRoute(room.gameType) : undefined;
 
@@ -131,68 +138,77 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
         }
         onBack={leave}
       />
-      <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-        <Card style={styles.card}>
-          <Text variant="heading">{t('join.codeLabel')}</Text>
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel={t('lobby.shareCode')}
-            onPress={invite}
-            disabled={!room}>
-            <Code value={room?.code ?? ''} />
-          </PressableScale>
-          <Button
-            look={isHost && !enough ? 'main' : 'quiet'}
-            icon={Send}
-            label={t('lobby.invite')}
-            disabled={!room}
-            onPress={invite}
-          />
-        </Card>
-        {myId && players.length > 0 ? (
-          <Arrive>
-            <Card style={styles.card}>
-              <Text variant="heading">{t('lobby.inCount', {count: players.length})}</Text>
-              <View style={styles.people}>
-                {players.map(p => (
-                  <Person
-                    key={p.id}
-                    player={p}
-                    tag={p.userId === myId ? t('lobby.you') : p.isHost ? t('lobby.hostLabel') : undefined}
-                  />
+      <View style={styles.code}>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={t('lobby.shareCode')}
+          onPress={invite}
+          disabled={!room}>
+          <Text variant="display" maxFontSizeMultiplier={1} style={styles.letters}>
+            {room?.code ?? ''}
+          </Text>
+        </PressableScale>
+        <Button
+          look={isHost && !enough ? 'main' : 'quiet'}
+          icon={Send}
+          label={t('lobby.invite')}
+          disabled={!room}
+          onPress={invite}
+        />
+      </View>
+      <View style={styles.middle} onLayout={e => setSpace(e.nativeEvent.layout.height)}>
+        {myId && players.length > 0 && space > 0 ? (
+          <ScrollView showsVerticalScrollIndicator={false} scrollEnabled={bench.length > 0 || space < PITCH}>
+            <Lineup
+              spots={spots}
+              myId={myId}
+              // With a bench, the first of them peeks out below.
+              height={Math.max(PITCH, bench.length > 0 ? space - 110 : space)}
+              onTake={take}
+            />
+            {bench.length > 0 ? (
+              <View style={styles.bench}>
+                <Text variant="heading">{t('lobby.bench')}</Text>
+                {bench.map((p, i) => (
+                  <React.Fragment key={p.id}>
+                    {i > 0 ? <Rule /> : null}
+                    <Person player={p} tag={p.userId === myId ? t('lobby.you') : undefined} />
+                  </React.Fragment>
                 ))}
               </View>
-              <Rule />
-              {running ? (
-                <Button
-                  look="main"
-                  label={t('lobby.rejoin')}
-                  onPress={() => navigation.navigate(running, {roomId})}
-                />
-              ) : isHost && enough ? (
-                <Button
-                  look="main"
-                  label={starting ? t('lobby.starting') : t('lobby.start')}
-                  disabled={starting}
-                  onPress={start}
-                />
-              ) : (
-                <Row
-                  fact
-                  icon={Hourglass}
-                  label={isHost ? t('lobby.alone') : t('lobby.waitingFor', {name: host?.name ?? ''})}
-                />
-              )}
-            </Card>
-          </Arrive>
+            ) : null}
+          </ScrollView>
         ) : null}
-      </ScrollView>
+      </View>
+      <View style={styles.foot}>
+        {running ? (
+          <Button look="main" label={t('lobby.rejoin')} onPress={() => navigation.navigate(running, {roomId})} />
+        ) : isHost && enough ? (
+          <Button
+            look="main"
+            label={starting ? t('lobby.starting') : t('lobby.start')}
+            disabled={starting}
+            onPress={start}
+          />
+        ) : room && myId ? (
+          <Text color="soft" align="center">
+            {isHost ? t('lobby.alone') : t('lobby.waitingFor', {name: host?.name ?? ''})}
+          </Text>
+        ) : null}
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: {paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.md},
-  card: {gap: spacing.lg},
-  people: {gap: spacing.md},
+  code: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingBottom: spacing.md,
+  },
+  letters: {fontSize: 36, lineHeight: 44, letterSpacing: 4},
+  middle: {flex: 1},
+  bench: {paddingVertical: spacing.lg, gap: spacing.md},
+  foot: {minHeight: 64, justifyContent: 'flex-end', paddingTop: spacing.md, paddingBottom: spacing.sm},
 });

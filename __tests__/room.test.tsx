@@ -6,7 +6,7 @@ import {NavigationContainer} from '@react-navigation/native';
 import {RootNavigator} from '../src/core/navigation';
 import {navigationRef} from '../src/core/navigation/navigationRef';
 import {readCode} from '../src/core/rooms/readCode';
-import {useToastStore} from '../src/core/ui';
+import {Code, useToastStore} from '../src/core/ui';
 import '../src/core/i18n';
 
 const mockServer = {
@@ -18,6 +18,10 @@ const mockServer = {
   onClosed: new Set<(x: object) => void>(),
   leave: jest.fn(async () => {}),
   named: true,
+  spots: [] as any[],
+  onSpots: new Set<(p: any[]) => void>(),
+  friends: [] as any[],
+  invite: jest.fn(async (..._: string[]) => ({ok: true})),
 };
 const mockRoom = (status = 'lobby', gameType = 'unset') => ({
   id: 'r1', code: 'K7QX', hostId: 'host', status, gameType,
@@ -37,6 +41,8 @@ jest.mock('../src/core/social/socialService', () => {
       }
       return 'Mathias';
     },
+    fetchFriends: async () => mockServer.friends,
+    sendPartyInvite: (...a: string[]) => mockServer.invite(...a),
     createProfile: async () => {
       mockServer.named = true;
     },
@@ -68,6 +74,20 @@ jest.mock('../src/core/rooms/roomService', () => ({
   startBoardGame: async (_: string, game: string) => mockPush(mockRoom('in_progress', game)),
   returnToLobby: async () => mockPush(mockRoom()),
   leaveRoom: (...a: []) => mockServer.leave(...a),
+  subscribeSpots: (_: string, userId: string, cb: any) => {
+    mockServer.onSpots.add(cb);
+    cb(mockServer.spots);
+    return {
+      pick: (spot: number) => {
+        mockServer.spots = [
+          ...mockServer.spots.filter(p => p.userId !== userId),
+          {userId, spot, at: Date.now()},
+        ];
+        mockServer.onSpots.forEach(f => f(mockServer.spots));
+      },
+      stop: () => mockServer.onSpots.delete(cb),
+    };
+  },
 }));
 function mockPush(room: any) {
   mockServer.room = room;
@@ -90,8 +110,8 @@ const button = (label: string) =>
     n => !!n.props.onPress && (n.props.label === label || n.props.accessibilityLabel === label),
   ).pop();
 const press = (label: string) => act(async () => button(label)?.props.onPress());
-const type = (text: string) =>
-  act(async () => tree.root.findAll(n => !!n.props.onChangeText).pop()?.props.onChangeText(text));
+const field = () => tree.root.findAll(n => !!n.props.onChangeText).pop()!;
+const type = (text: string) => act(async () => field().props.onChangeText(text));
 const toJoin = () =>
   act(async () =>
     tree.root
@@ -101,28 +121,41 @@ const toJoin = () =>
   );
 
 beforeEach(async () => {
-  Object.assign(mockServer, {me: 'host', players: [host], named: true});
+  Object.assign(mockServer, {me: 'host', players: [host], named: true, spots: [], friends: []});
   mockServer.leave.mockClear();
+  mockServer.invite.mockClear();
   useToastStore.setState({toasts: []});
-  await act(async () => {
+  await open();
+});
+const open = () =>
+  act(async () => {
     tree = ReactTestRenderer.create(
       <NavigationContainer ref={navigationRef}>
         <RootNavigator />
       </NavigationContainer>,
     );
   });
-});
+/** Nothing has a size in a test, so give everything one. */
+const measure = async () => {
+  for (let i = 0; i < 2; i++) {
+    await act(async () =>
+      tree.root
+        .findAll(n => typeof n.type === 'string' && !!n.props.onLayout)
+        .forEach(n => n.props.onLayout({nativeEvent: {layout: {x: 0, y: 0, width: 361, height: 560}}})),
+    );
+  }
+};
 afterEach(async () => act(async () => tree.unmount()));
 
 test('the host starts a match, a friend joins, and everyone goes in and out together', async () => {
-  await press('Start a match');
+  await press('Start a game');
   expect(page()).toBe('Lobby');
-  expect(shown()).toContain('Your match');
-  expect(button('Start match')).toBeUndefined();
+  expect(shown()).toContain('Your game');
+  expect(button('Start game')).toBeUndefined();
 
   await roster(host, guest);
   expect(useToastStore.getState().toasts.map(x => x.message)).toEqual(['Jonas is in']);
-  await press('Start match');
+  await press('Start game');
   expect(page()).toBe('Hattrick');
 
   await press('Back');
@@ -130,9 +163,34 @@ test('the host starts a match, a friend joins, and everyone goes in and out toge
   expect(mockServer.leave).not.toHaveBeenCalled();
 });
 
+test('you take a free spot on the pitch, and number twelve sits on the bench', async () => {
+  await press('Start a game');
+  const squad = Array.from({length: 11}, (_, i) => ({...guest, id: `g${i}`, userId: `g${i}`, name: `Guest ${i}`}));
+  await roster(host, guest);
+  await measure();
+  await press('Play as LW');
+  expect(mockServer.spots.find(p => p.userId === 'host').spot).toBe(8);
+  expect(button('Play as LW')).toBeUndefined();
+  expect(shown()).not.toContain('Bench');
+  await roster(host, ...squad);
+  expect(shown()).toContain('Bench');
+  expect(shown()).toContain('Guest 10');
+});
+
+test('the friends you pick get the code', async () => {
+  const friend = (id: string) => ({userId: id, displayName: id, friendCode: '', avatarPath: null, lastSeenAt: null});
+  mockServer.friends = [friend('Jonas'), friend('Emil')];
+  await act(async () => tree.unmount());
+  await open();
+  await press('Jonas');
+  await press('Start and invite 1');
+  expect(page()).toBe('Lobby');
+  expect(mockServer.invite.mock.calls).toEqual([['Jonas', 'K7QX']]);
+});
+
 test('the host is asked before ending it for the others', async () => {
   const ask = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  await press('Start a match');
+  await press('Start a game');
   await roster(host, guest);
   await press('Back');
   expect(page()).toBe('Lobby');
@@ -145,18 +203,26 @@ test('a friend types the code on Home and follows the host', async () => {
   mockServer.me = 'guest';
   mockServer.players = [host, guest];
   await toJoin();
-  await type('zzzz');
+  await type('k7qz');
   expect(page()).toBe('Tabs');
-  expect(useToastStore.getState().toasts[0].message).toContain("didn't work");
+  await press('Join');
+  expect(page()).toBe('Tabs');
+  // It says so and keeps what you typed, so you only change the letter that was wrong.
+  expect(shown()).toContain('Wrong code');
+  expect(field().props.value).toBe('K7QZ');
+  await act(async () => tree.root.findAllByType(Code)[0].props.onPress(3));
+  expect(field().props.selection).toEqual({start: 3, end: 4});
   await type('k7qx');
+  expect(shown()).not.toContain('Wrong code');
+  await press('Join');
   expect(page()).toBe('Lobby');
-  expect(shown()).toContain("Mathias's match");
-  expect(button('Start match')).toBeUndefined();
+  expect(shown()).toContain("Mathias's game");
+  expect(button('Start game')).toBeUndefined();
 
   await act(async () => mockPush(mockRoom('in_progress', 'hattrick')));
   expect(page()).toBe('Hattrick');
   await press('Back');
-  await press('Rejoin game');
+  await press('Back to the game');
   expect(page()).toBe('Hattrick');
   await act(async () => mockPush(mockRoom()));
   expect(page()).toBe('Lobby');
@@ -166,7 +232,7 @@ test('a friend types the code on Home and follows the host', async () => {
 });
 
 test('opening the link to the match you are in keeps you in it', async () => {
-  await press('Start a match');
+  await press('Start a game');
   await act(async () => navigationRef.navigate('Join', {code: 'K7QX'}));
   expect(page()).toBe('Lobby');
   expect(navigationRef.getRootState().routes.map(r => r.name)).toEqual(['Tabs', 'Lobby']);

@@ -13,6 +13,8 @@ import {useTranslation} from 'react-i18next';
 import {toast} from '../ui';
 import {useAppNavigation} from '../navigation';
 import {createRoom, BackendUnavailableError} from './roomService';
+import {inviteFriends} from '../social/invite';
+import type {SocialProfile} from '../social/types';
 import {myPlayerName, NoProfileError} from '../social/socialService';
 
 /** A room is created game-less by default; the host picks in the lobby. */
@@ -26,11 +28,11 @@ export function useCreateParty() {
   /**
    * `replace` swaps the calling screen for the Lobby instead of pushing over
    * it — used by the game-mode sheet, which must not sit in the stack
-   * underneath a live room.
+   * underneath a live room. `invite` gets the code pushed to their phones.
    */
   async function createParty(
     gameType: string = NO_GAME_YET,
-    {replace = false}: {replace?: boolean} = {},
+    {replace = false, invite = []}: {replace?: boolean; invite?: readonly SocialProfile[]} = {},
   ) {
     if (busy) {
       return;
@@ -38,6 +40,7 @@ export function useCreateParty() {
     setBusy(true);
     try {
       const room = await createRoom(gameType, [], 0, await myPlayerName());
+      inviteFriends(invite, room.code, t);
       if (replace) {
         navigation.replace('Lobby', {roomId: room.id});
       } else {

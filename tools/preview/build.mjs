@@ -24,6 +24,8 @@ const web = {
     // Matches live in the browser, so two tabs can play each other.
     b.onResolve({filter: /\/roomService$/}, a => ({path: join(here, 'rooms.js')}));
     b.onResolve({filter: /^real-room-service$/}, () => ({path: join(root, 'src/core/rooms/roomService.ts')}));
+    b.onResolve({filter: /\/socialService$/}, a => ({path: join(here, 'friends.js')}));
+    b.onResolve({filter: /^real-social-service$/}, () => ({path: join(root, 'src/core/social/socialService.ts')}));
     // Native modules answer everything with nothing.
     b.onResolve({filter: NATIVE}, a => ({path: a.path, namespace: 'native'}));
     b.onLoad({filter: /.*/, namespace: 'native'}, () => ({

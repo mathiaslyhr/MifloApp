@@ -16,6 +16,7 @@ import {
   type StaleWatchdog,
 } from './liveness';
 import type {Deck, Room, RoomPlayer} from './types';
+import type {Pick} from './lineup';
 
 /** Thrown when a room feature is used but the backend isn't configured. */
 export class BackendUnavailableError extends Error {
@@ -818,6 +819,54 @@ export function subscribeRoom(
   return () => {
     disposeLiveness();
     supabase?.removeChannel(channel);
+  };
+}
+
+/**
+ * The spots people take on the lobby's pitch. Only the phones in the room know
+ * them: they live in the channel's presence, not in the database, so they are
+ * gone when the room is. Call `pick` to take one.
+ */
+export function subscribeSpots(
+  roomId: string,
+  userId: string,
+  cb: (picks: Pick[]) => void,
+): {pick: (spot: number) => void; stop: () => void} {
+  if (!supabase) {
+    return {pick: () => {}, stop: () => {}};
+  }
+  let mine: {spot: number; at: number} | null = null;
+  let open = false;
+  const channel = supabase.channel(`spots:${roomId}`, {config: {presence: {key: userId}}});
+  const send = () => {
+    if (open && mine) {
+      channel.track(mine).catch(() => {});
+    }
+  };
+  channel
+    .on('presence', {event: 'sync'}, () => {
+      const state = channel.presenceState<{spot: number; at: number}>();
+      cb(
+        Object.entries(state).flatMap(([id, seen]) => {
+          // A phone that moved can be listed twice for a moment; the newest counts.
+          const last = [...seen].sort((a, b) => b.at - a.at)[0];
+          return last ? [{userId: id, spot: last.spot, at: last.at}] : [];
+        }),
+      );
+    })
+    .subscribe(status => {
+      open = status === 'SUBSCRIBED';
+      // Also after an outage, so you get your spot back.
+      send();
+    });
+  return {
+    pick: spot => {
+      mine = {spot, at: Date.now()};
+      send();
+    },
+    stop: () => {
+      supabase?.removeChannel(channel);
+    },
   };
 }
 

@@ -10,7 +10,7 @@ import {spacing} from '../theme';
 import {Person} from './Person';
 
 /**
- * Kick-off: everyone in the room lands here at the same moment. The game itself
+ * Everyone in the room lands here at the same moment. The game itself
  * is not drawn yet and goes where the card is now. The arrow takes a guest
  * back to the lobby alone; the host takes everyone.
  */
@@ -41,7 +41,7 @@ function Match({roomId}: {roomId: string}) {
 
   return (
     <Screen>
-      <Header title={t('match.kickoff')} onBack={back} />
+      <Header title={t('match.title')} onBack={back} />
       {players.length > 0 ? (
         <Arrive style={styles.body}>
           <Card style={styles.card}>

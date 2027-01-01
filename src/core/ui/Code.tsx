@@ -1,39 +1,39 @@
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
 import {curve, radii, spacing, tones, useColors} from '../../theme';
 import {Text} from './Text';
 
 type Props = {
   value: string;
   length?: number;
-  /** `typing` lights up the next box. */
-  typing?: boolean;
-  height?: number;
+  /** The box that takes the next letter. */
+  at?: number;
+  wrong?: boolean;
+  onPress: (box: number) => void;
 };
 
-/** A match code, one letter per box, as wide as the page. The same boxes show it and take it. */
-export function Code({value, length = 4, typing, height = 96}: Props) {
+/** The code you type, one letter per box. Tap a box to change what is in it. */
+export function Code({value, length = 4, at, wrong, onPress}: Props) {
   const colors = useColors();
   return (
-    <View accessible accessibilityLabel={value.split('').join(' ')} style={styles.row}>
+    <View style={styles.row}>
       {Array.from({length}, (_, i) => (
-        <View
+        <Pressable
           key={i}
+          // VoiceOver reads the field behind the boxes instead.
+          accessible={false}
+          onPress={() => onPress(i)}
           style={[
             styles.box,
             {
-              height,
               backgroundColor: colors.well,
-              borderColor: typing && i === Math.min(value.length, length - 1) ? tones.t5 : colors.edge,
+              borderColor: i === at ? tones.t5 : wrong ? colors.minus : colors.edge,
             },
           ]}>
-          <Text
-            variant="display"
-            maxFontSizeMultiplier={1}
-            style={height < 80 ? styles.small : undefined}>
+          <Text variant="display" maxFontSizeMultiplier={1}>
             {value[i] ?? ''}
           </Text>
-        </View>
+        </Pressable>
       ))}
     </View>
   );
@@ -41,6 +41,13 @@ export function Code({value, length = 4, typing, height = 96}: Props) {
 
 const styles = StyleSheet.create({
   row: {flexDirection: 'row', gap: spacing.sm},
-  box: {flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: radii.card, borderWidth: 1, ...curve},
-  small: {fontSize: 32, lineHeight: 38, letterSpacing: -0.8},
+  box: {
+    flex: 1,
+    height: 88,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.card,
+    borderWidth: 1,
+    ...curve,
+  },
 });

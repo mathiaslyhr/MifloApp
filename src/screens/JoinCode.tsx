@@ -1,20 +1,23 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Animated, StyleSheet, TextInput} from 'react-native';
+import {Animated, StyleSheet, TextInput, View} from 'react-native';
 import {useTranslation} from 'react-i18next';
-import {Code, getReduceMotion, toast} from '../core/ui';
+import {Button, Code, getReduceMotion, Text} from '../core/ui';
 import {haptics} from '../core/haptics';
 import {useAppNavigation} from '../core/navigation/types';
 import {CODE_LENGTH, readCode} from '../core/rooms/readCode';
 import {BackendUnavailableError, isNetworkError, joinRoom} from '../core/rooms/roomService';
 import {myPlayerName, NoProfileError} from '../core/social/socialService';
-import {motion} from '../theme';
+import {motion, spacing} from '../theme';
 
-/** Type the code and you are in: the fourth letter joins, there is no button. */
+/** Four boxes and a button. Wrong code? It stays, and you tap the letter you want to change. */
 export function JoinCode({linked = ''}: {/** The code from a link, which joins by itself. */ linked?: string}) {
   const {t} = useTranslation();
   const navigation = useAppNavigation();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [wrong, setWrong] = useState<string | null>(null);
+  /** The letter you tapped to change. Otherwise you type at the end. */
+  const [fix, setFix] = useState<number | null>(null);
   const input = useRef<TextInput>(null);
   const shake = useRef(new Animated.Value(0)).current;
 
@@ -29,6 +32,7 @@ export function JoinCode({linked = ''}: {/** The code from a link, which joins b
 
   async function join(wanted: string) {
     setBusy(true);
+    setWrong(null);
     try {
       const room = await joinRoom(wanted, await myPlayerName());
       haptics.success();
@@ -56,11 +60,10 @@ export function JoinCode({linked = ''}: {/** The code from a link, which joins b
         return;
       }
       haptics.error();
-      const offline = isNetworkError(err);
-      toast.error(
+      setWrong(
         err instanceof BackendUnavailableError
           ? t('join.errorUnavailable')
-          : offline
+          : isNetworkError(err)
             ? t('join.errorNetwork')
             : t('join.errorBadCode'),
       );
@@ -68,55 +71,75 @@ export function JoinCode({linked = ''}: {/** The code from a link, which joins b
         shake.setValue(1);
         Animated.timing(shake, {toValue: 0, duration: motion.duration.slow, useNativeDriver: true}).start();
       }
-      setCode('');
       setBusy(false);
       input.current?.focus();
     }
   }
 
+  const full = code.length === CODE_LENGTH;
+
   function type(text: string) {
-    if (busy) {
-      return;
-    }
-    const next = readCode(text);
-    setCode(next);
-    if (next.length === CODE_LENGTH && next !== code) {
-      join(next);
+    if (!busy) {
+      setCode(readCode(text));
+      setFix(null);
+      setWrong(null);
     }
   }
 
+  function choose(box: number) {
+    setFix(box < code.length ? box : null);
+    input.current?.focus();
+  }
+
   return (
-    <Animated.View
-      style={{
-        transform: [
-          {
-            translateX: shake.interpolate({
-              inputRange: [0, 0.2, 0.4, 0.6, 0.8, 1],
-              outputRange: [0, 4, -7, 9, -9, 0],
-            }),
-          },
-        ],
-      }}>
-      <Code value={code} typing={!busy} />
-      {/* The real field lies on top, unseen, so a tap types and a long press pastes. */}
-      <TextInput
-        ref={input}
-        value={code}
-        onChangeText={type}
-        autoFocus={linked.length !== CODE_LENGTH}
-        autoCapitalize="characters"
-        autoComplete="off"
-        autoCorrect={false}
-        spellCheck={false}
-        caretHidden
-        accessibilityLabel={t('join.codeLabel')}
-        style={styles.field}
+    <View style={styles.join}>
+      <Animated.View
+        style={{
+          transform: [
+            {
+              translateX: shake.interpolate({
+                inputRange: [0, 0.2, 0.4, 0.6, 0.8, 1],
+                outputRange: [0, 4, -7, 9, -9, 0],
+              }),
+            },
+          ],
+        }}>
+        {/* The real field is unseen; the boxes show what is in it. */}
+        <TextInput
+          ref={input}
+          value={code}
+          onChangeText={type}
+          selection={fix === null ? undefined : {start: fix, end: fix + 1}}
+          onSubmitEditing={() => full && !busy && join(code)}
+          submitBehavior="submit"
+          returnKeyType="go"
+          autoFocus={linked.length !== CODE_LENGTH}
+          autoCapitalize="characters"
+          autoComplete="off"
+          autoCorrect={false}
+          spellCheck={false}
+          caretHidden
+          accessibilityLabel={t('join.codeLabel')}
+          style={styles.field}
+        />
+        <Code value={code} at={busy ? undefined : fix ?? code.length} wrong={!!wrong} onPress={choose} />
+      </Animated.View>
+      {wrong ? (
+        <Text color="minus" accessibilityLiveRegion="polite">
+          {wrong}
+        </Text>
+      ) : null}
+      <Button
+        look="main"
+        label={busy ? t('join.joining') : t('join.join')}
+        disabled={!full || busy}
+        onPress={() => join(code)}
       />
-    </Animated.View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // iOS gives no touches to anything fully see-through.
-  field: {...StyleSheet.absoluteFill, opacity: 0.02},
+  join: {gap: spacing.lg},
+  field: {...StyleSheet.absoluteFill, opacity: 0},
 });

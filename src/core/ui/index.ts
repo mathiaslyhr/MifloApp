@@ -15,6 +15,7 @@ export {Header} from './Header';
 export {IconButton} from './IconButton';
 export {Mark} from './Mark';
 export {Meter} from './Meter';
+export {PitchLines} from './PitchLines';
 export {PitchIcon} from './PitchIcon';
 export {PressableScale} from './PressableScale';
 export {getReduceMotion, initReduceMotion, useReduceMotion} from './reduceMotion';

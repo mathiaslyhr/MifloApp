@@ -2,7 +2,7 @@ import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Header, Screen, Text} from '../core/ui';
+import {Header, Screen} from '../core/ui';
 import type {RootStackParamList} from '../core/navigation';
 import {readCode} from '../core/rooms/readCode';
 import {spacing} from '../theme';
@@ -16,14 +16,11 @@ export function JoinScreen({route}: NativeStackScreenProps<RootStackParamList, '
       <Header title={t('join.title')} />
       <View style={styles.body}>
         <JoinCode linked={readCode(route.params?.code ?? '')} />
-        <Text color="soft" align="center">
-          {t('play.codeHint')}
-        </Text>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: {paddingTop: spacing.xxxl, gap: spacing.xl},
+  body: {paddingTop: spacing.lg},
 });
