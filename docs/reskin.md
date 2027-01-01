@@ -21,6 +21,9 @@ Copied from mathiaslyhr.dk. Only the brand colour differs: purple, not orange.
 - **Size**: made for a 393 pt wide iPhone with a Dynamic Island. `Screen` keeps
   content clear of the island and the home bar.
 
+- **Logo**: the glowing ball from mathiaslyhr.dk in purple. A circle everywhere,
+  except the app icon, where the same light fills the whole square (`npm run icons`).
+
 ## The parts so far
 
 `src/core/ui`: `Screen`, `Header` (the arrow back, on every page that is not a
@@ -72,4 +75,3 @@ git show 71bbf50:src/screens/LobbyScreen.tsx
 - There is no way to make a profile yet, so a new install cannot play online.
 - Lobby and online matches must turn off the swipe back when they are built.
 - Settings is missing language, haptics, the daily reminder and delete profile.
-- The app icon and launch screen are still the old ones.

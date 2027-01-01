@@ -4,6 +4,7 @@ export {Button} from './Button';
 export {ErrorBoundary} from './ErrorBoundary';
 export {Gradient} from './Gradient';
 export {Header} from './Header';
+export {Mark} from './Mark';
 export {PressableScale} from './PressableScale';
 export {getReduceMotion, initReduceMotion, useReduceMotion} from './reduceMotion';
 export {Screen} from './Screen';
