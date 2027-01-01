@@ -2,7 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {Alert, ScrollView, Share, StyleSheet, View} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {CalendarDays, Send, Users, type LucideIcon} from 'lucide-react-native';
+import {Send, UsersRound} from 'lucide-react-native';
 import {Button, Header, PressableScale, Rule, Screen, Text, toast} from '../core/ui';
 import {JOIN_URL_BASE} from '../core/config';
 import {haptics} from '../core/haptics';
@@ -21,8 +21,8 @@ import {Person} from './Person';
 
 /** Any lower and the names run into the row below. */
 const PITCH = 440;
-/** The date and the code above the pitch. */
-const TOP = 150;
+/** The code and how many joined, above the pitch. */
+const TOP = 62;
 /** The heading of the bench. */
 const PEEK = 48;
 
@@ -34,10 +34,8 @@ const PEEK = 48;
  */
 export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStackParamList, 'Lobby'>) {
   const {roomId} = route.params;
-  const {t, i18n} = useTranslation();
-  const [today] = useState(() =>
-    new Date().toLocaleDateString(i18n.language, {weekday: 'short', day: 'numeric', month: 'long'}),
-  );
+  const {t} = useTranslation();
+  const colors = useColors();
   const gone = useRef(false);
   const {room, players, myId, isHost} = useRoom(roomId, selfIsHost => {
     if (!gone.current) {
@@ -133,9 +131,8 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
         title={
           !room || !host ? t('lobby.title') : isHost ? t('lobby.yours') : t('lobby.theirs', {name: host.name})
         }
-        onBack={leave}>
-        <Button small icon={Send} label={t('lobby.invite')} disabled={!room} onPress={invite} />
-      </Header>
+        onBack={leave}
+      />
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={styles.middle}
@@ -144,20 +141,24 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
           <>
             <Rule />
             <View style={styles.facts}>
-              <Fact icon={CalendarDays}>{today}</Fact>
-              <Fact icon={Users}>{t('lobby.playing', {count: players.length})}</Fact>
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={`${t('lobby.shareCode')}, ${room.code}`}
+                onPress={invite}
+                hitSlop={12}
+                style={styles.fact}>
+                <Send size={16} strokeWidth={1.75} color={colors.soft} />
+                <Text variant="heading" style={styles.letters}>
+                  {room.code}
+                </Text>
+              </PressableScale>
+              <View style={styles.fact}>
+                <UsersRound size={16} strokeWidth={1.75} color={colors.soft} />
+                <Text color="soft">{t('lobby.playing', {count: players.length})}</Text>
+              </View>
             </View>
             <Rule />
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel={`${t('lobby.shareCode')}, ${room.code}`}
-              onPress={invite}
-              style={styles.code}>
-              <Text variant="display" maxFontSizeMultiplier={1} style={styles.letters}>
-                {room.code}
-              </Text>
-              <Text color="soft">{t('lobby.code')}</Text>
-            </PressableScale>
+            <View style={styles.air} />
             <Lineup
               spots={spots}
               numberOf={numberOf}
@@ -197,29 +198,18 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
   );
 }
 
-function Fact({icon: Icon, children}: {icon: LucideIcon; children: string}) {
-  const colors = useColors();
-  return (
-    <View style={styles.fact}>
-      <Icon size={16} strokeWidth={1.75} color={colors.soft} />
-      <Text color="soft">{children}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   middle: {flex: 1},
   facts: {
-    height: 44,
+    height: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xl,
   },
+  air: {height: spacing.md},
   fact: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-  code: {height: 104, alignItems: 'center', justifyContent: 'center'},
-  // The space after the last letter would push the code off centre.
-  letters: {letterSpacing: 6, marginRight: -6},
+  letters: {letterSpacing: 2},
   bench: {paddingVertical: spacing.lg, gap: spacing.md},
   foot: {minHeight: 64, justifyContent: 'flex-end', paddingTop: spacing.md, paddingBottom: spacing.sm},
   waiting: {height: 48, lineHeight: 48},
