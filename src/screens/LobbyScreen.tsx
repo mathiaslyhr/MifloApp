@@ -2,7 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {Alert, ScrollView, Share, StyleSheet, View} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Send, UsersRound} from 'lucide-react-native';
+import {Lock, LockOpen, UsersRound} from 'lucide-react-native';
 import {Button, Header, PressableScale, Rule, Screen, Text, toast} from '../core/ui';
 import {JOIN_URL_BASE} from '../core/config';
 import {haptics} from '../core/haptics';
@@ -21,8 +21,6 @@ import {Person} from './Person';
 
 /** Any lower and the names run into the row below. */
 const PITCH = 440;
-/** The code and how many joined, above the pitch. */
-const TOP = 62;
 /** The heading of the bench. */
 const PEEK = 48;
 
@@ -125,6 +123,7 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
       ? bench.map(p => ({id: p.id, name: p.name, number: numberOf(p), mine: p.userId === myId}))
       : DEMO_BENCH.map((name, i) => ({id: name, name, number: SPOTS.length + 1 + i, mine: false}));
 
+  const Door = running ? Lock : LockOpen;
   return (
     <Screen>
       <Header
@@ -133,38 +132,40 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
         }
         onBack={leave}
       />
+      <View style={styles.facts}>
+        {room && myId ? (
+          <>
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel={`${t('lobby.shareCode')}, ${room.code}`}
+              onPress={invite}
+              hitSlop={12}
+              style={styles.fact}>
+              {/* Open while friends can come in, locked once a game is on. */}
+              <Door size={16} strokeWidth={1.75} color={colors.soft} />
+              <Text style={styles.letters}>{room.code}</Text>
+            </PressableScale>
+            <View style={styles.fact}>
+              <UsersRound size={16} strokeWidth={1.75} color={colors.soft} />
+              <Text color="soft">{t('lobby.playing', {count: players.length})}</Text>
+            </View>
+          </>
+        ) : null}
+      </View>
+      <Rule />
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={styles.middle}
+        contentContainerStyle={styles.page}
         onLayout={e => setSpace(e.nativeEvent.layout.height)}>
         {room && myId && players.length > 0 && space > 0 ? (
           <>
-            <Rule />
-            <View style={styles.facts}>
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel={`${t('lobby.shareCode')}, ${room.code}`}
-                onPress={invite}
-                hitSlop={12}
-                style={styles.fact}>
-                <Send size={16} strokeWidth={1.75} color={colors.soft} />
-                <Text variant="heading" style={styles.letters}>
-                  {room.code}
-                </Text>
-              </PressableScale>
-              <View style={styles.fact}>
-                <UsersRound size={16} strokeWidth={1.75} color={colors.soft} />
-                <Text color="soft">{t('lobby.playing', {count: players.length})}</Text>
-              </View>
-            </View>
-            <Rule />
-            <View style={styles.air} />
             <Lineup
               spots={spots}
               numberOf={numberOf}
               myId={myId}
               // The bench peeks out below, so you can see there is more.
-              height={Math.max(PITCH, space - TOP - PEEK)}
+              height={Math.max(PITCH, space - spacing.md - PEEK)}
               onTake={take}
             />
             <View style={styles.bench}>
@@ -201,13 +202,14 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
 const styles = StyleSheet.create({
   middle: {flex: 1},
   facts: {
-    height: 48,
+    height: 40,
+    paddingBottom: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xl,
   },
-  air: {height: spacing.md},
+  page: {paddingTop: spacing.md},
   fact: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
   letters: {letterSpacing: 2},
   bench: {paddingVertical: spacing.lg, gap: spacing.md},

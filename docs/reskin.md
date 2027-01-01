@@ -64,7 +64,8 @@ one page for the host and the guests: the code, and everyone on a pitch in a 4-3
 (`Lineup`). The host is the captain (a C, the only badge). Free spots are dashed with
 their position; tap one and you move there. You are the number you joined as, the
 host is 1, and number twelve and on sit on the bench below. Above the pitch the page
-has one line: the code (tap it to share) and how many joined. The host
+has one line: the code (tap it to share; the lock is
+open until a game is on) and how many joined, with one hairline under it. The host
 picks the game (`GamePickerScreen`, `startGame`); everyone else waits for captain.
 Spots live in the channel's presence (`subscribeSpots`, `useLineup`), not in the
 database. The page stays under the match and follows the room, so the host starting
