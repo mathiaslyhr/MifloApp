@@ -157,19 +157,16 @@
     "viewProfile": "View profile",
     "yours": "Your match",
     "theirs": "{{name}}'s match",
-    "codeHint": "Match code. Tap to share",
-    "free": "Free",
-    "alone": "Send the code to whoever you want to beat.",
-    "ready": "Everyone in? You start it.",
-    "waitingFor": "{{name}} starts when everyone is in.",
-    "running": "The match is on.",
+    "alone": "Waiting for someone to join",
+    "waitingFor": "Waiting for {{name}} to start",
     "invite": "Invite",
     "start": "Start match",
     "playerJoined": "{{name}} is in",
     "playerLeft": "{{name}} left",
     "endTitle": "End the match?",
     "endBody": "Everyone goes out if you leave.",
-    "end": "End match"
+    "end": "End match",
+    "inCount": "{{count}} in the match"
   },
   "invite": {
     "title": "Invite friends",
@@ -245,7 +242,12 @@
     "start": "Start",
     "join": "Join",
     "startMatch": "Start a match",
-    "codeHint": "Type the code you got. You are in right away."
+    "codeHint": "You are in as soon as all four are filled.",
+    "startTitle": "Three steps to kick-off",
+    "makeCode": "Make a code",
+    "typeCode": "Type it in",
+    "kickOff": "Kick off",
+    "friends": "Friends"
   },
   "rankedHattrick": {
     "finding": "Finding a match…",
@@ -1609,12 +1611,15 @@
   },
   "match": {
     "kickoff": "Kick-off",
-    "soon": "The game goes here."
+    "soon": "The game goes here"
   },
   "rival": {
     "title": "You and {{name}}",
+    "youWon": "You won",
+    "theyWon": "{{name}} won",
     "lastFive": "Last five",
-    "empty": "Your last five",
-    "emptyBody": "They show up here when you have played a friend."
+    "lastPlayed": "Last played",
+    "gameOne": "1 game",
+    "games": "{{count}} games"
   }
 }

@@ -40,7 +40,7 @@ export function TabsScreen() {
 
   return (
     <View style={styles.root}>
-      <Screen style={styles.page}>
+      <Screen style={tab === 'home' ? undefined : styles.page}>
         {tab === 'home' ? (
           <HomeTab />
         ) : (

@@ -36,7 +36,7 @@ export function Segments<T extends string>({label, options, value, onChange}: Pr
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
       onLayout={e => setWidth(e.nativeEvent.layout.width)}
-      style={[styles.track, {backgroundColor: colors.well}]}>
+      style={[styles.track, {backgroundColor: colors.track}]}>
       {width > 0 ? (
         <Animated.View
           style={[

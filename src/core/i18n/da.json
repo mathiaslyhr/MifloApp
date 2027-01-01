@@ -157,19 +157,16 @@
     "viewProfile": "Se profil",
     "yours": "Din kamp",
     "theirs": "{{name}}s kamp",
-    "codeHint": "Kampkode. Tryk for at dele",
-    "free": "Ledig",
-    "alone": "Send koden til den, du vil slå.",
-    "ready": "Er alle med? Du starter.",
-    "waitingFor": "{{name}} starter, når alle er med.",
-    "running": "Kampen er i gang.",
+    "alone": "Venter på, at nogen kommer med",
+    "waitingFor": "Venter på, at {{name}} starter",
     "invite": "Inviter",
     "start": "Start kampen",
     "playerJoined": "{{name}} er med",
     "playerLeft": "{{name}} gik",
     "endTitle": "Slut kampen?",
     "endBody": "Alle ryger ud, hvis du går.",
-    "end": "Slut kampen"
+    "end": "Slut kampen",
+    "inCount": "{{count}} i kampen"
   },
   "invite": {
     "title": "Inviter venner",
@@ -245,7 +242,12 @@
     "start": "Start",
     "join": "Deltag",
     "startMatch": "Start en kamp",
-    "codeHint": "Skriv koden, du har fået. Så er du med med det samme."
+    "codeHint": "Du er med, så snart alle fire er fyldt ud.",
+    "startTitle": "Tre trin til kickoff",
+    "makeCode": "Lav en kode",
+    "typeCode": "Skriv den ind",
+    "kickOff": "Sæt i gang",
+    "friends": "Venner"
   },
   "rankedHattrick": {
     "finding": "Finder en kamp…",
@@ -1609,12 +1611,15 @@
   },
   "match": {
     "kickoff": "Kickoff",
-    "soon": "Spillet kommer her."
+    "soon": "Spillet kommer her"
   },
   "rival": {
     "title": "Dig og {{name}}",
+    "youWon": "Du vandt",
+    "theyWon": "{{name}} vandt",
     "lastFive": "Seneste fem",
-    "empty": "Dine seneste fem",
-    "emptyBody": "De dukker op her, når du har spillet mod en ven."
+    "lastPlayed": "Sidst spillet",
+    "gameOne": "1 kamp",
+    "games": "{{count}} kampe"
   }
 }

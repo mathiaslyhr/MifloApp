@@ -1,17 +1,17 @@
 import React, {useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet} from 'react-native';
 import {useNavigation, useRoute, type RouteProp} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
-import {Arrive, Header, Screen, Squad, Text, toast} from '../core/ui';
+import {Arrive, Card, Header, Rule, Screen, Text, toast} from '../core/ui';
 import type {RootStackParamList} from '../core/navigation';
 import {returnToLobby} from '../core/rooms/roomService';
 import {useRoom} from '../core/rooms/useRoom';
-import {avatarUrlFor} from '../core/social/socialService';
 import {spacing} from '../theme';
+import {Person} from './Person';
 
 /**
  * Kick-off: everyone in the room lands here at the same moment. The game itself
- * is not drawn yet and goes where the players stand now. The arrow takes a guest
+ * is not drawn yet and goes where the card is now. The arrow takes a guest
  * back to the lobby alone; the host takes everyone.
  */
 export function MatchScreen() {
@@ -41,31 +41,23 @@ function Match({roomId}: {roomId: string}) {
 
   return (
     <Screen>
-      <Header title={t('lobby.title')} onBack={back} />
-      <View style={styles.middle}>
-        <Arrive>
-          <Text variant="display" align="center">
-            {t('match.kickoff')}
-          </Text>
+      <Header title={t('match.kickoff')} onBack={back} />
+      {players.length > 0 ? (
+        <Arrive style={styles.body}>
+          <Card style={styles.card}>
+            <Text variant="heading">{t('match.soon')}</Text>
+            <Rule />
+            {players.map(p => (
+              <Person key={p.id} player={p} tag={p.userId === myId ? t('lobby.you') : undefined} />
+            ))}
+          </Card>
         </Arrive>
-        <Squad
-          players={players.map(p => ({
-            id: p.id,
-            name: p.name,
-            photo: avatarUrlFor(p.avatarPath),
-            note: p.userId === myId ? t('lobby.you') : undefined,
-          }))}
-        />
-        <Arrive order={4}>
-          <Text color="soft" align="center">
-            {t('match.soon')}
-          </Text>
-        </Arrive>
-      </View>
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  middle: {flex: 1, justifyContent: 'center', gap: spacing.xxl, paddingBottom: spacing.xxxl},
+  body: {paddingTop: spacing.sm},
+  card: {gap: spacing.lg},
 });

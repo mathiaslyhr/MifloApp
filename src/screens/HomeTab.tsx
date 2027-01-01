@@ -1,42 +1,37 @@
 import React, {useEffect, useState} from 'react';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {useTranslation} from 'react-i18next';
-import {Arrive, Button, Card, Count, Face, Form, Segments, SplitBar, Squad, Text} from '../core/ui';
+import {CalendarDays, History, Trophy} from 'lucide-react-native';
+import {
+  Arrive,
+  Button,
+  Card,
+  Face,
+  Form,
+  Meter,
+  Row,
+  ROW_INDENT,
+  Rule,
+  Segments,
+  TAB_BAR_SPACE,
+  Tag,
+  Text,
+} from '../core/ui';
+import {relativeTime} from '../core/notifications/relativeTime';
 import {useCreateParty} from '../core/rooms/useCreateParty';
-import {avatarUrlFor, getCachedProfile} from '../core/social/socialService';
 import {cachedRival, fetchRival, type Rival} from '../core/stats/rival';
-import {radii, spacing, useColors} from '../theme';
+import {spacing} from '../theme';
 import {JoinCode} from './JoinCode';
 
-/** Home: get into a match, and how it stands against the friend you played last. */
+/** Home is one switch with a card under it: start a match, or join one with its code. */
 export function HomeTab() {
+  const {t} = useTranslation();
+  const [way, setWay] = useState<'start' | 'join'>('start');
   return (
     <ScrollView
       contentContainerStyle={styles.page}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}>
-      <Arrive>
-        <MatchCard />
-      </Arrive>
-      <Arrive order={1}>
-        <RivalCard />
-      </Arrive>
-    </ScrollView>
-  );
-}
-
-/** One card, two ways in. Join takes the code right here. */
-function MatchCard() {
-  const {t} = useTranslation();
-  const {createParty, busy} = useCreateParty();
-  const [way, setWay] = useState<'start' | 'join'>('start');
-  const [me, setMe] = useState<{name: string; photo: string | null} | null>(null);
-  useEffect(() => {
-    getCachedProfile().then(p => p && setMe({name: p.displayName, photo: avatarUrlFor(p.avatarPath)}));
-  }, []);
-  const you = {id: 'me', name: me?.name ?? t('lobby.you'), photo: me?.photo};
-  return (
-    <Card style={styles.match}>
       <Segments
         label={t('play.way')}
         options={[
@@ -46,36 +41,62 @@ function MatchCard() {
         value={way}
         onChange={setWay}
       />
-      {/* Both sides are equally tall, so the card stands still when you switch. */}
-      <Arrive key={way} style={styles.way}>
+      <Arrive key={way} style={styles.cards}>
         {way === 'start' ? (
           <>
-            <Squad players={[you]} free={t('lobby.free')} />
-            <Button
-              look="main"
-              label={busy ? t('home.creating') : t('play.startMatch')}
-              disabled={busy}
-              onPress={() => createParty()}
-            />
+            <StartCard />
+            <RivalCard />
           </>
         ) : (
-          <>
-            <View style={styles.code}>
-              <JoinCode />
-            </View>
-            <Text color="soft" align="center" style={styles.hint}>
-              {t('play.codeHint')}
-            </Text>
-          </>
+          <JoinCard />
         )}
       </Arrive>
+    </ScrollView>
+  );
+}
+
+/** What happens, and who does it. */
+function StartCard() {
+  const {t} = useTranslation();
+  const {createParty, busy} = useCreateParty();
+  return (
+    <Card style={styles.card}>
+      <Text variant="heading">{t('play.startTitle')}</Text>
+      <View style={styles.rows}>
+        <Row label={t('play.makeCode')}>
+          <Tag>{t('common.miflo')}</Tag>
+        </Row>
+        <Row label={t('play.typeCode')}>
+          <Tag>{t('play.friends')}</Tag>
+        </Row>
+        <Row label={t('play.kickOff')}>
+          <Tag>{t('lobby.you')}</Tag>
+        </Row>
+      </View>
+      <Button
+        look="main"
+        label={busy ? t('home.creating') : t('play.startMatch')}
+        disabled={busy}
+        onPress={() => createParty()}
+      />
     </Card>
   );
 }
 
+function JoinCard() {
+  const {t} = useTranslation();
+  return (
+    <Card style={styles.card}>
+      <Text variant="heading">{t('join.prompt')}</Text>
+      <JoinCode />
+      <Text color="soft">{t('play.codeHint')}</Text>
+    </Card>
+  );
+}
+
+/** How it stands against the friend you played last. Nothing until you have played one. */
 function RivalCard() {
   const {t} = useTranslation();
-  const colors = useColors();
   const [rival, setRival] = useState<Rival | null>(null);
   useEffect(() => {
     let here = true;
@@ -89,60 +110,54 @@ function RivalCard() {
       here = false;
     };
   }, []);
-
   if (!rival) {
-    return (
-      <Card style={styles.rival}>
-        <View style={styles.between}>
-          <Text variant="heading">{t('rival.empty')}</Text>
-          <View style={styles.spots}>
-            {[0, 1, 2, 3, 4].map(i => (
-              <View key={i} style={[styles.spot, {borderColor: colors.off}]} />
-            ))}
-          </View>
-        </View>
-        <Text color="soft">{t('rival.emptyBody')}</Text>
-      </Card>
-    );
+    return null;
   }
-  const {you, them, lastFive} = rival.record;
+  const {games, you, them, lastFive, lastPlayedAt} = rival.record;
   return (
-    <Card style={styles.rival}>
-      <View style={styles.between}>
-        <View style={styles.who}>
-          <Face name={rival.name} photo={rival.photo} size={36} />
-          <Text variant="heading" numberOfLines={1} style={styles.name}>
+    <Card style={styles.card}>
+      <View style={styles.head}>
+        <Face name={rival.name} photo={rival.photo} size={36} />
+        <View style={styles.name}>
+          <Text variant="heading" numberOfLines={1}>
             {t('rival.title', {name: rival.name})}
           </Text>
-        </View>
-        <View style={styles.score}>
-          <Count to={you} variant="title" />
-          <Text variant="title" color="faint">
-            :
+          <Text variant="small" color="soft">
+            {games === 1 ? t('rival.gameOne') : t('rival.games', {count: games})}
           </Text>
-          <Count to={them} variant="title" />
         </View>
       </View>
-      <SplitBar you={you} them={them} />
-      <View style={styles.between}>
-        <Text color="soft">{t('rival.lastFive')}</Text>
-        <Form outcomes={lastFive} />
+      <Rule />
+      <View style={styles.rows}>
+        <Row fact icon={Trophy} label={t('rival.youWon')}>
+          {you}
+        </Row>
+        <Row fact label={t('rival.theyWon', {name: rival.name})}>
+          {them}
+        </Row>
+        {you + them > 0 ? (
+          <View style={styles.meter}>
+            <Meter share={you / (you + them)} />
+          </View>
+        ) : null}
+        <Row fact icon={History} label={t('rival.lastFive')}>
+          <Form outcomes={lastFive} />
+        </Row>
       </View>
+      <Rule />
+      <Row fact icon={CalendarDays} label={t('rival.lastPlayed')}>
+        {relativeTime(lastPlayedAt, t)}
+      </Row>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  page: {paddingTop: spacing.lg, paddingBottom: spacing.lg, gap: spacing.md},
-  match: {padding: spacing.lg, gap: spacing.xl},
-  way: {height: 176, justifyContent: 'space-between'},
-  code: {paddingTop: spacing.sm},
-  hint: {paddingBottom: spacing.lg},
-  rival: {gap: spacing.lg},
-  between: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md},
-  who: {flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md},
+  page: {paddingTop: spacing.sm, paddingBottom: TAB_BAR_SPACE, gap: spacing.md},
+  cards: {gap: spacing.md},
+  card: {gap: spacing.lg},
+  rows: {gap: spacing.md},
+  head: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
   name: {flex: 1},
-  score: {flexDirection: 'row', gap: 6},
-  spots: {flexDirection: 'row', gap: 6},
-  spot: {width: 24, height: 24, borderRadius: radii.pill, borderWidth: 2},
+  meter: {paddingLeft: ROW_INDENT},
 });

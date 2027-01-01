@@ -40,6 +40,11 @@ has no arrow (`<Header over>`): a purple `Done` at the bottom leads back instead
 `Card`, `Face` (photo or first letter), `Arrive` (fades in, one after the other) and
 `Count` (a number that counts).
 
+**The card** is what pages are built from: a heading, a few calm `Row`s with the
+answer to the right, a `Rule` between the parts and one button at the bottom. `Tag`
+says who, `Meter` is a share with its number on the end. Made after the Vatzilla
+cards on mathiaslyhr.dk. A switch (`Segments`) stands above the card, not in it.
+
 To show results: `Form` (last games as W, D, L), `Shootout` (penalties: in, missed,
 still to come) and `SplitBar` (two sides of one whole).
 
@@ -48,12 +53,12 @@ movement, without a pause, until you go through it and the page is there.
 
 **Nav bar** (`TabBar`, `src/screens/TabsScreen.tsx`): Home (a pitch: your home
 ground), Play
-(a rocket) and Profile. Home has two cards: get into a match
-(a switch between Start and Join, where Join takes the code right there), and how it
-stands against the friend you played last. Play is still empty. Profile holds dark and light.
+(a rocket) and Profile. Home is one switch:
+Start tells who does what and how it stands against the friend you played last, Join
+has four boxes for the code. Play is still empty. Profile holds dark and light.
 
 **A match** goes the same way for everyone: Home → lobby → match. `LobbyScreen` is
-one page for the host and the guests: the code, who is in, and a free spot. It stays
+one page for the host and the guests: the code, and who is in. It stays
 under the match and follows the room, so the host starting or ending it moves every
 phone. The fourth letter of a code joins; a link joins by itself (`JoinScreen`).
 Without a profile you first pick a name (`NameScreen`). `MatchScreen` is where the

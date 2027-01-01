@@ -1,8 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Alert, ScrollView, Share, StyleSheet} from 'react-native';
+import {Alert, ScrollView, Share, StyleSheet, View} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Arrive, Button, Code, Header, PressableScale, Screen, Squad, Text, toast} from '../core/ui';
+import {Hourglass, Send} from 'lucide-react-native';
+import {Arrive, Button, Card, Code, Header, PressableScale, Row, Rule, Screen, Text, toast} from '../core/ui';
+import {Person} from './Person';
 import {JOIN_URL_BASE} from '../core/config';
 import {haptics} from '../core/haptics';
 import type {RootStackParamList} from '../core/navigation';
@@ -11,7 +13,6 @@ import {gameRoute} from '../core/rooms/gameRoutes';
 import {leaveRoom, startBoardGame} from '../core/rooms/roomService';
 import type {RoomPlayer} from '../core/rooms/types';
 import {useRoom} from '../core/rooms/useRoom';
-import {avatarUrlFor} from '../core/social/socialService';
 import {createIndividualState} from '../games/hattrick/engine';
 import {generateGrid} from '../games/hattrick/grid';
 import {spacing} from '../theme';
@@ -131,65 +132,67 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
         onBack={leave}
       />
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel={t('lobby.shareCode')}
-          onPress={invite}
-          disabled={!room}
-          style={styles.code}>
-          <Code value={room?.code ?? ''} />
-          <Text variant="small" color="soft" align="center">
-            {t('lobby.codeHint')}
-          </Text>
-        </PressableScale>
-        {players.length > 0 ? (
-          <Squad
-            players={players.map(p => ({
-              id: p.id,
-              name: p.name,
-              photo: avatarUrlFor(p.avatarPath),
-              note: p.userId === myId ? t('lobby.you') : p.isHost ? t('lobby.hostLabel') : undefined,
-            }))}
-            free={running ? undefined : t('lobby.free')}
+        <Card style={styles.card}>
+          <Text variant="heading">{t('join.codeLabel')}</Text>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={t('lobby.shareCode')}
+            onPress={invite}
+            disabled={!room}>
+            <Code value={room?.code ?? ''} />
+          </PressableScale>
+          <Button
+            look={isHost && !enough ? 'main' : 'quiet'}
+            icon={Send}
+            label={t('lobby.invite')}
+            disabled={!room}
+            onPress={invite}
           />
+        </Card>
+        {myId && players.length > 0 ? (
+          <Arrive>
+            <Card style={styles.card}>
+              <Text variant="heading">{t('lobby.inCount', {count: players.length})}</Text>
+              <View style={styles.people}>
+                {players.map(p => (
+                  <Person
+                    key={p.id}
+                    player={p}
+                    tag={p.userId === myId ? t('lobby.you') : p.isHost ? t('lobby.hostLabel') : undefined}
+                  />
+                ))}
+              </View>
+              <Rule />
+              {running ? (
+                <Button
+                  look="main"
+                  label={t('lobby.rejoin')}
+                  onPress={() => navigation.navigate(running, {roomId})}
+                />
+              ) : isHost && enough ? (
+                <Button
+                  look="main"
+                  label={starting ? t('lobby.starting') : t('lobby.start')}
+                  disabled={starting}
+                  onPress={start}
+                />
+              ) : (
+                <Row
+                  fact
+                  icon={Hourglass}
+                  label={isHost ? t('lobby.alone') : t('lobby.waitingFor', {name: host?.name ?? ''})}
+                />
+              )}
+            </Card>
+          </Arrive>
         ) : null}
       </ScrollView>
-      {room && myId ? (
-        <Arrive style={styles.foot}>
-          <Text color="soft" align="center">
-            {running
-              ? t('lobby.running')
-              : !isHost
-                ? t('lobby.waitingFor', {name: host?.name ?? ''})
-                : enough
-                  ? t('lobby.ready')
-                  : t('lobby.alone')}
-          </Text>
-          {running ? (
-            <Button
-              look="main"
-              label={t('lobby.rejoin')}
-              onPress={() => navigation.navigate(running, {roomId})}
-            />
-          ) : isHost && enough ? (
-            <Button
-              look="main"
-              label={starting ? t('lobby.starting') : t('lobby.start')}
-              disabled={starting}
-              onPress={start}
-            />
-          ) : null}
-          {running ? null : (
-            <Button look={isHost && !enough ? 'main' : 'quiet'} label={t('lobby.invite')} onPress={invite} />
-          )}
-        </Arrive>
-      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: {flexGrow: 1, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.xxxl},
-  code: {gap: spacing.md},
-  foot: {gap: spacing.md, paddingBottom: spacing.sm},
+  body: {paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.md},
+  card: {gap: spacing.lg},
+  people: {gap: spacing.md},
 });

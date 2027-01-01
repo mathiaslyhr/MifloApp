@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet, type StyleProp, type ViewStyle} from 'react-native';
+import {StyleSheet, View, type StyleProp, type ViewStyle} from 'react-native';
 import type {LucideIcon} from 'lucide-react-native';
 import {curve, radii, spacing, tones, useColors} from '../../theme';
 import {Gradient} from './Gradient';
@@ -32,7 +32,11 @@ export function Button({label, onPress, look = 'quiet', icon: Icon, disabled, st
         disabled ? styles.disabled : null,
       ]}>
       {main ? <Gradient /> : null}
-      {Icon ? <Icon size={18} strokeWidth={2} color={main ? tones.ink : colors.text} /> : null}
+      {Icon ? (
+        <View>
+          <Icon size={18} strokeWidth={2} color={main ? tones.ink : colors.text} />
+        </View>
+      ) : null}
       <Text variant="label" color={main ? 'onTone' : 'text'} numberOfLines={1}>
         {label}
       </Text>
