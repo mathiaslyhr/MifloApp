@@ -116,7 +116,7 @@
     "leave": "Forlad spillet",
     "inviteFriends": "Inviter venner",
     "shareCode": "Del koden",
-    "code": "KAMPKODE",
+    "code": "Spillets kode",
     "shareMessage": "Spil med mig i Miflo! Koden er {{code}}, eller tryk for at være med: {{link}}",
     "waitingFriends": "Varmer op…",
     "inParty": "{{count}} i kampen",
@@ -127,7 +127,6 @@
     "pickGame": "Vælg et spil",
     "pickTitle": "Vælg et spil",
     "startGame": "KICK OFF",
-    "starting": "Starter…",
     "waitingHostPick": "Venter på at værten vælger et spil…",
     "waitingHostStart": "Venter på at værten starter…",
     "rejoin": "Tilbage til spillet",
@@ -157,10 +156,7 @@
     "viewProfile": "Se profil",
     "yours": "Dit spil",
     "theirs": "{{name}}s spil",
-    "alone": "Venter på dine venner",
-    "waitingFor": "Venter på, at {{name}} starter",
     "invite": "Inviter",
-    "start": "Start spillet",
     "playerJoined": "{{name}} er med",
     "playerLeft": "{{name}} gik",
     "endTitle": "Afslut spillet?",
@@ -168,7 +164,9 @@
     "end": "Afslut",
     "bench": "Bænk",
     "captain": "anfører",
-    "takeSpot": "Spil som {{spot}}"
+    "takeSpot": "Spil som {{spot}}",
+    "waiting": "Venter på anføreren",
+    "playing": "{{count}} er med"
   },
   "invite": {
     "title": "Inviter venner",
@@ -184,9 +182,7 @@
     "errorLoad": "Kunne ikke hente dine venner.",
     "errorSend": "Kunne ikke sende invitationen. Prøv igen.",
     "errorRoom": "Invitationer virker kun, mens kampen er åben.",
-    "a11yInvite": "Inviter {{name}} til kampen",
-    "sentMany": "{{count}} invitationer sendt",
-    "errorSendTo": "Kunne ikke invitere {{name}}. Del koden i stedet."
+    "a11yInvite": "Inviter {{name}} til kampen"
   },
   "tabs": {
     "home": "Hjem",
@@ -247,11 +243,7 @@
     "join": "Deltag",
     "startMatch": "Start et spil",
     "startBody": "Du får en kode, du kan sende til dine venner.",
-    "who": "Hvem er med?",
-    "online": "Online",
-    "showAll": "Vis alle {{count}}",
-    "showFewer": "Vis færre",
-    "startWith": "Start og inviter {{count}}"
+    "newGame": "Nyt spil"
   },
   "rankedHattrick": {
     "finding": "Finder en kamp…",
@@ -502,7 +494,8 @@
           "Ingen internet? Tryk på spillet og vælg Én telefon."
         ]
       }
-    }
+    },
+    "onlyTwo": "Kun for to spillere"
   },
   "dailyLog": {
     "streaks": "Stimer",

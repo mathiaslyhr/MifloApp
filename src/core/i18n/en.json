@@ -116,7 +116,7 @@
     "leave": "Leave game",
     "inviteFriends": "Invite friends",
     "shareCode": "Share the code",
-    "code": "MATCH CODE",
+    "code": "Game code",
     "shareMessage": "Join my Miflo game! The code is {{code}}, or tap to join: {{link}}",
     "waitingFriends": "Warming up…",
     "inParty": "{{count}} in the match",
@@ -127,7 +127,6 @@
     "pickGame": "Pick a game",
     "pickTitle": "Pick a game",
     "startGame": "KICK OFF",
-    "starting": "Starting…",
     "waitingHostPick": "Waiting for the host to pick a game…",
     "waitingHostStart": "Waiting for the host to start…",
     "rejoin": "Back to the game",
@@ -157,10 +156,7 @@
     "viewProfile": "View profile",
     "yours": "Your game",
     "theirs": "{{name}}'s game",
-    "alone": "Waiting for your friends",
-    "waitingFor": "Waiting for {{name}} to start",
     "invite": "Invite",
-    "start": "Start game",
     "playerJoined": "{{name}} is in",
     "playerLeft": "{{name}} left",
     "endTitle": "End the game?",
@@ -168,7 +164,9 @@
     "end": "End game",
     "bench": "Bench",
     "captain": "captain",
-    "takeSpot": "Play as {{spot}}"
+    "takeSpot": "Play as {{spot}}",
+    "waiting": "Waiting for captain",
+    "playing": "{{count}} joined"
   },
   "invite": {
     "title": "Invite friends",
@@ -184,9 +182,7 @@
     "errorLoad": "Couldn't load your friends.",
     "errorSend": "Couldn't send the invite. Try again.",
     "errorRoom": "Invites only work while the match is in the lobby.",
-    "a11yInvite": "Invite {{name}} to the match",
-    "sentMany": "{{count}} invites sent",
-    "errorSendTo": "Couldn't invite {{name}}. Share the code instead."
+    "a11yInvite": "Invite {{name}} to the match"
   },
   "tabs": {
     "home": "Home",
@@ -247,11 +243,7 @@
     "join": "Join",
     "startMatch": "Start a game",
     "startBody": "You get a code to send to your friends.",
-    "who": "Who is playing?",
-    "online": "Online",
-    "showAll": "Show all {{count}}",
-    "showFewer": "Show fewer",
-    "startWith": "Start and invite {{count}}"
+    "newGame": "New game"
   },
   "rankedHattrick": {
     "finding": "Finding a match…",
@@ -502,7 +494,8 @@
           "No internet? Tap the game and pick One phone."
         ]
       }
-    }
+    },
+    "onlyTwo": "Only for two players"
   },
   "dailyLog": {
     "streaks": "Streaks",

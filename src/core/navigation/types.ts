@@ -26,15 +26,7 @@ export type RootStackParamList = {
   // onPick is a function param (non-serializable, but this app never persists or
   // deep-links nav state): the host's startGame runs on select and resolves to
   // the game route to jump into (or undefined if the start was blocked/failed).
-  GamePicker: {
-    roomId: string;
-    /** Roster size at push time — seeds the min-player gate so tiles don't
-     * flash locked before the picker's own roster subscription lands. */
-    playerCount: number;
-    onPick: (
-      gameType: string,
-    ) => Promise<'Hattrick' | 'RedCard' | 'Offside' | 'CultHero' | undefined>;
-  };
+  GamePicker: {roomId: string};
   /** "How do you want to play?" — the ways into one multiplayer game, on a
    * native sheet. Both choices replace it, so it never lingers in the stack. */
   GameMode: {gameType: GameType};

@@ -27,7 +27,9 @@ export function Code({value, length = 4, at, wrong, onPress}: Props) {
             styles.box,
             {
               backgroundColor: colors.well,
-              borderColor: i === at ? tones.t5 : wrong ? colors.minus : colors.edge,
+              borderColor: wrong ? colors.minus : i === at ? tones.t5 : colors.edge,
+              // All four are red, so the one you picked stands out by its line.
+              borderWidth: wrong && i === at ? 2 : 1,
             },
           ]}>
           <Text variant="display" maxFontSizeMultiplier={1}>
@@ -47,7 +49,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.card,
-    borderWidth: 1,
     ...curve,
   },
 });

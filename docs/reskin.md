@@ -54,8 +54,7 @@ movement, without a pause, until you go through it and the page is there.
 **Nav bar** (`TabBar`, `src/screens/TabsScreen.tsx`): Home (a pitch: your home
 ground), Play
 (a rocket) and Profile. Home is one switch:
-Start asks who is playing (your friends, last seen first; picked ones get the code
-as a push), Join has four boxes for the code and a button. Play is still empty. Profile holds dark and light.
+Start makes a code, Join has four boxes for the code and a button. Play is still empty. Profile holds dark and light.
 
 **Words**: say game, code, friends. No football talk (kick-off, match, line-up) in the
 text; the pitch in the lobby is enough.
@@ -63,7 +62,10 @@ text; the pitch in the lobby is enough.
 **A game** goes the same way for everyone: Home → lobby → match. `LobbyScreen` is
 one page for the host and the guests: the code, and everyone on a pitch in a 4-3-3
 (`Lineup`). The host is the captain (a C, the only badge). Free spots are dashed with
-their position; tap one and you move there. Number twelve and on sit on the bench.
+their position; tap one and you move there. You are the number you joined as, the
+host is 1, and number twelve and on sit on the bench below. Above the pitch the page
+looks like a match page: day, how many are in, and the code in the middle. The host
+picks the game (`GamePickerScreen`, `startGame`); everyone else waits for captain.
 Spots live in the channel's presence (`subscribeSpots`, `useLineup`), not in the
 database. The page stays under the match and follows the room, so the host starting
 or ending it moves every phone. A wrong code stays in the boxes: tap a letter to
@@ -115,5 +117,7 @@ git show 71bbf50:src/screens/LobbyScreen.tsx
 
 ## Before this can replace the live app
 
+- `src/screens/demoBench.ts` puts made-up people on an empty bench. Delete it and its
+  use in `LobbyScreen`.
 - The online games have no board yet, so a match stops at kick-off.
 - Settings is missing language, haptics, the daily reminder and delete profile.

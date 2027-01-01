@@ -13,10 +13,12 @@ type Props = {
   onBack?: () => void;
   /** A game that is over has no arrow: the way out is the `Done` button. */
   over?: boolean;
+  /** At the other end, for a page that has something to press up there. */
+  children?: React.ReactNode;
 };
 
 /** The top of every page that is not a tab: the arrow back, always in the same spot, and the title. */
-export function Header({title, onBack, over}: Props) {
+export function Header({title, onBack, over, children}: Props) {
   const navigation = useNavigation();
   const {t} = useTranslation();
   return (
@@ -27,6 +29,7 @@ export function Header({title, onBack, over}: Props) {
       <Text variant="heading" accessibilityRole="header" numberOfLines={1} style={styles.title}>
         {title}
       </Text>
+      {children}
     </View>
   );
 }

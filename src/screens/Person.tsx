@@ -1,17 +1,15 @@
 import React from 'react';
 import {StyleSheet} from 'react-native';
 import {Arrive, Face, Tag, Text} from '../core/ui';
-import type {RoomPlayer} from '../core/rooms/types';
-import {avatarUrlFor} from '../core/social/socialService';
 import {spacing} from '../theme';
 
-/** Someone in the match, on a line of their own. They arrive when they join. */
-export function Person({player, tag}: {player: RoomPlayer; tag?: string}) {
+/** Someone in the game, on a line of their own, with the number they joined as. */
+export function Person({name, number, tag}: {name: string; number: number; tag?: string}) {
   return (
     <Arrive style={styles.person}>
-      <Face name={player.name} photo={avatarUrlFor(player.avatarPath)} size={36} />
+      <Face name={name} number={number} size={40} />
       <Text variant="label" numberOfLines={1} style={styles.name}>
-        {player.name}
+        {name}
       </Text>
       {tag ? <Tag>{tag}</Tag> : null}
     </Arrive>

@@ -5,7 +5,6 @@ import {Face, getReduceMotion, PitchLines, Text} from '../core/ui';
 import {haptics} from '../core/haptics';
 import {SPOTS, type Spot} from '../core/rooms/lineup';
 import type {RoomPlayer} from '../core/rooms/types';
-import {avatarUrlFor} from '../core/social/socialService';
 import {curve, motion, onRim, radii, tones, useColors} from '../theme';
 
 const SIZE = 54;
@@ -14,13 +13,15 @@ const BADGE = 20;
 
 type Props = {
   spots: readonly (RoomPlayer | null)[];
+  /** The number someone joined as. */
+  numberOf: (player: RoomPlayer) => number;
   myId: string | null;
   height: number;
   onTake: (spot: number) => void;
 };
 
 /** The lobby as a team on the pitch. Tap a dashed circle and you glide over there. */
-export function Lineup({spots, myId, height, onTake}: Props) {
+export function Lineup({spots, numberOf, myId, height, onTake}: Props) {
   const {t} = useTranslation();
   const colors = useColors();
   const [width, setWidth] = useState(0);
@@ -63,14 +64,16 @@ export function Lineup({spots, myId, height, onTake}: Props) {
         ? null
         : spots.map((player, i) =>
             player ? (
-              <Standing key={player.id} player={player} mine={player.userId === myId} {...at(SPOTS[i])} />
+              <Standing key={player.id} player={player} number={numberOf(player)} mine={player.userId === myId} {...at(SPOTS[i])} />
             ) : null,
           )}
     </View>
   );
 }
 
-function Standing({player, mine, x, y}: {player: RoomPlayer; mine: boolean; x: number; y: number}) {
+type StandingProps = {player: RoomPlayer; number: number; mine: boolean; x: number; y: number};
+
+function Standing({player, number, mine, x, y}: StandingProps) {
   const {t} = useTranslation();
   const colors = useColors();
   const place = useRef(new Animated.ValueXY({x, y})).current;
@@ -110,7 +113,7 @@ function Standing({player, mine, x, y}: {player: RoomPlayer; mine: boolean; x: n
         },
       ]}>
       <View>
-        <Face name={player.name} photo={avatarUrlFor(player.avatarPath)} size={SIZE} />
+        <Face name={player.name} number={number} size={SIZE} />
         {mine ? <View style={styles.ring} /> : null}
         {player.isHost ? (
           <View style={[styles.captain, {backgroundColor: colors.text, borderColor: colors.up}]}>

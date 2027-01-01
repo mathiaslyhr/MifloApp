@@ -79,3 +79,8 @@ export function subscribeSpots(id, userId, call) {
     });
   return {pick, stop};
 }
+
+// The other games: the room only needs to know which one is on.
+export const startOffsideGame = id => startBoardGame(id, 'offside', null);
+export const startRedCardGame = id => startBoardGame(id, 'red-card', null);
+export const startCultHeroGame = id => startBoardGame(id, 'cult-hero', null);

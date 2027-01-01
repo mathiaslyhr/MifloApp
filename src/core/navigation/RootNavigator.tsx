@@ -1,6 +1,7 @@
 import React from 'react';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {BlankScreen} from '../../screens/BlankScreen';
+import {GamePickerScreen} from '../../screens/GamePickerScreen';
 import {JoinScreen} from '../../screens/JoinScreen';
 import {LobbyScreen} from '../../screens/LobbyScreen';
 import {MatchScreen} from '../../screens/MatchScreen';
@@ -17,7 +18,6 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
  * (`LIVE`): leaving a live match is its own action.
  */
 const BLANK = [
-  'GamePicker',
   'GameMode',
   'RankedSearch',
   'RankedHattrick',
@@ -59,6 +59,7 @@ export function RootNavigator() {
       <Stack.Screen name="Join" component={JoinScreen} />
       <Stack.Screen name="Name" component={NameScreen} />
       <Stack.Screen name="Lobby" component={LobbyScreen} options={LIVE} />
+      <Stack.Screen name="GamePicker" component={GamePickerScreen} />
       {GAMES.map(name => (
         <Stack.Screen key={name} name={name} component={MatchScreen} options={LIVE} />
       ))}

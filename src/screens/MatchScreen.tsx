@@ -47,8 +47,13 @@ function Match({roomId}: {roomId: string}) {
           <Card style={styles.card}>
             <Text variant="heading">{t('match.soon')}</Text>
             <Rule />
-            {players.map(p => (
-              <Person key={p.id} player={p} tag={p.userId === myId ? t('lobby.you') : undefined} />
+            {players.map((p, i) => (
+              <Person
+                key={p.id}
+                name={p.name}
+                number={i + 1}
+                tag={p.userId === myId ? t('lobby.you') : undefined}
+              />
             ))}
           </Card>
         </Arrive>

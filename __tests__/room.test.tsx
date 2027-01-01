@@ -20,8 +20,6 @@ const mockServer = {
   named: true,
   spots: [] as any[],
   onSpots: new Set<(p: any[]) => void>(),
-  friends: [] as any[],
-  invite: jest.fn(async (..._: string[]) => ({ok: true})),
 };
 const mockRoom = (status = 'lobby', gameType = 'unset') => ({
   id: 'r1', code: 'K7QX', hostId: 'host', status, gameType,
@@ -41,8 +39,6 @@ jest.mock('../src/core/social/socialService', () => {
       }
       return 'Mathias';
     },
-    fetchFriends: async () => mockServer.friends,
-    sendPartyInvite: (...a: string[]) => mockServer.invite(...a),
     createProfile: async () => {
       mockServer.named = true;
     },
@@ -107,7 +103,7 @@ const page = () => navigationRef.getCurrentRoute()?.name;
 const shown = () => JSON.stringify(tree.toJSON());
 const button = (label: string) =>
   tree.root.findAll(
-    n => !!n.props.onPress && (n.props.label === label || n.props.accessibilityLabel === label),
+    n => !!n.props.onPress && !n.props.disabled && (n.props.label === label || n.props.accessibilityLabel === label),
   ).pop();
 const press = (label: string) => act(async () => button(label)?.props.onPress());
 const field = () => tree.root.findAll(n => !!n.props.onChangeText).pop()!;
@@ -121,9 +117,8 @@ const toJoin = () =>
   );
 
 beforeEach(async () => {
-  Object.assign(mockServer, {me: 'host', players: [host], named: true, spots: [], friends: []});
+  Object.assign(mockServer, {me: 'host', players: [host], named: true, spots: []});
   mockServer.leave.mockClear();
-  mockServer.invite.mockClear();
   useToastStore.setState({toasts: []});
   await open();
 });
@@ -151,11 +146,15 @@ test('the host starts a match, a friend joins, and everyone goes in and out toge
   await press('Start a game');
   expect(page()).toBe('Lobby');
   expect(shown()).toContain('Your game');
-  expect(button('Start game')).toBeUndefined();
+  await press('Pick a game');
+  expect(page()).toBe('GamePicker');
+  // Alone there is nothing to play yet.
+  await press('Hattrick');
+  expect(page()).toBe('GamePicker');
 
   await roster(host, guest);
   expect(useToastStore.getState().toasts.map(x => x.message)).toEqual(['Jonas is in']);
-  await press('Start game');
+  await press('Hattrick');
   expect(page()).toBe('Hattrick');
 
   await press('Back');
@@ -171,21 +170,9 @@ test('you take a free spot on the pitch, and number twelve sits on the bench', a
   await press('Play as LW');
   expect(mockServer.spots.find(p => p.userId === 'host').spot).toBe(8);
   expect(button('Play as LW')).toBeUndefined();
-  expect(shown()).not.toContain('Bench');
   await roster(host, ...squad);
-  expect(shown()).toContain('Bench');
   expect(shown()).toContain('Guest 10');
-});
-
-test('the friends you pick get the code', async () => {
-  const friend = (id: string) => ({userId: id, displayName: id, friendCode: '', avatarPath: null, lastSeenAt: null});
-  mockServer.friends = [friend('Jonas'), friend('Emil')];
-  await act(async () => tree.unmount());
-  await open();
-  await press('Jonas');
-  await press('Start and invite 1');
-  expect(page()).toBe('Lobby');
-  expect(mockServer.invite.mock.calls).toEqual([['Jonas', 'K7QX']]);
+  expect(shown()).not.toContain('Clara');
 });
 
 test('the host is asked before ending it for the others', async () => {
@@ -217,7 +204,10 @@ test('a friend types the code on Home and follows the host', async () => {
   await press('Join');
   expect(page()).toBe('Lobby');
   expect(shown()).toContain("Mathias's game");
-  expect(button('Start game')).toBeUndefined();
+  await measure();
+  expect(button('Pick a game')).toBeUndefined();
+  expect(shown()).toContain('Waiting for captain');
+  expect(shown()).toContain('Bench');
 
   await act(async () => mockPush(mockRoom('in_progress', 'hattrick')));
   expect(page()).toBe('Hattrick');
