@@ -2,16 +2,28 @@ import React, {useEffect, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useRoute, type RouteProp} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
-import {House, Rocket, User} from 'lucide-react-native';
+import {CircleUserRound, Rocket} from 'lucide-react-native';
 import type {RootStackParamList} from '../core/navigation';
-import {Arrive, Screen, TabBar, TAB_BAR_SPACE, Text, useBootStore} from '../core/ui';
+import {
+  Arrive,
+  Mark,
+  Screen,
+  TabBar,
+  TAB_BAR_SPACE,
+  TAB_ICON,
+  Text,
+  useBootStore,
+} from '../core/ui';
 import {spacing} from '../theme';
 import {AppearancePicker} from './AppearancePicker';
 
 const TABS = [
-  {value: 'home', icon: House},
-  {value: 'play', icon: Rocket},
-  {value: 'profile', icon: User},
+  {
+    value: 'home',
+    icon: (on: boolean, color: string) => <Mark size={TAB_ICON} off={on ? undefined : color} />,
+  },
+  {value: 'play', icon: (_: boolean, color: string) => <Rocket size={TAB_ICON} strokeWidth={2} color={color} />},
+  {value: 'profile', icon: (_: boolean, color: string) => <CircleUserRound size={TAB_ICON} strokeWidth={2} color={color} />},
 ] as const;
 
 type Tab = (typeof TABS)[number]['value'];

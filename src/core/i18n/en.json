@@ -44,6 +44,7 @@
     "remove": "Remove",
     "close": "Close",
     "back": "Back",
+    "done": "Done",
     "miflo": "Miflo",
     "errorNetwork": "Couldn't reach the server. Check your internet and try again.",
     "connectionLost": "Connection lost. Reconnecting…",

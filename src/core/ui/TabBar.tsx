@@ -1,14 +1,18 @@
 import React, {useEffect, useRef} from 'react';
 import {Animated, Pressable, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import type {LucideIcon} from 'lucide-react-native';
 import {motion, radii, useColors} from '../../theme';
 import {haptics} from '../haptics';
 import {getReduceMotion} from './reduceMotion';
 import {Text} from './Text';
 
 type Props<T extends string> = {
-  tabs: readonly {value: T; label: string; icon: LucideIcon}[];
+  /** `icon` draws itself from whether its page is open, and the colour that goes with that. */
+  tabs: readonly {
+    value: T;
+    label: string;
+    icon: (on: boolean, color: string) => React.ReactNode;
+  }[];
   value: T;
   onChange: (value: T) => void;
 };
@@ -16,6 +20,7 @@ type Props<T extends string> = {
 const PAD = 4;
 const SLOT = 80;
 const HEIGHT = 50;
+export const TAB_ICON = 20;
 
 /** How much room a tab page keeps free at the bottom, on top of the home bar. */
 export const TAB_BAR_SPACE = HEIGHT + PAD * 2 + 16;
@@ -50,7 +55,7 @@ export function TabBar<T extends string>({tabs, value, onChange}: Props<T>) {
       <Animated.View
         style={[styles.pill, {backgroundColor: colors.tab, transform: [{translateX: x}]}]}
       />
-      {tabs.map(({value: tab, label, icon: Icon}) => {
+      {tabs.map(({value: tab, label, icon}) => {
         const on = tab === value;
         return (
           <Pressable
@@ -65,7 +70,7 @@ export function TabBar<T extends string>({tabs, value, onChange}: Props<T>) {
               }
             }}
             style={styles.tab}>
-            <Icon size={20} strokeWidth={2} color={on ? colors.text : colors.soft} />
+            <View style={styles.icon}>{icon(on, on ? colors.text : colors.soft)}</View>
             <Text variant="small" color={on ? 'text' : 'soft'} maxFontSizeMultiplier={1} style={styles.label}>
               {label}
             </Text>
@@ -93,5 +98,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   tab: {width: SLOT, height: HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 2},
+  icon: {height: TAB_ICON, justifyContent: 'center'},
   label: {fontSize: 11, lineHeight: 14},
 });

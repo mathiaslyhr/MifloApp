@@ -3,9 +3,16 @@ import Svg, {Circle, Defs, LinearGradient, RadialGradient, Stop} from 'react-nat
 import {gradients, tones} from '../../theme';
 
 /** The logo: a purple ball lit from the top right. The app icon is the same light in a square. */
-export function Mark({size = 96}: {size?: number}) {
+export function Mark({size = 96, off}: {size?: number; /** A plain ball in this colour, for a tab that is not open. */ off?: string}) {
   const id = useId();
   const ball = {cx: 50, cy: 50, r: 48};
+  if (off) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 100 100" accessibilityElementsHidden>
+        <Circle cx={50} cy={50} r={43} fill="none" stroke={off} strokeWidth={10} />
+      </Svg>
+    );
+  }
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100" accessibilityElementsHidden>
       <Defs>

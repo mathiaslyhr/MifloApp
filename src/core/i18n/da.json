@@ -44,6 +44,7 @@
     "remove": "Fjern",
     "close": "Luk",
     "back": "Tilbage",
+    "done": "Færdig",
     "miflo": "Miflo",
     "errorNetwork": "Kunne ikke få forbindelse til serveren. Tjek dit internet og prøv igen.",
     "connectionLost": "Mistede forbindelsen. Opretter forbindelse igen…",

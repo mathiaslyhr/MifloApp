@@ -19,6 +19,10 @@ Copied from mathiaslyhr.dk. Only the brand colour differs: purple, not orange.
   animation library. Things give a little when pressed, glide, arrive softly and
   count, as on mathiaslyhr.dk. An icon you press never moves. Everything respects
   Reduce Motion.
+- **Icons** work together with their word. The question is not what the icon shows,
+  but what it says about the word: a rocket alone means nothing here, but next to
+  "Play" it says you get going fast. So the nav bar always shows the words, and a
+  new icon is picked for its word, not for being the usual one.
 - **Words**: English, in `src/core/i18n/en.json` with its twin in `da.json`.
 - **Size**: made for a 393 pt wide iPhone with a Dynamic Island. `Screen` keeps
   content clear of the island and the home bar.
@@ -30,6 +34,9 @@ Copied from mathiaslyhr.dk. Only the brand colour differs: purple, not orange.
 
 `src/core/ui`: `Screen`, `Header` (the arrow back, on every page that is not a
 tab), `Text`, `Button`, `IconButton`, `Segments`, `Gradient`, `PressableScale`, toasts.
+The arrow back sits in the same spot on every page (`Header`). A game that is over
+has no arrow (`<Header over>`): a purple `Done` at the bottom leads back instead.
+
 `Card`, `Face` (photo or first letter), `Arrive` (fades in, one after the other) and
 `Count` (a number that counts).
 
@@ -39,8 +46,8 @@ still to come) and `SplitBar` (two sides of one whole).
 **Loading** (`src/core/ui/boot`): the ball drops out of the island, bounces and
 fades away. If a page shows the logo and reports its `spot`, the ball lands there.
 
-**Nav bar** (`TabBar`, `src/screens/TabsScreen.tsx`): Home, Play and Profile. Home
-and Play are still empty. Profile holds dark and light.
+**Nav bar** (`TabBar`, `src/screens/TabsScreen.tsx`): Home (the ball), Play
+(a rocket) and Profile. Home and Play are still empty. Profile holds dark and light.
 
 `src/core/stats/rival.ts` knows how it stands against the friend you played last.
 Only games with two players count. No page uses it yet.
