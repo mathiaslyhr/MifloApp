@@ -1,50 +1,55 @@
-import {useRef} from 'react';
+import {useEffect, useRef} from 'react';
 import {Animated} from 'react-native';
 import {motion} from '../../theme';
 import {getReduceMotion} from './reduceMotion';
 
 /**
- * The one interaction language shared by every control (buttons, tiles, chips,
- * rows, tabs) — a springy press.
+ * How everything you press feels, as on Apple's own buttons: it gets smaller and
+ * a little darker under the finger, and springs back when you let go. A quick tap
+ * still goes all the way down first, or you would not see it.
  *
- * Press-in: scale → 0.97 & opacity → 0.9. Press-out: back to 1. Timing and
- * easing come from `motion` (src/theme/motion.ts); the bezier's >1 control
- * point gives the springy settle. Touch has no hover, so there's no hover swell.
- *
- * Honors Reduce Motion → opacity-only (scale is pinned to 1). The flag is read
- * synchronously per press from the app-wide cache in `reduceMotion.ts`, so this
- * hook holds no state and never re-renders its consumer.
- *
- * reanimated isn't a dependency, so this uses the RN `Animated` API with the
- * native driver.
+ * With Reduce Motion it only gets darker.
  */
-export function usePressScale() {
-  const scale = useRef(new Animated.Value(1)).current;
-  const opacity = useRef(new Animated.Value(1)).current;
+export function usePressScale(to: number = motion.press.scale) {
+  const down = useRef(new Animated.Value(0)).current;
+  const since = useRef(0);
+  const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(wait.current), []);
 
-  const animate = (toScale: number, toOpacity: number) => {
-    Animated.parallel([
-      Animated.timing(scale, {
-        toValue: getReduceMotion() ? 1 : toScale,
-        duration: motion.duration.base,
-        easing: motion.easing.spring,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacity, {
-        toValue: toOpacity,
-        duration: motion.duration.base,
-        easing: motion.easing.spring,
-        useNativeDriver: true,
-      }),
-    ]).start();
+  const onPressIn = () => {
+    clearTimeout(wait.current);
+    since.current = Date.now();
+    Animated.timing(down, {
+      toValue: 1,
+      duration: motion.duration.press,
+      easing: motion.easing.out,
+      useNativeDriver: true,
+    }).start();
   };
-
-  const onPressIn = () => animate(motion.press.scale, motion.press.opacity);
-  const onPressOut = () => animate(1, 1);
+  const onPressOut = () => {
+    const left = motion.duration.press - (Date.now() - since.current);
+    const up = () =>
+      Animated.spring(down, {toValue: 0, ...motion.spring.press, useNativeDriver: true}).start();
+    clearTimeout(wait.current);
+    if (left > 0) {
+      wait.current = setTimeout(up, left);
+    } else {
+      up();
+    }
+  };
 
   return {
     /** Spread onto an `Animated.View`'s `style`. */
-    animatedStyle: {transform: [{scale}], opacity},
+    animatedStyle: {
+      transform: [
+        {scale: down.interpolate({inputRange: [0, 1], outputRange: [1, getReduceMotion() ? 1 : to]})},
+      ],
+      opacity: down.interpolate({
+        inputRange: [0, 1],
+        outputRange: [1, motion.press.opacity],
+        extrapolate: 'clamp',
+      }),
+    },
     onPressIn,
     onPressOut,
   };

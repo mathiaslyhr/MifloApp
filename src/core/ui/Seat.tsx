@@ -43,7 +43,7 @@ export function Seat({size, name, number, mine, captain}: Props) {
 }
 
 /** A place nobody has taken: dashed. */
-export function FreeSeat({size, label, pressed}: {size: number; label: string; pressed?: boolean}) {
+export function FreeSeat({size, label}: {size: number; label: string}) {
   const colors = useColors();
   return (
     <View
@@ -52,7 +52,7 @@ export function FreeSeat({size, label, pressed}: {size: number; label: string; p
         {
           width: size,
           height: size,
-          borderColor: pressed ? tones.t5 : colors.faint,
+          borderColor: colors.faint,
           backgroundColor: colors.up,
         },
       ]}>

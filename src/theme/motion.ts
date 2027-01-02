@@ -19,6 +19,8 @@ import {Easing} from 'react-native';
 
 export const motion = {
   duration: {
+    /** Down under the finger. */
+    press: 90,
     /** Scrims and micro-fades. Shouldn't be noticed. */
     fast: 150,
     /** The default: press, thumb slide, toast enter/exit. */
@@ -41,8 +43,17 @@ export const motion = {
     /** Symmetric, for cross-fades where neither end is an event. */
     inOut: Easing.inOut(Easing.ease),
   },
-  /** The press zoom's resting targets. */
-  press: {scale: 0.97, opacity: 0.9},
+  /** For `Animated.spring`. */
+  spring: {
+    /** Letting go of a button: one small bounce. */
+    press: {stiffness: 420, damping: 20, mass: 1},
+    /** Something that jumps out. */
+    pop: {stiffness: 520, damping: 22, mass: 1},
+    /** Something that moves from place to place. */
+    glide: {stiffness: 480, damping: 38, mass: 1},
+  },
+  /** How a pressed button looks. `small` is for round ones, where 5% is hard to see. */
+  press: {scale: 0.95, small: 0.88, opacity: 0.75},
   /** Stagger: `step` per item, capped at `maxItems` so a long list can't crawl. */
   stagger: {step: 40, maxItems: 6},
 } as const;

@@ -6,13 +6,12 @@ import {CircleUserRound, Rocket} from 'lucide-react-native';
 import type {RootStackParamList} from '../core/navigation';
 import {
   Arrive,
+  Header,
   PitchIcon,
   Screen,
   TabBar,
   TAB_BAR_SPACE,
-  Text,
 } from '../core/ui';
-import {spacing} from '../theme';
 import {AppearancePicker} from './AppearancePicker';
 import {HomeTab} from './HomeTab';
 
@@ -43,11 +42,8 @@ export function TabsScreen() {
       {tab === 'home' ? (
         <HomeTab />
       ) : (
-        <Screen key={tab} style={styles.page}>
+        <Screen key={tab} top={<Header over title={t(`tabs.${tab}`)} />} style={styles.page}>
           <Arrive>
-            <Text variant="title" accessibilityRole="header" style={styles.title}>
-              {t(`tabs.${tab}`)}
-            </Text>
             {tab === 'profile' ? <AppearancePicker /> : null}
           </Arrive>
         </Screen>
@@ -66,6 +62,5 @@ export function TabsScreen() {
 const styles = StyleSheet.create({
   root: {flex: 1},
   page: {paddingBottom: TAB_BAR_SPACE},
-  title: {paddingTop: spacing.md},
   dock: {position: 'absolute', left: 0, right: 0, bottom: 0},
 });

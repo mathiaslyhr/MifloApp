@@ -14,10 +14,12 @@ type Props = Omit<PressableProps, 'style'> & {
    * must flex/stretch inside its parent (the animated wrapper can't do that). */
   containerStyle?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
+  /** How small it gets. */
+  to?: number;
 };
 
 /**
- * A `Pressable` wrapped in the shared springy press-scale. Drop-in for any
+ * A `Pressable` wrapped in the shared press. Drop-in for any
  * control that should share the one interaction language. Style goes on the
  * animated wrapper; children render inside.
  */
@@ -27,9 +29,10 @@ export function PressableScale({
   children,
   onPressIn,
   onPressOut,
+  to,
   ...rest
 }: Props) {
-  const press = usePressScale();
+  const press = usePressScale(to);
   return (
     <Pressable
       style={containerStyle}

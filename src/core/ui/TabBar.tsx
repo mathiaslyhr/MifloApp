@@ -1,8 +1,9 @@
 import React, {useEffect, useRef} from 'react';
-import {Animated, Pressable, StyleSheet, View} from 'react-native';
+import {Animated, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {motion, radii, useColors} from '../../theme';
 import {haptics} from '../haptics';
+import {PressableScale} from './PressableScale';
 import {getReduceMotion} from './reduceMotion';
 import {Text} from './Text';
 
@@ -21,7 +22,7 @@ const HEIGHT = 50;
 /** How much room a tab page keeps free at the bottom, on top of the home bar. */
 export const TAB_BAR_SPACE = HEIGHT + PAD * 2 + 16;
 
-/** Floats above the home bar. The pill glides to the page you pick; the icons stand still. */
+/** Floats above the home bar. The pill glides to the page you pick. */
 export function TabBar<T extends string>({tabs, value, onChange}: Props<T>) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -54,8 +55,9 @@ export function TabBar<T extends string>({tabs, value, onChange}: Props<T>) {
       {tabs.map(({value: tab, label, icon: Icon}) => {
         const on = tab === value;
         return (
-          <Pressable
+          <PressableScale
             key={tab}
+            to={motion.press.small}
             accessibilityRole="tab"
             accessibilityLabel={label}
             accessibilityState={{selected: on}}
@@ -70,7 +72,7 @@ export function TabBar<T extends string>({tabs, value, onChange}: Props<T>) {
             <Text variant="small" color={on ? 'text' : 'soft'} maxFontSizeMultiplier={1} style={styles.label}>
               {label}
             </Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>

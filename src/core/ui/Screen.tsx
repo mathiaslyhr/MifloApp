@@ -1,22 +1,24 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
+  Animated,
   Keyboard,
   RefreshControl,
-  ScrollView,
   StyleProp,
   StyleSheet,
   TextInput,
   View,
   ViewStyle,
 } from 'react-native';
-import {Edge, SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {screenPadding, spacing, tones, useColors} from '../../theme';
 import {haptics} from '../haptics';
 import {refreshAll} from '../refresh';
+import {ClockFade} from './ClockFade';
+import {ScrollContext} from './scroll';
 
 type Props = {
   children?: React.ReactNode;
-  /** Stays when you scroll, and comes along when you pull down: the `Header`, usually. */
+  /** Floats over what scrolls, without a bar, and comes along when you pull down: the `Header`. */
   top?: React.ReactNode;
   /** Floats at the bottom, over what scrolls: a `FloatBar`. */
   foot?: React.ReactNode;
@@ -24,8 +26,6 @@ type Props = {
   onRefresh?: () => unknown;
   /** The height between `top` and `foot`, for a page that wants to fill it. */
   onSpace?: (height: number) => void;
-  /** Which safe-area edges to inset (defaults to all). */
-  edges?: readonly Edge[];
   /** Apply default 16pt side padding (defaults true). */
   padded?: boolean;
   /** For what scrolls. */
@@ -40,6 +40,7 @@ const TAP_MS = 300;
  * Every page in the app. It keeps clear of the island and the home bar, always
  * scrolls, and refreshes when you pull down, so no page has to think about it:
  * put the header in `top`, the button in `foot` and the rest inside.
+ * What scrolls runs on under the clock, so there is no edge where it is cut off.
  *
  * The dismissal listens to the bubbled touch events only — it never enters
  * responder negotiation (a wrapping Touchable steals the gesture and kills
@@ -52,11 +53,11 @@ export function Screen({
   foot,
   onRefresh,
   onSpace,
-  edges = ['top', 'left', 'right', 'bottom'],
   padded = true,
   style,
 }: Props) {
   const colors = useColors();
+  const scrollY = useRef(new Animated.Value(0)).current;
   const [refreshing, setRefreshing] = useState(false);
   const refresh = () => {
     haptics.tap();
@@ -70,7 +71,7 @@ export function Screen({
   const [footHeight, setFootHeight] = useState(0);
   // Pages run all the way down behind the home bar; the end of them stays clear of it.
   const footUp = Math.max(insets.bottom - 10, 12);
-  const below = foot ? footUp + footHeight + spacing.lg : edges.includes('bottom') ? insets.bottom : 0;
+  const below = foot ? footUp + footHeight + spacing.lg : insets.bottom;
   useEffect(() => {
     if (height > 0 && (!top || topHeight > 0)) {
       onSpace?.(height - topHeight - below);
@@ -113,40 +114,48 @@ export function Screen({
         });
       }}>
       <View style={[StyleSheet.absoluteFill, {backgroundColor: colors.page}]} />
-      <SafeAreaView
-        edges={edges.filter(edge => edge !== 'bottom')}
-        style={styles.safe}>
-        <ScrollView
+      <ScrollContext.Provider value={scrollY}>
+        <Animated.ScrollView
           alwaysBounceVertical
           automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          scrollEventThrottle={16}
+          onScroll={Animated.event([{nativeEvent: {contentOffset: {y: scrollY}}}], {
+            useNativeDriver: true,
+          })}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
               onRefresh={refresh}
+              // Out from under the island.
+              progressViewOffset={insets.top}
               tintColor={tones.t5}
               colors={[tones.t5]}
               progressBackgroundColor={colors.up}
             />
           }
           // The top is part of what you pull, so the spinner comes out right under
-          // the island and everything moves with it, as on Apple's pages with a large
-          // title. Scrolling the other way it stays.
+          // the island and everything moves with it. Scrolling the other way it stays.
           stickyHeaderIndices={top ? [0] : undefined}
           onLayout={e => setHeight(e.nativeEvent.layout.height)}
-          contentContainerStyle={{paddingBottom: below}}
+          // Fills the page also when it is empty, so there is always something to pull.
+          contentContainerStyle={[styles.content, {paddingBottom: below}]}
           style={styles.scroll}>
           {top ? (
             <View
+              pointerEvents="box-none"
               onLayout={e => setTopHeight(e.nativeEvent.layout.height)}
-              style={[side, {backgroundColor: colors.page}]}>
+              style={[side, {paddingTop: insets.top}]}>
               {top}
             </View>
           ) : null}
-          <View style={[side, style]}>{children}</View>
-        </ScrollView>
-      </SafeAreaView>
+          <View style={[styles.content, side, top ? null : {paddingTop: insets.top}]}>
+            <View style={[styles.content, style]}>{children}</View>
+          </View>
+        </Animated.ScrollView>
+        <ClockFade height={insets.top} />
+      </ScrollContext.Provider>
       {foot ? (
         <View
           pointerEvents="box-none"
@@ -161,7 +170,7 @@ export function Screen({
 
 const styles = StyleSheet.create({
   root: {flex: 1},
-  safe: {flex: 1},
   scroll: {flex: 1},
+  content: {flexGrow: 1},
   foot: {position: 'absolute', left: 0, right: 0},
 });

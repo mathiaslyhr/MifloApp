@@ -17,8 +17,10 @@ Copied from mathiaslyhr.dk. Only the brand colour differs: purple, not orange.
   (`curve`) and a one pixel line around them.
 - **Motion** (`src/theme/motion.ts`): RN's `Animated` on the native driver, no
   animation library. Things give a little when pressed, glide, arrive softly and
-  count, as on mathiaslyhr.dk. An icon you press never moves. Everything respects
+  count, as on mathiaslyhr.dk. Everything respects
   Reduce Motion.
+- **Pressing** (`PressableScale`): everything you press gets smaller and a little darker
+  under the finger and springs back, as on Apple's own buttons. Never a colour shift alone.
 - **Icons** work together with their word. The question is not what the icon shows,
   but what it says about the word: a rocket alone means nothing here, but next to
   "Play" it says you get going fast. So the nav bar always shows the words, and a
@@ -28,19 +30,21 @@ Copied from mathiaslyhr.dk. Only the brand colour differs: purple, not orange.
   content clear of the island and the home bar.
 
 - **Logo** (`Mark`): the round m from before the reskin, with the purple ball as its
-  full stop. Only the ball has the gradient. On Home, in the app icon (light and dark)
+  full stop. Only the ball has the gradient. Not on any page: only in the app icon (light and dark)
   and on the launch screen (`npm run icons`).
 
 ## The parts so far
 
 **Every page is a `Screen`**, which always scrolls and refreshes when you pull down.
-Give it `top` (the `Header`), `foot` (the button) and the rest inside. `onRefresh` adds
+There is **no bar at the top and no edge**: the page runs on under the clock and fades out
+softly there (`ClockFade`). The arrow floats and stays, the title in the middle of the page
+goes up with what you scroll. Give it `top` (the `Header`), `foot` (the button) and the rest inside. `onRefresh` adds
 what the page itself should fetch to what the whole app does (`src/core/refresh.ts`).
 The header is part of what you pull,
-so the spinner comes out at the very top, under the island. Never put a `ScrollView` in a page yourself.
+so the spinner comes out at the very top, under the island. An empty page can be pulled too. Never put a `ScrollView` in a page yourself.
 
-`src/core/ui`: `Header` (the arrow back, on every page that is not a
-tab), `Text`, `Button`, `IconButton`, `Segments`, `Gradient`, `PressableScale`, toasts.
+`src/core/ui`: `Header` (the title in the middle, and the arrow back on every
+page that is not a tab), `Text`, `Button`, `IconButton`, `Segments`, `Gradient`, `PressableScale`, toasts.
 The arrow back sits in the same spot on every page (`Header`). A game that is over
 has no arrow (`<Header over>`): a purple `Done` at the bottom leads back instead.
 
@@ -50,7 +54,7 @@ has no arrow (`<Header over>`): a purple `Done` at the bottom leads back instead
 **The card** is what pages are built from: a heading, a few calm `Row`s with the
 answer to the right, a `Rule` between the parts and one button at the bottom. `Tag`
 says who, `Meter` is a share with its number on the end. Made after the Vatzilla
-cards on mathiaslyhr.dk. The switch (`Segments`) on Home is in the card.
+cards on mathiaslyhr.dk. The switch (`Segments`) on Home stands above the card.
 
 To show results: `Form` (last games as W, D, L), `Shootout` (penalties: in, missed,
 still to come) and `SplitBar` (two sides of one whole).
@@ -61,8 +65,9 @@ and lands as its full stop. The page fades in behind it.
 **Nav bar** (`TabBar`, `src/screens/TabsScreen.tsx`): Home (a pitch: your home
 ground), Play
 (a rocket) and Profile. Home is one switch:
-Start is only the button, Join has four boxes for the code. Nobody joins before pressing Join. Above
-it friends and notifications, both still blank. Play is still empty. Profile holds dark and light.
+Start and Join, each with one line that says what it does. Nobody joins before pressing Join.
+In the corner is only the bell, with a purple number that jumps out when something is new
+(`Badge`). It opens `NotificationsScreen`: invites and friend requests. Play is still empty. Profile holds dark and light.
 
 **Words**: say game, code, friends. No football talk (kick-off, match, line-up) in the
 text; the pitch in the lobby is enough.
@@ -73,7 +78,7 @@ one page for the host and the guests: the code, and everyone on a pitch in a 4-3
 their position; tap one and you move there. You are the number you joined as, the
 host is 1, and number twelve and on sit on the bench below. Above the pitch the page
 has one line: the code (tap it to share; the lock is
-open until a game is on) and how many joined, with one hairline under it. The host
+open until a game is on) and how many joined. "Pick a game" is a wide button at the bottom. The host
 picks the game (`GamePickerScreen`, `startGame`); everyone else waits for captain.
 Spots live in the channel's presence (`subscribeSpots`, `useLineup`), not in the
 database. The page stays under the match and follows the room, so the host starting
@@ -83,11 +88,13 @@ Without a profile you first pick a name (`NameScreen`). `MatchScreen` holds the
 place of the games that are not drawn yet.
 
 **Hattrick** (`HattrickScreen`): what may stand on a board is listed in
-`src/games/hattrick/axes.ts`: clubs from the five big leagues, the best known ones outside
-them (one per board at most), nations with enough known players, World Cup, Champions League and
+`src/games/hattrick/axes.ts`: clubs from the five big leagues, the rest of the world and big
+names that have dropped down, like Leicester (two per board at most), nations with enough known players, World Cup, Champions League and
 Europa League, shirt numbers and teammates. No domestic cups or league titles. Every box has three
-known answers (`isKnown`) and one nearly everybody knows (`isFamous`); all the other players
-still count as an answer. `grid.ts` picks the board, `engine.ts` has the turns. If someone's
+known answers (`isKnown`), and all the other players still count. Boards are a notch hard on
+purpose (`isWellBalanced`): of the nine boxes, four to six have at most one answer nearly
+everybody knows (`isFamous`), and one to three have none. The next board has none of the same
+six, and trophies are on four boards of ten. `grid.ts` picks the board, `engine.ts` has the turns. If someone's
 phone goes quiet, the host's phone passes the turn for them.
 
 One point per right answer and three more for winning the board (`WIN_POINTS`), with three in

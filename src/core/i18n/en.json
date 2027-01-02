@@ -238,7 +238,9 @@
     "way": "Start or join a game",
     "start": "Start",
     "join": "Join",
-    "startMatch": "Start a game"
+    "startMatch": "Start a game",
+    "startHelp": "Start a game and share the code with your friends.",
+    "joinHelp": "Enter the code to join a friend's game."
   },
   "rankedHattrick": {
     "finding": "Finding a match…",
@@ -663,10 +665,10 @@
   },
   "notifications": {
     "title": "Notifications",
-    "empty": "Nothing new. When a friend invites you to a match or asks to be friends, it lands here.",
+    "empty": "Nothing new. Invites and friend requests show up here.",
     "retry": "Couldn't load invites. Tap to try again.",
     "friendRequest": "{{name}} wants to be friends",
-    "invited": "{{name}} invited you to a match",
+    "invited": "{{name}} invited you to a game",
     "joined": "You joined",
     "didNotJoin": "You didn't join",
     "join": "Join",
@@ -676,7 +678,8 @@
     "agoDays": "{{count}}d ago",
     "agoDays_plural": "{{count}}d ago",
     "a11yBell": "Notifications",
-    "a11yBellUnread": "Notifications, {{count}} new"
+    "a11yBellUnread": "Notifications, {{count}} new",
+    "now": "Just now"
   },
   "hattrick": {
     "title": "Hattrick",

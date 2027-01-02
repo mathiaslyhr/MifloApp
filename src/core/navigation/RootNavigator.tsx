@@ -7,6 +7,7 @@ import {JoinScreen} from '../../screens/JoinScreen';
 import {LobbyScreen} from '../../screens/LobbyScreen';
 import {MatchScreen} from '../../screens/MatchScreen';
 import {NameScreen} from '../../screens/NameScreen';
+import {NotificationsScreen} from '../../screens/NotificationsScreen';
 import {TabsScreen} from '../../screens/TabsScreen';
 import {SettingsScreen} from '../../screens/SettingsScreen';
 import type {RootStackParamList} from './types';
@@ -35,7 +36,6 @@ const BLANK = [
   'Teamsheet',
   'Menu',
   'FriendsList',
-  'Notifications',
   'FriendProfile',
   'HowToPlay',
   'About',
@@ -57,6 +57,7 @@ export function RootNavigator() {
     <Stack.Navigator screenOptions={{headerShown: false}}>
       <Stack.Screen name="Tabs" component={TabsScreen} />
       <Stack.Screen name="Settings" component={SettingsScreen} />
+      <Stack.Screen name="Notifications" component={NotificationsScreen} />
       <Stack.Screen name="Join" component={JoinScreen} />
       <Stack.Screen name="Name" component={NameScreen} />
       <Stack.Screen name="Lobby" component={LobbyScreen} options={LIVE} />

@@ -78,7 +78,8 @@ const CLUB_SHORT: Record<string, string> = {
   'saint-etienne': 'STE', elche: 'ELC', cannes: 'ACA',
   'orlando-city': 'ORL',
   deportivo: 'DEP', koln: 'KOE', brondby: 'BIF', 'aek-athens': 'AEK',
-  ipswich: 'IPS',
+  ipswich: 'IPS', 'sao-paulo': 'SPF', zenit: 'ZEN', rangers: 'RFC', malaga: 'MGA',
+  palermo: 'PMO', espanyol: 'ESP',
 };
 
 /** Country → short 3-letter code (a flag is shown alongside it). */
@@ -308,7 +309,7 @@ export function hasDisjointAssignment(
 /**
  * Order-independent fingerprint of a grid's axes (rows/cols swap and any
  * within-axis reorder produce the same signature, since they yield the same
- * puzzle). Used to avoid repeating a recent grid.
+ * puzzle).
  */
 export function gridSignature(g: Grid): string {
   const rows = g.rows.map(c => JSON.stringify(c)).sort().join('|');
@@ -321,7 +322,7 @@ export function gridSignature(g: Grid): string {
  * grid. Stops "every box fits Zlatan" boards where one superstar solves most of
  * the grid — those feel repetitive and trivial.
  */
-const MAX_SUPERSTAR_CELLS = 4;
+const MAX_SUPERSTAR_CELLS = 3;
 
 /** Largest number of cells any single player satisfies. */
 function peakPlayerCoverage(cells: readonly (readonly string[])[]): number {
@@ -343,6 +344,33 @@ const KIND_CAP: Partial<Record<Criterion['kind'], number>> = {
   shirtNumber: 1,
   honour: 1,
 };
+
+/**
+ * How hard a board is. A box is tricky when at most one of its answers is a name
+ * nearly everybody knows, and hard when none is. Both kinds are on every board,
+ * and so are boxes anyone can answer.
+ */
+export const TRICKY = {least: 4, most: 6} as const;
+export const HARD = {least: 1, most: 3} as const;
+
+const within = (n: number, {least, most}: {least: number; most: number}) => n >= least && n <= most;
+
+/** A notch harder than what comes to mind at once, and never hopeless. */
+export function isWellBalanced(
+  cells: readonly (readonly string[])[],
+  famous: ReadonlySet<string>,
+): boolean {
+  const names = cells.map(ids => ids.filter(id => famous.has(id)).length);
+  return (
+    within(names.filter(n => n <= 1).length, TRICKY) && within(names.filter(n => n === 0).length, HARD)
+  );
+}
+
+/**
+ * Trophies fit so many players that they would be on most boards. This is how
+ * many may have one at all.
+ */
+const TROPHY_BOARDS = 0.4;
 
 /** The pool in random order, where a heavier axis tends to come sooner. */
 function draw(pool: readonly Axis[], rng: Rng): Axis[] {
@@ -369,7 +397,7 @@ function takeThree(
       break;
     }
     const kind = isOutsideClub(axis.c) ? 'outside' : axis.c.kind;
-    const cap = kind === 'outside' ? 1 : KIND_CAP[kind] ?? Infinity;
+    const cap = kind === 'outside' ? 2 : KIND_CAP[kind] ?? Infinity;
     if ((used.get(kind) ?? 0) < cap && fits(axis)) {
       used.set(kind, (used.get(kind) ?? 0) + 1);
       taken.push(axis);
@@ -379,15 +407,19 @@ function takeThree(
 }
 
 /**
- * A new board. Every box has three known answers, at least one that nearly
- * everybody knows, and no single player fits more than four boxes.
+ * A new board. Every box has three known answers, some boxes are harder than
+ * others (see `isWellBalanced`), and no single player fits more than three.
+ * Nothing in `avoid` is on it: the six of the board before, so two in a row are
+ * never alike. They may come back on the one after.
  */
 export function generateGrid(
   rng: Rng = Math.random,
-  opts: {avoid?: readonly string[]} = {},
+  opts: {avoid?: readonly Criterion[]} = {},
 ): Grid {
-  const pool = axisPool();
+  const last = new Set(opts.avoid?.map(c => JSON.stringify(c)));
+  const pool = axisPool().filter(axis => !last.has(JSON.stringify(axis.c)));
   const famous = famousIds();
+  const trophy = rng() < TROPHY_BOARDS;
   // Should new data ever make that impossible, a plainer board beats none.
   for (const wanted of [ANSWERS_PER_CELL, 2, 1]) {
     let seed = pickSeed(pool, rng);
@@ -395,7 +427,7 @@ export function generateGrid(
       if (i % 80 === 0) {
         seed = pickSeed(pool, rng);
       }
-      const order = [seed, ...draw(pool, rng).filter(axis => axis !== seed)];
+      const order = [seed, ...draw(pool, rng).filter(axis => axis !== seed && (trophy || axis.c.kind !== 'honour'))];
       const used = new Map<string, number>();
       const rows = takeThree(order, used, () => true);
       const cols = takeThree(
@@ -412,9 +444,8 @@ export function generateGrid(
       if (
         hasDisjointAssignment(cells, Math.min(wanted, OWN_PER_CELL)) &&
         (wanted < ANSWERS_PER_CELL ||
-          (cells.every(ids => ids.some(id => famous.has(id))) &&
-            peakPlayerCoverage(cells) <= MAX_SUPERSTAR_CELLS &&
-            !opts.avoid?.includes(gridSignature(grid))))
+          (isWellBalanced(cells, famous) &&
+            peakPlayerCoverage(cells) <= MAX_SUPERSTAR_CELLS))
       ) {
         // Either way round, so the seed is not always in a row.
         return rng() < 0.5 ? grid : {rows: grid.cols, cols: grid.rows};

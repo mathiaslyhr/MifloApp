@@ -238,7 +238,9 @@
     "way": "Start et spil eller vær med",
     "start": "Start",
     "join": "Deltag",
-    "startMatch": "Start et spil"
+    "startMatch": "Start et spil",
+    "startHelp": "Start et spil, og del koden med dine venner.",
+    "joinHelp": "Skriv koden for at være med i en vens spil."
   },
   "rankedHattrick": {
     "finding": "Finder en kamp…",
@@ -663,10 +665,10 @@
   },
   "notifications": {
     "title": "Notifikationer",
-    "empty": "Intet nyt. Når en ven inviterer dig til en kamp eller vil være venner, lander det her.",
+    "empty": "Intet nyt. Invitationer og venneanmodninger dukker op her.",
     "retry": "Kunne ikke hente invitationer. Tryk for at prøve igen.",
     "friendRequest": "{{name}} vil være venner",
-    "invited": "{{name}} inviterede dig til en kamp",
+    "invited": "{{name}} inviterede dig til et spil",
     "joined": "Du deltog",
     "didNotJoin": "Du deltog ikke",
     "join": "Deltag",
@@ -676,7 +678,8 @@
     "agoDays": "{{count}} d. siden",
     "agoDays_plural": "{{count}} d. siden",
     "a11yBell": "Notifikationer",
-    "a11yBellUnread": "Notifikationer, {{count}} nye"
+    "a11yBellUnread": "Notifikationer, {{count}} nye",
+    "now": "Lige nu"
   },
   "hattrick": {
     "title": "Hattrick",

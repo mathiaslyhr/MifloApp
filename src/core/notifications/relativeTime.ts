@@ -7,6 +7,9 @@ export function relativeTime(at: string, t: TFunction): string {
     return '';
   }
   const mins = Math.max(0, Math.round((Date.now() - parsed) / 60_000));
+  if (mins < 1) {
+    return t('notifications.now');
+  }
   if (mins < 60) {
     return t('notifications.agoMinutes', {count: mins});
   }

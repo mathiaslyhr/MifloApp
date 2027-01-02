@@ -1,8 +1,8 @@
 import React, {useEffect, useState} from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Card, Header, Rule, Screen, Tag, Text, toast} from '../core/ui';
+import {Card, Header, PressableScale, Rule, Screen, Tag, Text, toast} from '../core/ui';
 import {haptics} from '../core/haptics';
 import type {RootStackParamList} from '../core/navigation';
 import {gameRoute} from '../core/rooms/gameRoutes';
@@ -67,14 +67,15 @@ function Game({game: {i18nKey, Icon, category}, problem, disabled, onPress}: Gam
   const {t} = useTranslation();
   const colors = useColors();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={t(`games.${i18nKey}.title`)}
       accessibilityHint={problem ?? undefined}
       accessibilityState={{disabled: disabled || !!problem}}
       disabled={disabled || !!problem}
       onPress={onPress}
-      style={({pressed}) => [styles.game, {opacity: problem ? 0.45 : pressed ? 0.7 : 1}]}>
+      containerStyle={problem ? styles.not : null}
+      style={styles.game}>
       <View style={[styles.icon, {backgroundColor: colors.well, borderColor: colors.edge}]}>
         <Icon size={18} strokeWidth={1.75} color={colors.text} />
       </View>
@@ -85,7 +86,7 @@ function Game({game: {i18nKey, Icon, category}, problem, disabled, onPress}: Gam
         </Text>
       </View>
       <Tag>{t(`games.audience.${category}`)}</Tag>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -102,4 +103,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   words: {flex: 1},
+  not: {opacity: 0.45},
 });

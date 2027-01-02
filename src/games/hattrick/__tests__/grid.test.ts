@@ -4,9 +4,10 @@ import {axisPool, CLUB_AXES, isFamous, isKnown, isOutsideClub} from '../axes';
 import {
   ANSWERS_PER_CELL,
   generateGrid,
-  gridSignature,
+  HARD,
   hasDisjointAssignment,
   OWN_PER_CELL,
+  TRICKY,
   type Grid,
 } from '../grid';
 
@@ -45,13 +46,19 @@ describe('generateGrid', () => {
   const axes = grids.flatMap(g => [...g.rows, ...g.cols]);
   const cellsOf = (g: Grid) => g.rows.flatMap(r => g.cols.map(c => intersection(r, c)));
 
-  it('gives every box three known answers, and one nearly everybody knows', () => {
+  it('gives every box three known answers, and some boxes are harder than others', () => {
     for (const g of grids) {
       expect([g.rows.length, g.cols.length]).toEqual([3, 3]);
       for (const answers of cellsOf(g)) {
         expect(answers.filter(isKnown).length).toBeGreaterThanOrEqual(ANSWERS_PER_CELL);
-        expect(answers.some(isFamous)).toBe(true);
       }
+      const names = cellsOf(g).map(answers => answers.filter(isFamous).length);
+      const tricky = names.filter(n => n <= 1).length;
+      const hard = names.filter(n => n === 0).length;
+      expect(tricky).toBeGreaterThanOrEqual(TRICKY.least);
+      expect(tricky).toBeLessThanOrEqual(TRICKY.most);
+      expect(hard).toBeGreaterThanOrEqual(HARD.least);
+      expect(hard).toBeLessThanOrEqual(HARD.most);
     }
   });
 
@@ -80,19 +87,18 @@ describe('generateGrid', () => {
       expect(count('shirtNumber')).toBeLessThanOrEqual(1);
       expect(count('teammate')).toBeLessThanOrEqual(1);
       expect(count('nationality')).toBeLessThanOrEqual(2);
-      expect(all.filter(isOutsideClub).length).toBeLessThanOrEqual(1);
+      expect(all.filter(isOutsideClub).length).toBeLessThanOrEqual(2);
     }
   });
 
-  it('never repeats a board it was told to avoid', () => {
-    // The same dice give the same board, until it is on the list.
-    const dice = () => {
-      let n = 7;
-      return () => (n = (n * 16807) % 2147483647) / 2147483647;
-    };
-    const first = gridSignature(generateGrid(dice()));
-    expect(gridSignature(generateGrid(dice()))).toBe(first);
-    expect(gridSignature(generateGrid(dice(), {avoid: [first]}))).not.toBe(first);
+  it('has nothing from the board before', () => {
+    const six = (g: Grid) => [...g.rows, ...g.cols].map(c => JSON.stringify(c));
+    let last = generateGrid();
+    for (let i = 0; i < 40; i++) {
+      const next = generateGrid(Math.random, {avoid: [...last.rows, ...last.cols]});
+      expect(six(next).filter(c => six(last).includes(c))).toEqual([]);
+      last = next;
+    }
   });
 
   it('still makes a board when the data has hardly any honours', () => {
@@ -108,7 +114,7 @@ describe('axisPool', () => {
     axisPool().some(a => JSON.stringify(a.c) === JSON.stringify(wanted));
 
   it('has the clubs people know and leaves the rest out', () => {
-    ['lazio', 'real-madrid', 'sporting', 'benfica', 'ajax', 'inter-miami', 'al-nassr'].forEach(clubId =>
+    ['lazio', 'real-madrid', 'sporting', 'benfica', 'ajax', 'inter-miami', 'al-nassr', 'leicester'].forEach(clubId =>
       expect([clubId, has({kind: 'club', clubId})]).toEqual([clubId, true]),
     );
     ['trabzonspor', 'bristol-city', 'hellas-verona'].forEach(clubId =>

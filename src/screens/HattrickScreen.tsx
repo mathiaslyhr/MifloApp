@@ -3,7 +3,7 @@ import {StyleSheet, View} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {Handshake, Play, SkipForward} from 'lucide-react-native';
 import {useTranslation} from 'react-i18next';
-import {FloatBar, Header, Screen, Text, toast} from '../core/ui';
+import {Button, FloatBar, Header, Screen, Text, toast} from '../core/ui';
 import {haptics} from '../core/haptics';
 import type {RootStackParamList} from '../core/navigation';
 import {
@@ -251,10 +251,7 @@ export function HattrickScreen({route}: NativeStackScreenProps<RootStackParamLis
       foot={
         over ? (
           isHost ? (
-            <FloatBar
-              key="next"
-              actions={[{label: t('hattrick.nextBoard'), icon: Play, main: true, onPress: () => deal(advanceBoard(state))}]}
-            />
+            <Button look="main" label={t('hattrick.nextBoard')} onPress={() => deal(advanceBoard(state))} />
           ) : (
             <FloatBar key="wait" text={t('lobby.waiting')} />
           )

@@ -197,8 +197,8 @@ export function advanceBoard(state: GridState): GridState {
 }
 
 /**
- * A fresh "Play again" state for the same players: a new grid that avoids
- * repeating the finished one, and a starter rotated off whoever opened it.
+ * A fresh "Play again" state for the same players: a new grid with
+ * nothing from the finished one, and a starter rotated off whoever opened it.
  */
 export function createRematchState(state: GridState): GridState {
   const roster = state.sides.map(s => ({
@@ -206,7 +206,7 @@ export function createRematchState(state: GridState): GridState {
     name: s.name,
   }));
   const grid = generateGrid(Math.random, {
-    avoid: state.signature ? [state.signature] : [],
+    avoid: [...state.rows, ...state.cols],
   });
   return createIndividualState(grid, roster, {
     avoidStarter: state.order[0],

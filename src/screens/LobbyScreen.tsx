@@ -2,8 +2,8 @@ import React, {useEffect, useRef, useState} from 'react';
 import {Alert, Share, StyleSheet, View} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Gamepad2, Lock, LockOpen, Play, UsersRound} from 'lucide-react-native';
-import {FloatBar, Header, PressableScale, Rule, Screen, Text, toast} from '../core/ui';
+import {Lock, LockOpen, UsersRound} from 'lucide-react-native';
+import {Button, FloatBar, Header, PressableScale, Rule, Screen, Text, toast} from '../core/ui';
 import {JOIN_URL_BASE} from '../core/config';
 import {haptics} from '../core/haptics';
 import type {RootStackParamList} from '../core/navigation';
@@ -22,6 +22,8 @@ import {Person} from './Person';
 /** Any lower and the names run into the row below. */
 const PITCH = 440;
 /** The heading of the bench. */
+/** The line with the code. */
+const FACTS = 40;
 const PEEK = 48;
 
 /**
@@ -126,57 +128,53 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
   const Door = running ? Lock : LockOpen;
   return (
     <Screen
-      style={styles.page}
       onRefresh={refresh}
       onSpace={setSpace}
       top={
-        <>
-          <Header
-            title={
-              !room || !host ? t('lobby.title') : isHost ? t('lobby.yours') : t('lobby.theirs', {name: host.name})
-            }
-            onBack={leave}
-          />
-          <View style={styles.facts}>
-            {room && myId ? (
-              <>
-                <PressableScale
-                  accessibilityRole="button"
-                  accessibilityLabel={`${t('lobby.shareCode')}, ${room.code}`}
-                  onPress={invite}
-                  hitSlop={12}
-                  style={styles.fact}>
-                  {/* Open while friends can come in, locked once a game is on. */}
-                  <Door size={16} strokeWidth={1.75} color={colors.soft} />
-                  <Text color="soft" style={styles.letters}>{room.code}</Text>
-                </PressableScale>
-                <View style={styles.fact}>
-                  <UsersRound size={16} strokeWidth={1.75} color={colors.soft} />
-                  <Text color="soft">{t('lobby.playing', {count: players.length})}</Text>
-                </View>
-              </>
-            ) : null}
-          </View>
-          <Rule />
-        </>
+        <Header
+          title={
+            !room || !host ? t('lobby.title') : isHost ? t('lobby.yours') : t('lobby.theirs', {name: host.name})
+          }
+          onBack={leave}
+        />
       }
       foot={
         running ? (
-          <FloatBar
-            key="rejoin"
-            actions={[{label: t('lobby.rejoin'), icon: Play, main: true, onPress: () => navigation.navigate(running, {roomId})}]}
+          <Button
+            look="main"
+            label={t('lobby.rejoin')}
+            onPress={() => navigation.navigate(running, {roomId})}
           />
         ) : isHost ? (
-          <FloatBar
-            key="pick"
-            actions={[
-              {label: t('lobby.pickGame'), icon: Gamepad2, main: true, onPress: () => navigation.navigate('GamePicker', {roomId})},
-            ]}
+          <Button
+            look="main"
+            label={t('lobby.pickGame')}
+            onPress={() => navigation.navigate('GamePicker', {roomId})}
           />
         ) : room && myId ? (
-          <FloatBar key="wait" text={t('lobby.waiting')} />
+          <FloatBar text={t('lobby.waiting')} />
         ) : null
       }>
+      <View style={styles.facts}>
+        {room && myId ? (
+          <>
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel={`${t('lobby.shareCode')}, ${room.code}`}
+              onPress={invite}
+              hitSlop={12}
+              style={styles.fact}>
+              {/* Open while friends can come in, locked once a game is on. */}
+              <Door size={16} strokeWidth={1.75} color={colors.soft} />
+              <Text color="soft" style={styles.letters}>{room.code}</Text>
+            </PressableScale>
+            <View style={styles.fact}>
+              <UsersRound size={16} strokeWidth={1.75} color={colors.soft} />
+              <Text color="soft">{t('lobby.playing', {count: players.length})}</Text>
+            </View>
+          </>
+        ) : null}
+      </View>
       {room && myId && players.length > 0 ? (
         <>
           <Lineup
@@ -184,7 +182,7 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
             numberOf={numberOf}
             myId={myId}
             // The bench peeks out below, so you can see there is more.
-            height={Math.max(PITCH, space - spacing.md - PEEK)}
+            height={Math.max(PITCH, space - FACTS - PEEK)}
             onTake={take}
           />
           <View style={styles.bench}>
@@ -204,14 +202,13 @@ export function LobbyScreen({navigation, route}: NativeStackScreenProps<RootStac
 
 const styles = StyleSheet.create({
   facts: {
-    height: 40,
-    paddingBottom: spacing.sm,
+    height: FACTS,
+    paddingBottom: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xl,
   },
-  page: {paddingTop: spacing.md},
   fact: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
   letters: {letterSpacing: 2},
   bench: {paddingVertical: spacing.lg, gap: spacing.md},

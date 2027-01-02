@@ -1,6 +1,7 @@
 /** Shared building blocks. `import {Screen, Button, Text} from '../core/ui';` */
 export {showChoiceSheet} from './actionSheet';
 export {Arrive} from './Arrive';
+export {Badge} from './Badge';
 export {BootSplash} from './BootSplash';
 export {Button} from './Button';
 export {Card} from './Card';

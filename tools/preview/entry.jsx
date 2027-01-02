@@ -6,6 +6,20 @@ import {RootNavigator} from '../../src/core/navigation';
 import {navigationRef} from '../../src/core/navigation/navigationRef';
 import {BootSplash, ToastHost} from '../../src/core/ui';
 import {loadAppearance, useColors} from '../../src/theme';
+import {useNotificationsStore} from '../../src/core/notifications/notificationsStore';
+import {useRequestsStore} from '../../src/core/social/requestsStore';
+
+/** `?news`: an invite and a friend request come in while you watch. */
+if (new URLSearchParams(location.search).has('news')) {
+  const who = name => ({userId: name, displayName: name, avatarPath: null, friendCode: ''});
+  const now = () => new Date().toISOString();
+  setTimeout(() => useNotificationsStore.getState().setInvites([
+    {id: '1', createdAt: now(), profile: who('Victor'), code: 'K7PM', joined: false, joinable: true},
+  ]), 4000);
+  setTimeout(() => useRequestsStore.getState().setRequests({
+    incoming: [{createdAt: now(), profile: who('Clara')}], outgoing: [],
+  }), 5600);
+}
 // The app's own code, drawn by react-native-web. No account, no server.
 function Preview() {
   const colors = useColors();

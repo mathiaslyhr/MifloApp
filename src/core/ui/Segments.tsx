@@ -1,7 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Animated, Pressable, StyleSheet, View} from 'react-native';
+import {Animated, StyleSheet, View} from 'react-native';
 import {curve, motion, radii, useColors} from '../../theme';
 import {haptics} from '../haptics';
+import {PressableScale} from './PressableScale';
 import {getReduceMotion} from './reduceMotion';
 import {Text} from './Text';
 
@@ -53,7 +54,7 @@ export function Segments<T extends string>({label, options, value, onChange, inC
         />
       ) : null}
       {options.map(o => (
-        <Pressable
+        <PressableScale
           key={o.value}
           accessibilityRole="radio"
           accessibilityState={{checked: o.value === value}}
@@ -63,11 +64,12 @@ export function Segments<T extends string>({label, options, value, onChange, inC
               onChange(o.value);
             }
           }}
+          containerStyle={styles.slot}
           style={styles.option}>
           <Text variant="label" color={o.value === value ? 'text' : 'soft'} numberOfLines={1}>
             {o.label}
           </Text>
-        </Pressable>
+        </PressableScale>
       ))}
     </View>
   );
@@ -76,5 +78,6 @@ export function Segments<T extends string>({label, options, value, onChange, inC
 const styles = StyleSheet.create({
   track: {flexDirection: 'row', height: 48, padding: PAD, borderWidth: LINE, borderRadius: radii.pill, ...curve},
   thumb: {position: 'absolute', left: PAD, top: PAD, bottom: PAD, borderRadius: radii.pill, ...curve},
-  option: {flex: 1, alignItems: 'center', justifyContent: 'center'},
+  slot: {flex: 1},
+  option: {height: '100%', alignItems: 'center', justifyContent: 'center'},
 });

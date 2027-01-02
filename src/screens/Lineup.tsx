@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Animated, Pressable, StyleSheet, View} from 'react-native';
+import {Animated, StyleSheet, View} from 'react-native';
 import {useTranslation} from 'react-i18next';
-import {FreeSeat, getReduceMotion, PitchLines, Seat, Text} from '../core/ui';
+import {FreeSeat, getReduceMotion, PitchLines, PressableScale, Seat, Text} from '../core/ui';
 import {haptics} from '../core/haptics';
 import {SPOTS, type Spot} from '../core/rooms/lineup';
 import type {RoomPlayer} from '../core/rooms/types';
@@ -35,7 +35,7 @@ export function Lineup({spots, numberOf, myId, height, onTake}: Props) {
         : SPOTS.map((spot, i) => {
             const {x, y} = at(spot);
             return spots[i] ? null : (
-              <Pressable
+              <PressableScale
                 key={i}
                 accessibilityRole="button"
                 accessibilityLabel={t('lobby.takeSpot', {spot: spot.name})}
@@ -44,9 +44,10 @@ export function Lineup({spots, numberOf, myId, height, onTake}: Props) {
                   onTake(i);
                 }}
                 hitSlop={6}
-                style={[styles.free, {left: x - SIZE / 2, top: y - SIZE / 2}]}>
-                {({pressed}) => <FreeSeat size={SIZE} label={spot.name} pressed={pressed} />}
-              </Pressable>
+                to={motion.press.small}
+                containerStyle={[styles.free, {left: x - SIZE / 2, top: y - SIZE / 2}]}>
+                <FreeSeat size={SIZE} label={spot.name} />
+              </PressableScale>
             );
           })}
       {width === 0

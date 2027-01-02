@@ -1,7 +1,7 @@
 /**
  * What may stand on a Hattrick board. The dataset knows far more clubs and
  * players than anyone can guess, so the board is picked from what people know:
- * clubs from the five big leagues, the best known ones outside them, nations
+ * clubs from the five big leagues, well known ones from everywhere else, nations
  * with enough famous players, three trophies, shirt numbers and teammates.
  *
  * Only known players count when a board is made. Every player still counts as
@@ -21,7 +21,7 @@ import {famePrior} from '../cult-hero/famePrior';
 import {ICONS, STARS, starPower} from '../cult-hero/stars';
 import {PLAYER_AVATARS} from './assets/playerAvatars';
 
-/** Clubs people think of first. They come up most. */
+/** Clubs people think of first. They come up a little more than the others. */
 const BIG_CLUBS = [
   'arsenal', 'chelsea', 'liverpool', 'man-city', 'man-utd', 'tottenham',
   'atletico-madrid', 'barcelona', 'real-madrid',
@@ -35,19 +35,25 @@ const LEAGUE_CLUBS = [
   'aston-villa', 'bournemouth', 'brighton', 'crystal-palace', 'everton', 'fulham',
   'leeds', 'newcastle', 'nottingham-forest', 'sunderland', 'west-ham', 'wolves',
   'athletic-bilbao', 'celta-vigo', 'real-betis', 'real-sociedad', 'sevilla',
-  'valencia', 'villarreal',
+  'valencia', 'villarreal', 'espanyol', 'getafe', 'girona',
   'atalanta', 'bologna', 'fiorentina', 'genoa', 'lazio', 'parma', 'torino', 'udinese',
   'eintracht-frankfurt', 'hamburg', 'hoffenheim', 'monchengladbach', 'rb-leipzig',
   'vfb-stuttgart', 'werder-bremen', 'wolfsburg',
-  'lille', 'lyon', 'nice', 'rennes',
+  'lens', 'lille', 'lyon', 'nice', 'rennes',
 ];
 
-/** The best known clubs everywhere else. At most one on a board. */
+/**
+ * The rest of the world, and clubs that have dropped out of the big leagues but
+ * had many players you remember, like Leicester. At most two on a board.
+ */
 const OUTSIDE_CLUBS = [
   'ajax', 'psv', 'feyenoord', 'benfica', 'porto', 'sporting',
   'celtic', 'galatasaray', 'fenerbahce', 'besiktas',
   'inter-miami', 'al-nassr', 'al-hilal', 'al-ittihad',
-  'boca-juniors', 'river-plate', 'santos', 'flamengo',
+  'boca-juniors', 'river-plate', 'santos', 'flamengo', 'sao-paulo', 'corinthians', 'gremio',
+  'leicester', 'southampton', 'schalke', 'sampdoria', 'palermo', 'deportivo', 'malaga',
+  'rangers', 'anderlecht', 'club-brugge', 'salzburg', 'copenhagen',
+  'olympiacos', 'dinamo-zagreb', 'shakhtar', 'zenit', 'la-galaxy',
 ];
 
 export const CLUB_AXES = [...BIG_CLUBS, ...LEAGUE_CLUBS, ...OUTSIDE_CLUBS];
@@ -124,12 +130,12 @@ function buildAxes(): Axis[] {
     .filter(a => a.ids.size >= NATION_MIN);
 
   return [
-    ...clubs(BIG_CLUBS, 3),
-    ...clubs(LEAGUE_CLUBS, 1.5),
-    ...clubs(OUTSIDE_CLUBS, 1.5),
+    ...clubs(BIG_CLUBS, 2),
+    ...clubs(LEAGUE_CLUBS, 1.6),
+    ...clubs(OUTSIDE_CLUBS, 1.6),
     ...nations,
-    ...TROPHIES.map(honour => axis({kind: 'honour', honour}, 6)),
-    ...SHIRT_NUMBERS.map(number => axis({kind: 'shirtNumber', number}, 2)),
+    ...TROPHIES.map(honour => axis({kind: 'honour', honour}, 3)),
+    ...SHIRT_NUMBERS.map(number => axis({kind: 'shirtNumber', number}, 1.5)),
     ...TEAMMATES.filter(id => getById(id) && PLAYER_AVATARS[id] != null).map(playerId =>
       axis({kind: 'teammate', playerId}, 0.6),
     ),

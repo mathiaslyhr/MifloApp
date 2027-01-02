@@ -131,10 +131,10 @@ export function JoinCode({linked = '', now}: Props) {
           accessibilityLabel={t('join.codeLabel')}
           style={styles.field}
         />
-        <Code value={code} at={busy ? undefined : fix ?? code.length} wrong={!!wrong} onPress={choose} />
+        <Code value={code} at={busy ? undefined : fix ?? code.length} wrong={!!wrong} busy={busy} onPress={choose} />
       </Animated.View>
       {wrong ? (
-        <Text color="minus" accessibilityLiveRegion="polite">
+        <Text color="minus" align="center" accessibilityLiveRegion="polite">
           {wrong}
         </Text>
       ) : null}

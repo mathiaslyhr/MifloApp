@@ -13,10 +13,12 @@ type Props = {
   look?: 'main' | 'quiet';
   icon?: LucideIcon;
   disabled?: boolean;
+  /** For a button on a line with other things. */
+  small?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-export function Button({label, onPress, look = 'quiet', icon: Icon, disabled, style}: Props) {
+export function Button({label, onPress, look = 'quiet', icon: Icon, disabled, small, style}: Props) {
   const colors = useColors();
   const main = look === 'main';
   return (
@@ -29,6 +31,7 @@ export function Button({label, onPress, look = 'quiet', icon: Icon, disabled, st
       containerStyle={[style, disabled ? styles.disabled : null]}
       style={[
         styles.button,
+        small ? styles.small : null,
         main ? null : {backgroundColor: colors.up, borderWidth: 1, borderColor: colors.edge},
       ]}>
       {main ? <Gradient /> : null}
@@ -56,5 +59,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...curve,
   },
+  small: {height: 36, paddingHorizontal: spacing.lg},
   disabled: {opacity: 0.4},
 });
