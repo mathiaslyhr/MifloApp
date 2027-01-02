@@ -151,6 +151,8 @@ function App(): React.JSX.Element {
 function AppBody(): React.JSX.Element | null {
   const scheme = useScheme();
   const [ready, setReady] = useState(false);
+  // The pages wait for the logo, so nothing makes the drawing stutter.
+  const [drawn, setDrawn] = useState(false);
   useEffect(() => {
     loadAppearance().finally(() => setReady(true));
   }, []);
@@ -161,18 +163,20 @@ function AppBody(): React.JSX.Element | null {
   return (
     <>
       <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
-      <UpdateGate>
-        {/* navigationRef + onStateChange let the OTA content sync apply a
-            downloaded pack the moment the user leaves a game screen. */}
-        <NavigationContainer
-          ref={navigationRef}
-          linking={linking}
-          onReady={flushPendingNavigation}
-          onStateChange={maybeApplyPending}>
-          <RootNavigator />
-        </NavigationContainer>
-      </UpdateGate>
-      <BootSplash />
+      {drawn ? (
+        <UpdateGate>
+          {/* navigationRef + onStateChange let the OTA content sync apply a
+              downloaded pack the moment the user leaves a game screen. */}
+          <NavigationContainer
+            ref={navigationRef}
+            linking={linking}
+            onReady={flushPendingNavigation}
+            onStateChange={maybeApplyPending}>
+            <RootNavigator />
+          </NavigationContainer>
+        </UpdateGate>
+      ) : null}
+      <BootSplash onDrawn={() => setDrawn(true)} />
       <ToastHost />
       {/* Old-phone approval prompt for a profile move: global, so it pops
           wherever the owner is when their new phone asks. */}

@@ -9,11 +9,12 @@ import {loadAppearance, useColors} from '../../src/theme';
 // The app's own code, drawn by react-native-web. No account, no server.
 function Preview() {
   const colors = useColors();
+  const [drawn, setDrawn] = React.useState(false);
   React.useEffect(() => {document.body.style.background = colors.page;}, [colors]);
   return (
     <View style={{flex: 1}}>
-      <NavigationContainer ref={navigationRef} documentTitle={{enabled: false}}><RootNavigator /></NavigationContainer>
-      <BootSplash />
+      {drawn && <NavigationContainer ref={navigationRef} documentTitle={{enabled: false}}><RootNavigator /></NavigationContainer>}
+      <BootSplash onDrawn={() => setDrawn(true)} />
       <ToastHost />
     </View>
   );

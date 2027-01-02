@@ -27,8 +27,9 @@ export const motion = {
     slow: 300,
     /** Numbers that count and bars that fill. */
     count: 600,
-    /** The whole loading animation. */
-    boot: 650,
+    /** Loading: the ball draws the m, and then drops into place. */
+    boot: 1300,
+    drop: 380,
     /** One breath of an ambient loop (the skeleton pulse). */
     pulse: 700,
   },

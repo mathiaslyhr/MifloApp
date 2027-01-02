@@ -27,8 +27,9 @@ Copied from mathiaslyhr.dk. Only the brand colour differs: purple, not orange.
 - **Size**: made for a 393 pt wide iPhone with a Dynamic Island. `Screen` keeps
   content clear of the island and the home bar.
 
-- **Logo**: the glowing ball from mathiaslyhr.dk in purple. A circle everywhere,
-  except the app icon, where the same light fills the whole square (`npm run icons`).
+- **Logo** (`Mark`): the round m from before the reskin, with the purple ball as its
+  full stop. Only the ball has the gradient. On Home, in the app icon (light and dark)
+  and on the launch screen (`npm run icons`).
 
 ## The parts so far
 
@@ -54,8 +55,8 @@ cards on mathiaslyhr.dk. The switch (`Segments`) on Home is in the card.
 To show results: `Form` (last games as W, D, L), `Shootout` (penalties: in, missed,
 still to come) and `SplitBar` (two sides of one whole).
 
-**Loading** (`BootSplash`): the ball starts in the middle and grows in one even
-movement, without a pause, until you go through it and the page is there.
+**Loading** (`BootSplash`): the ball draws the m in one line, drops off the last leg
+and lands as its full stop. The page fades in behind it.
 
 **Nav bar** (`TabBar`, `src/screens/TabsScreen.tsx`): Home (a pitch: your home
 ground), Play

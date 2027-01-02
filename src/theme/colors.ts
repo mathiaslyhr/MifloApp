@@ -42,16 +42,8 @@ export type GradientStops = readonly (readonly [number, string])[];
 export const gradients = {
   /** Primary buttons and progress, left to right. */
   button: [[0, tones.t3], [0.48, tones.t5], [1, tones.t7]],
-  /** The logo, from bottom left to top right. */
-  mark: [
-    [0, tones.t1],
-    [0.32, tones.t3],
-    [0.47, tones.t5],
-    [0.6, tones.t7],
-    [0.72, tones.t9],
-    [0.85, tones.t10],
-    [1, '#FDFCFF'],
-  ],
+  /** The ball in the logo, from bottom left to top right. */
+  mark: [[0, tones.t1], [0.35, tones.t3], [0.65, tones.t5], [1, tones.t8]],
 } as const satisfies Record<string, GradientStops>;
 
 export type Palette = {

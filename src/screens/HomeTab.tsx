@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useTranslation} from 'react-i18next';
 import {Bell, UsersRound} from 'lucide-react-native';
-import {Arrive, Button, Card, IconButton, Screen, Segments, TAB_BAR_SPACE} from '../core/ui';
+import {Arrive, Button, Card, IconButton, Mark, Screen, Segments, TAB_BAR_SPACE} from '../core/ui';
 import {useAppNavigation} from '../core/navigation/types';
 import {useCreateParty} from '../core/rooms/useCreateParty';
 import {spacing} from '../theme';
@@ -18,12 +18,15 @@ export function HomeTab() {
       style={styles.page}
       top={
         <View style={styles.top}>
-          <IconButton icon={UsersRound} label={t('social.friends')} onPress={() => navigation.navigate('FriendsList')} />
-          <IconButton
-            icon={Bell}
-            label={t('notifications.title')}
-            onPress={() => navigation.navigate('Notifications')}
-          />
+          <Mark />
+          <View style={styles.icons}>
+            <IconButton icon={UsersRound} label={t('social.friends')} onPress={() => navigation.navigate('FriendsList')} />
+            <IconButton
+              icon={Bell}
+              label={t('notifications.title')}
+              onPress={() => navigation.navigate('Notifications')}
+            />
+          </View>
         </View>
       }>
       <Card style={styles.card}>
@@ -59,5 +62,6 @@ function Start() {
 const styles = StyleSheet.create({
   page: {paddingTop: spacing.xl, paddingBottom: TAB_BAR_SPACE},
   top: {height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
+  icons: {flexDirection: 'row', gap: spacing.sm},
   card: {gap: spacing.xl},
 });
